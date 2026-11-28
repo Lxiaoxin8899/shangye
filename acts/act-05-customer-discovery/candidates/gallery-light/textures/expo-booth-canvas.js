@@ -114,19 +114,21 @@ export function createExpoBoothTextures() {
     g.fillRect(0, 0, W, 6);
     g.fillRect(0, H - 6, W, 6);
 
-    g.textAlign = 'center';
     g.textBaseline = 'middle';
+    g.textAlign = 'left';
     g.fillStyle = '#f2bf6d';
-    g.font = `700 32px ${FONT_MONO}`;
-    g.fillText('XINZHIWEI   ·   GLOBAL VAPE EXPO', W * 0.22, H * 0.5);
+    g.font = `700 28px ${FONT_MONO}`;
+    g.fillText('XINZHIWEI  ·  GLOBAL EXPO', 76, H * 0.5);
 
+    g.textAlign = 'center';
     g.fillStyle = '#ffffff';
-    g.font = `800 48px ${FONT_SANS}`;
-    g.fillText('AI 渠道库 · 全球双面旗舰展馆', W * 0.54, H * 0.5);
+    g.font = `800 44px ${FONT_SANS}`;
+    g.fillText('行业知识 MCP · 全球双面旗舰展馆', W * 0.515, H * 0.5);
 
+    g.textAlign = 'right';
     g.fillStyle = '#7de6b2';
-    g.font = `700 30px ${FONT_MONO}`;
-    g.fillText('MCP HUB  ·  E-08', W * 0.87, H * 0.5);
+    g.font = `700 28px ${FONT_MONO}`;
+    g.fillText('MCP HUB  ·  E-08', W - 76, H * 0.5);
 
     return makeTex(canvas);
   }
@@ -152,7 +154,7 @@ export function createExpoBoothTextures() {
     g.font = `800 42px ${FONT_SANS}`;
     for (let i = 0; i < 3; i++) {
       const cx = ((i + 0.5) / 3) * W;
-      g.fillText('AI 渠道库  ·  MCP GLOBAL HUB', cx, H * 0.5);
+      g.fillText('行业知识 MCP  ·  GLOBAL HUB', cx, H * 0.5);
     }
 
     const tex = makeTex(canvas, false);
@@ -340,15 +342,15 @@ export function createExpoBoothTextures() {
     g.font = `700 27px ${FONT_MONO}`;
 
     g.textAlign = 'left';
-    g.fillStyle = 'rgba(148, 92, 18, 0.72)';
+    g.fillStyle = 'rgba(130, 78, 12, 0.92)';
     g.fillText('←  SUPPLIER ENTRY · 供应商通道', 148, H - 144);
 
     g.textAlign = 'center';
-    g.fillStyle = 'rgba(24, 30, 40, 0.60)';
+    g.fillStyle = 'rgba(20, 26, 36, 0.82)';
     g.fillText('HALL A  ·  BOOTH E-08', W * 0.5, H - 144);
 
     g.textAlign = 'right';
-    g.fillStyle = 'rgba(22, 114, 68, 0.76)';
+    g.fillStyle = 'rgba(16, 102, 58, 0.92)';
     g.fillText('海外买家通道 · BUYER ENTRY  →', W - 148, H - 144);
 
     return makeTex(canvas);
@@ -372,7 +374,7 @@ export function createExpoBoothTextures() {
     g.textBaseline = 'middle';
     g.fillStyle = '#f2be6b';
     g.font = `700 32px ${FONT_MONO}`;
-    g.fillText('AI CHANNEL MCP HUB', W * 0.5, 68);
+    g.fillText('INDUSTRY MCP GLOBAL HUB', W * 0.5, 68);
     g.fillStyle = '#ffffff';
     g.font = `800 50px ${FONT_SANS}`;
     g.fillText('新智微科技 · 现场演示台', W * 0.5, 130);
@@ -413,7 +415,7 @@ export function createExpoBoothTextures() {
     g.fill();
     g.fillStyle = '#12161d';
     g.font = `800 24px ${FONT_SANS}`;
-    g.fillText('AI 渠道库 · 实时直连', W * 0.5, 585);
+    g.fillText('行业知识 MCP · 实时直连', W * 0.5, 585);
     return makeTex(canvas);
   }
 
@@ -421,7 +423,7 @@ export function createExpoBoothTextures() {
     darkTheme: true,
     sideCode: 'A 面',
     audienceLabel: '面对供应商 · 真实工厂',
-    headline1: '扫码加入 AI 渠道库',
+    headline1: '扫码接入行业 MCP',
     headline2: '马上连接全球客户',
     bullet1: ['参数与产能入库', '规格认证直连全球 AI 底座'],
     bullet2: ['告别盲目买流量', '让海外精准买家主动找到你'],
@@ -435,10 +437,10 @@ export function createExpoBoothTextures() {
     darkTheme: false,
     sideCode: 'B 面',
     audienceLabel: '面对海外买家 · 全球渠道',
-    headline1: '扫码加入 AI 渠道库',
+    headline1: '扫码接入行业 MCP',
     headline2: '马上连接真实工厂',
     bullet1: ['拒绝几千家名单', '直出单品参数与实测规格'],
-    bullet2: ['穿透中间贸易商', '直连实勘源头厂与真实报价'],
+    bullet2: ['穿透中间贸易商', '直连实勘源头厂与真实档位'],
     qrCaption: '海外买家扫码直连',
     accent: '#1b7a4a',
     emblemHex: '#1b7a4a',

@@ -1,43 +1,46 @@
-import * as THREE from 'three';
-import { FONT_SANS, FONT_MONO } from '../models/materials.js';
+import { FONT_SANS } from '../models/materials.js';
 import { TRIANGLE_LINE, ROUTE_LINE, CLOSING } from '../models/act11-data.js';
 import { drawRoundedRect } from './act11-cards.js';
+import {
+  createDualOverlaySurface,
+  drawGalleryChrome
+} from '../../../../../core/style/gallery-theme.js';
 
 const SLIDES = [
   {
-    eyebrow: '11 / 今日底牌 · 软硬件已扎根一线',
+    eyebrow: '11 / 现阶段落地  ·  软硬件扎根一线',
     title: '软件和硬件，已经扎根电子烟研发一线',
     subtitle: 'AI 应用调香给出配方，自动化调香设备做出样品，实测数据回到系统',
-    status: 'ACT 11  /  TODAY',
-    footer: '11 / 第 1 拍：今天   ·   点击空白或按 ← / → 前后翻拍'
+    status: 'ACT 11  /  FIELD DEPLOYMENT',
+    footer: '11 · 一线软硬件落地'
   },
   {
-    eyebrow: '11 / 核心认知 · 凭什么是我们',
+    eyebrow: '11 / 核心壁垒  ·  凭什么是我们',
     title: '技术不是壁垒，我们赢在数据治理 × 业务理解',
     subtitle: 'AI / Agent 技术人人可用；把 Agent、数据治理、业务理解三者深度结合，才是真正的承重结构',
     status: 'ACT 11  /  WHY US',
-    footer: '11 / 第 2 拍：凭什么'
+    footer: '11 · 核心壁垒'
   },
   {
-    eyebrow: '11 / 自然延展 · 企业 AI 部署',
+    eyebrow: '11 / 业务延展  ·  企业 AI 部署',
     title: '从应用调香出发，到企业 AI 部署，再到全行业',
     subtitle: '应用调香是企业 AI 流程化、全面 AI 化的启动入口',
     status: 'ACT 11  /  ENTERPRISE AI',
-    footer: '11 / 第 3 拍：延伸'
+    footer: '11 · 企业全面 AI 化'
   },
   {
-    eyebrow: '11 / 回望 · 一条路线',
+    eyebrow: '11 / 发展路线  ·  全景蓝图',
     title: '从今天的一线，到明天的行业基础设施',
-    subtitle: '应用调香与设备  →  行业知识 MCP  →  制造基础与统一评价标准  →  全链六环 · AI B2B 平台  →  行业基础设施',
-    status: 'ACT 11  /  THE ROUTE',
-    footer: '11 / 第 4 拍：回望'
+    subtitle: '应用调香与设备  →  行业知识 MCP  →  制造基础与统一评价标准  →  全链六环 · AI B2B 平台  →  全球行业基础设施',
+    status: 'ACT 11  /  ROADMAP',
+    footer: '11 · 发展路线全景'
   },
   {
     eyebrow: CLOSING.company,
     title: CLOSING.title,
     subtitle: CLOSING.sub,
     status: 'ACT 11  /  THANK YOU',
-    footer: '11 / 第 5 拍：封底   ·   全片完'
+    footer: '11 · 深圳新智微科技'
   }
 ];
 
@@ -49,29 +52,7 @@ export function createAct11EditorialOverlay() {
   canvas.width = W;
   canvas.height = H;
   const g = canvas.getContext('2d');
-
-  // 同一张画布两种用法：调色后直接叠加（原样写入）/ 转场时随 3D 画面走后期（sRGB 解码）
-  function makeOverlayTex(colorSpace) {
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = colorSpace;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.generateMipmaps = false;
-    return t;
-  }
-  const texGraded = makeOverlayTex(THREE.NoColorSpace);
-  const texLinear = makeOverlayTex(THREE.SRGBColorSpace);
-  let dirtyGraded = true;
-  let dirtyLinear = true;
-  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  function makeOverlayScene(map) {
-    const sc = new THREE.Scene();
-    const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-    sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m));
-    return sc;
-  }
-  const sceneGraded = makeOverlayScene(texGraded);
-  const sceneLinear = makeOverlayScene(texLinear);
+  const surface = createDualOverlaySurface(canvas);
   let lastState = null;
   let lastKey = '';
 
@@ -115,10 +96,10 @@ export function createAct11EditorialOverlay() {
     g.restore();
   }
 
-  // 第 5 拍：封底（理念 + 致谢）
+  // 第 5 拍：封底（理念 + 致谢 + 共建邀约）
   function drawClosing(s4) {
-    const a1 = Math.max(0, Math.min(1, (s4 - 2.0) / 0.8));
-    const a2 = Math.max(0, Math.min(1, (s4 - 3.2) / 0.8));
+    const a1 = Math.max(0, Math.min(1, (s4 - 1.0) / 0.65));
+    const a2 = Math.max(0, Math.min(1, (s4 - 1.8) / 0.65));
     g.save();
     g.textAlign = 'center';
     g.textBaseline = 'middle';
@@ -126,22 +107,25 @@ export function createAct11EditorialOverlay() {
       g.globalAlpha = a1;
       g.fillStyle = '#8b5614';
       g.font = `700 18px ${FONT_SANS}`;
-      g.fillText('我们的理念', W / 2, H - 232);
+      g.fillText('我们的理念', W / 2, H - 244);
       g.fillStyle = '#12161d';
       g.font = `800 32px ${FONT_SANS}`;
-      g.fillText(CLOSING.mission, W / 2, H - 194 + (1 - a1) * 6);
+      g.fillText(CLOSING.mission, W / 2, H - 206 + (1 - a1) * 6);
     }
     if (a2 > 0.01) {
       g.globalAlpha = a2;
       g.strokeStyle = 'rgba(213, 154, 63, 0.6)';
       g.lineWidth = 1.5;
       g.beginPath();
-      g.moveTo(W / 2 - 160, H - 150);
-      g.lineTo(W / 2 + 160, H - 150);
+      g.moveTo(W / 2 - 170, H - 166);
+      g.lineTo(W / 2 + 170, H - 166);
       g.stroke();
       g.fillStyle = '#12161d';
-      g.font = `800 40px ${FONT_SANS}`;
-      g.fillText(CLOSING.thanks, W / 2, H - 110 + (1 - a2) * 6);
+      g.font = `800 38px ${FONT_SANS}`;
+      g.fillText(CLOSING.thanks, W / 2, H - 126 + (1 - a2) * 6);
+      g.fillStyle = '#5b6472';
+      g.font = `600 18px ${FONT_SANS}`;
+      g.fillText(CLOSING.invite, W / 2, H - 86 + (1 - a2) * 4);
     }
     g.restore();
   }
@@ -159,85 +143,27 @@ export function createAct11EditorialOverlay() {
     g.clearRect(0, 0, canvas.width, canvas.height);
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 
-    g.save();
-    g.strokeStyle = 'rgba(20, 24, 31, 0.11)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(84, 70);
-    g.lineTo(W - 84, 70);
-    g.stroke();
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(20, 24, 31, 0.82)';
-    g.font = `600 17px ${FONT_SANS}`;
-    g.fillText('新智微科技  ·  XINZHIWEI', 84, 46);
-    g.textAlign = 'right';
-    g.fillStyle = 'rgba(20, 24, 31, 0.66)';
-    g.font = `500 17px ${FONT_MONO}`;
-    g.fillText(slide.status, W - 84, 46);
-    g.restore();
+    drawGalleryChrome(g, {
+      rightStatus: slide.status,
+      footer: slide.footer,
+      beatIndex: idx,
+      beatCount: SLIDES.length
+    });
 
     const alpha = Math.max(0, Math.min(1, reveal));
     if (alpha > 0.01) drawHeader(slide, alpha);
-    if (idx === 1) drawLine(TRIANGLE_LINE, Math.max(0, Math.min(1, (s1 - 6.4) / 0.6)));
-    if (idx === 3) drawLine(ROUTE_LINE, Math.max(0, Math.min(1, (s3 - 7.6) / 0.6)), true);
+    if (idx === 1) drawLine(TRIANGLE_LINE, Math.max(0, Math.min(1, (s1 - 3.4) / 0.55)));
+    if (idx === 3) drawLine(ROUTE_LINE, Math.max(0, Math.min(1, (s3 - 3.8) / 0.55)), true);
     if (idx === 4) drawClosing(s4);
 
-    g.save();
-    g.strokeStyle = 'rgba(20, 24, 31, 0.11)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(84, H - 70);
-    g.lineTo(W - 84, H - 70);
-    g.stroke();
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(20, 24, 31, 0.72)';
-    g.font = `500 17px ${FONT_SANS}`;
-    g.fillText(slide.footer, 84, H - 42);
-    for (let i = 0; i < SLIDES.length; i++) {
-      const bx = W - 84 - (SLIDES.length - i) * 44 + 8;
-      g.fillStyle = i === idx ? '#8b5614' : 'rgba(20, 24, 31, 0.24)';
-      g.fillRect(bx, H - 44, 34, 3.8);
-    }
-    g.restore();
-
-    dirtyGraded = true;
-    dirtyLinear = true;
-  }
-
-  // 画布跟随渲染目标尺寸（上限 3840 宽），尺寸变化时立即重绘
-  function ensureSize(tw, th) {
-    const s = Math.min(1, 3840 / Math.max(1, tw));
-    const w = Math.max(2, Math.round(tw * s));
-    const h = Math.max(2, Math.round(th * s));
-    if (canvas.width === w && canvas.height === h) return;
-    canvas.width = w;
-    canvas.height = h;
-    texGraded.dispose();
-    texLinear.dispose();
-    lastKey = '';
-    if (lastState) redraw(lastState);
+    surface.markDirty();
   }
 
   function drawTo(renderer, target, afterPost) {
-    ensureSize(target.width, target.height);
-    const tex = afterPost ? texGraded : texLinear;
-    if (afterPost && dirtyGraded) {
-      tex.needsUpdate = true;
-      dirtyGraded = false;
-    } else if (!afterPost && dirtyLinear) {
-      tex.needsUpdate = true;
-      dirtyLinear = false;
-    }
-    renderer.setRenderTarget(target);
-    renderer.setViewport(0, 0, target.width, target.height);
-    renderer.setScissorTest(false);
-    const prevAuto = renderer.autoClear;
-    renderer.autoClear = false;
-    renderer.clearDepth();
-    renderer.render(afterPost ? sceneGraded : sceneLinear, cam);
-    renderer.autoClear = prevAuto;
+    surface.drawTo(renderer, target, afterPost, () => {
+      lastKey = '';
+      if (lastState) redraw(lastState);
+    });
   }
 
   return { redraw, drawTo };

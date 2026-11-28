@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FONT_SANS, FONT_MONO } from '../models/materials.js';
-import { RAW_DOCS, STD_CARDS, STD_ROWS, MAKE_ITEMS, AI_QUESTION, AI_ANSWER, LOOP_STATIONS, LOOP_CORE, LOOP_RETURN } from '../models/act10-data.js';
+import { RAW_DOCS, STD_CARDS, STD_ROWS, MAKE_ITEMS, MAKE_EVALS, AI_QUESTION, AI_ANSWER, LOOP_STATIONS, LOOP_CORE, LOOP_RETURN } from '../models/act10-data.js';
+import { GALLERY_COLORS, drawAdStripeBlock, createCrispCanvasTexture } from '../../../../../core/style/gallery-theme.js';
 
 export const COLOR_CLIENT = '#3b6fd8';
 export const COLOR_FACTORY = '#2d8a5e';
@@ -26,12 +27,7 @@ function makeCanvas(w, h) {
 }
 
 function makeTex(canvas) {
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  return tex;
+  return createCrispCanvasTexture(canvas, { mipmap: true, anisotropy: 16, srgb: true });
 }
 
 function softCard(g, x, y, w, h, r, fill, stroke, lw = 4) {
@@ -171,60 +167,86 @@ function createStdCard(card) {
   return makeTex(c);
 }
 
-// ---------- 第 2 拍：通用 AI 工作工具窗口（未接入 / 已接入） ----------
-function createToolScreen(title, done) {
+// ---------- 第 2 拍：通用 AI 工作工具窗口（2x 高清绘制 · 3 种差异化工作形态） ----------
+const TOOL_PROFILES = [
+  {
+    title: '对话式 AI 助手',
+    badge: 'AI',
+    accent: '#3b6fd8',
+    doneRows: ['西瓜香精 · 陶瓷芯 · 电池 · 壳料', '自然语言直调行业标准数据'],
+    waitRows: ['垂直行业专业提问', '缺少一线实测依据']
+  },
+  {
+    title: '办公文档 AI 副驾驶',
+    badge: 'DOC',
+    accent: '#8b5614',
+    doneRows: ['规格书 · 合规条款 · GC-MS 摘要', '方案撰写自动引用标准参数'],
+    waitRows: ['产品规格与法规整理', '仍需人工四处翻查']
+  },
+  {
+    title: '工作流自动化 Agent',
+    badge: 'BOT',
+    accent: '#2d8a5e',
+    doneRows: ['寻源 · 比价 · 排产核验', '多环节任务自动拉通调用'],
+    waitRows: ['跨厂询价与排期校验', '流程断层难以自动推进']
+  }
+];
+
+function createToolScreen(profile, done) {
   const W = 960;
   const H = 600;
-  const { c, g } = makeCanvas(W, H);
+  const { c, g } = makeCanvas(W * 2, H * 2);
+  g.scale(2, 2);
   g.fillStyle = '#f3f5f8';
   g.fillRect(0, 0, W, H);
   g.fillStyle = '#ffffff';
   g.fillRect(0, 0, W, 104);
   g.fillStyle = 'rgba(20, 24, 31, 0.08)';
   g.fillRect(0, 104, W, 2);
+  const macDots = ['#e67268', '#e6b85c', '#63c07c'];
   for (let i = 0; i < 3; i++) {
-    g.fillStyle = '#e0e3e8';
+    g.fillStyle = macDots[i];
     g.beginPath();
-    g.arc(44 + i * 34, 52, 11, 0, Math.PI * 2);
+    g.arc(44 + i * 34, 52, 10, 0, Math.PI * 2);
     g.fill();
   }
-  g.fillStyle = '#5b6b85';
+  g.fillStyle = profile.accent;
   g.beginPath();
   g.arc(184, 52, 30, 0, Math.PI * 2);
   g.fill();
   g.fillStyle = '#ffffff';
-  g.font = `800 28px ${FONT_MONO}`;
+  g.font = `800 22px ${FONT_MONO}`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText('AI', 184, 54);
+  g.fillText(profile.badge, 184, 54);
   g.textAlign = 'left';
   g.fillStyle = '#12161d';
-  g.font = `800 48px ${FONT_SANS}`;
-  g.fillText(title, 232, 54);
+  g.font = `800 44px ${FONT_SANS}`;
+  g.fillText(profile.title, 232, 54);
 
   // 插件栏
   drawRoundedRect(g, 40, 140, W - 80, 120, 26);
   g.fillStyle = done ? '#e7f4ec' : '#eceef1';
   g.fill();
-  g.strokeStyle = done ? 'rgba(45, 138, 94, 0.8)' : 'rgba(91, 100, 114, 0.35)';
+  g.strokeStyle = done ? 'rgba(45, 138, 94, 0.85)' : 'rgba(91, 100, 114, 0.35)';
   g.lineWidth = 4;
   if (!done) g.setLineDash([16, 12]);
   g.stroke();
   g.setLineDash([]);
   g.fillStyle = done ? '#1f744e' : '#8a919c';
-  g.font = `800 52px ${FONT_SANS}`;
+  g.font = `800 48px ${FONT_SANS}`;
   g.fillText(done ? '✓ 已接入行业知识 MCP' : '＋ 行业数据：未接入', 80, 202);
 
   // 回答示意
-  const rows = done ? ['西瓜香精 · 陶瓷芯 · 电池 · 壳料', '垂直问题直接调用标准数据'] : ['垂直行业问题', '只能给出泛泛的回答'];
+  const rows = done ? profile.doneRows : profile.waitRows;
   rows.forEach((r, k) => {
     g.fillStyle = done ? (k === 0 ? '#124a30' : '#1f744e') : '#9aa2ad';
-    g.font = `700 ${k === 0 ? 46 : 40}px ${FONT_SANS}`;
+    g.font = `700 ${k === 0 ? 44 : 38}px ${FONT_SANS}`;
     g.fillText(r, 60, 352 + k * 74);
   });
   g.fillStyle = done ? '#1f744e' : '#9aa2ad';
   g.font = `700 32px ${FONT_SANS}`;
-  g.fillText(done ? '● 即插即用' : '○ 缺垂直数据', 44, 552);
+  g.fillText(done ? '● 即插即用 · 实时同步' : '○ 缺垂直行业数据', 44, 552);
   return makeTex(c);
 }
 
@@ -267,17 +289,15 @@ function createMagazinePage() {
   g.textAlign = 'right';
   g.fillText('商业媒体 · 版面', W - 40, 64);
   g.textAlign = 'left';
-  // 广告版面
+  // 广告版面（全片统一：广告采用炭黑斜纹 + 暖金字，与第 3 幕一致）
   const ads = [
     [40, 150, W - 80, 380, '整版广告'],
     [40, 560, 400, 260, '广告'],
     [460, 560, 260, 260, '广告']
   ];
   ads.forEach(([x, y, w, h, t]) => {
-    drawRoundedRect(g, x, y, w, h, 18);
-    g.fillStyle = COLOR_AMBER;
-    g.fill();
-    g.fillStyle = '#ffffff';
+    drawAdStripeBlock(g, x, y, w, h, 18);
+    g.fillStyle = GALLERY_COLORS.adGold;
     g.font = `900 ${h > 300 ? 96 : 64}px ${FONT_SANS}`;
     g.textAlign = 'center';
     g.fillText(t, x + w / 2, y + h / 2);
@@ -425,9 +445,9 @@ export function createAct10Cards() {
     mcpTag: createTag('行业知识 MCP', { accent: '#e8b354', color: '#f8d28c', W: 560, H: 130, size: 52 }),
     deepTag: createTag('深度企业线', { accent: COLOR_FACTORY, color: '#ffffff', W: 640, H: 170, size: 54, sub: '支撑企业定制 Agent', subColor: '#9fe0bc' }),
     wideTag: createTag('广度生态线', { accent: '#e8b354', color: '#ffffff', W: 640, H: 170, size: 54, sub: '补齐通用 AI 工作工具', subColor: '#f8d28c' }),
-    toolScreens: [0, 1, 2].map(() => [createToolScreen('通用 AI 工作工具', false), createToolScreen('通用 AI 工作工具', true)]),
+    toolScreens: TOOL_PROFILES.map((p) => [createToolScreen(p, false), createToolScreen(p, true)]),
     makeTags: MAKE_ITEMS.map((t) => createTag(t, { dark: false, accent: 'rgba(20, 24, 31, 0.4)', W: 420, H: 120, size: 52 })),
-    evalTag: createTag('✓ 评估完成', { accent: COLOR_FACTORY, color: '#9fe0bc', W: 420, H: 110, size: 44 }),
+    evalTags: MAKE_EVALS.map((t) => createTag(t, { accent: COLOR_FACTORY, color: '#9fe0bc', W: 440, H: 110, size: 42 })),
     rulerFace: createRulerFace(),
     magazine: createMagazinePage(),
     pastTag: createTag('过去：预算烧在期刊与商业媒体版面上', { dark: false, accent: 'rgba(217, 125, 24, 0.7)', W: 1000, H: 120, size: 46 }),

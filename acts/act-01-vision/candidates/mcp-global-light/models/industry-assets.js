@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { createUnifiedMcpTopTexture, createCrispCanvasTexture } from '../../../../../core/style/gallery-theme.js';
 
 const FONT_SANS =
   '"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif';
@@ -115,95 +116,39 @@ function createLiquidGradientGeometry(pts, minY, maxY) {
 }
 
 function createMcpTopTexture() {
-  const s = 1024;
-  const c = document.createElement('canvas');
-  c.width = s;
-  c.height = s;
-  const g = c.getContext('2d');
-
-  g.fillStyle = '#1f242d';
-  g.fillRect(0, 0, s, s);
-
-  // Subtle architectural precision frame
-  g.strokeStyle = 'rgba(236, 239, 244, 0.20)';
-  g.lineWidth = 4;
-  g.strokeRect(56, 56, s - 112, s - 112);
-
-  // Inner calibrated ring
-  g.strokeStyle = 'rgba(216, 159, 78, 0.68)';
-  g.lineWidth = 4;
-  g.beginPath();
-  g.arc(s * 0.5, s * 0.45, 215, 0, Math.PI * 2);
-  g.stroke();
-
-  // Micro radial ticks around ring
-  for (let i = 0; i < 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    const major = i % 6 === 0;
-    const r0 = 225;
-    const r1 = major ? 250 : 238;
-    g.strokeStyle = major ? 'rgba(236,239,244,0.68)' : 'rgba(236,239,244,0.26)';
-    g.lineWidth = major ? 3.5 : 2;
-    g.beginPath();
-    g.moveTo(s * 0.5 + Math.cos(a) * r0, s * 0.45 + Math.sin(a) * r0);
-    g.lineTo(s * 0.5 + Math.cos(a) * r1, s * 0.45 + Math.sin(a) * r1);
-    g.stroke();
-  }
-
-  // Bold laser-etched MCP Core typography
-  g.fillStyle = '#f2f4f8';
-  g.font = `700 132px ${FONT_MONO}`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText('MCP', s * 0.5, s * 0.44);
-
-  g.fillStyle = '#e0ab5d';
-  g.font = `600 42px ${FONT_SANS}`;
-  g.fillText('行业知识底座', s * 0.5, s * 0.77);
-
-  g.fillStyle = 'rgba(236, 239, 244, 0.54)';
-  g.font = `500 26px ${FONT_MONO}`;
-  g.fillText('GLOBAL AI KNOWLEDGE CORE  ·  V2', s * 0.5, s * 0.85);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
+  return createUnifiedMcpTopTexture();
 }
 
 function createNameplateTexture(zhLabel, enLabel) {
-  const w = 512;
-  const h = 144;
+  const w = 1024;
+  const h = 288;
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const g = c.getContext('2d');
 
-  g.fillStyle = '#20252e';
+  g.fillStyle = '#1b2029';
   g.fillRect(0, 0, w, h);
 
   // Fine warm-bronze accent bar on left
-  g.fillStyle = '#cf9440';
-  g.fillRect(0, 0, 14, h);
+  g.fillStyle = '#dfa24a';
+  g.fillRect(0, 0, 26, h);
 
-  g.strokeStyle = 'rgba(240, 243, 248, 0.16)';
-  g.lineWidth = 3;
-  g.strokeRect(2, 2, w - 4, h - 4);
+  g.strokeStyle = 'rgba(240, 243, 248, 0.20)';
+  g.lineWidth = 6;
+  g.strokeRect(4, 4, w - 8, h - 8);
 
-  g.fillStyle = '#f4f6f9';
-  g.font = `700 58px ${FONT_SANS}`;
+  g.fillStyle = '#f8f9fc';
+  g.font = `700 124px ${FONT_SANS}`;
   g.textAlign = 'left';
   g.textBaseline = 'middle';
-  g.fillText(zhLabel, 38, 60);
+  g.fillText(zhLabel, 72, 118);
 
-  g.fillStyle = 'rgba(224, 174, 102, 0.92)';
-  g.font = `600 24px ${FONT_MONO}`;
-  g.fillText(enLabel, 40, 114);
+  g.fillStyle = '#ebb666';
+  g.font = `600 48px ${FONT_MONO}`;
+  g.fillText(enLabel, 76, 226);
 
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
+  return createCrispCanvasTexture(c, { mipmap: true, anisotropy: 16, srgb: true });
 }
 
 function createPcbArtworkTexture() {
@@ -581,13 +526,12 @@ export function buildMcpCore(mats) {
   reveal.position.y = 0.0068;
   group.add(reveal);
 
-  // Laser-etched MCP top face deck
+  // Laser-etched MCP top face deck (crisp high-contrast 2048x2048)
   const topFace = new THREE.Mesh(
     new THREE.PlaneGeometry(0.051, 0.051),
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshBasicMaterial({
       map: createMcpTopTexture(),
-      roughness: 0.32,
-      metalness: 0.35
+      toneMapped: false
     })
   );
   topFace.rotation.x = -Math.PI / 2;
@@ -695,7 +639,7 @@ export function buildExhibitionPad(mats, zhLabel, enLabel) {
 
   const plateFace = new THREE.Mesh(
     new THREE.PlaneGeometry(0.0308, 0.0086),
-    new THREE.MeshBasicMaterial({ map: createNameplateTexture(zhLabel, enLabel) })
+    new THREE.MeshBasicMaterial({ map: createNameplateTexture(zhLabel, enLabel), toneMapped: false })
   );
   plateFace.position.z = 0.0010;
   plateHolder.add(plateFace);

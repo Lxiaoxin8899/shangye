@@ -155,7 +155,7 @@ function createHeroWatermelonLabelTexture() {
   g.fillText('工况：棉芯 14W (96%) · 陶瓷芯 9.5W (94%)', lx + 64, ly + 638);
   g.fillStyle = '#8b5614';
   g.font = `700 36px ${FONT_SANS}`;
-  g.fillText('供应：¥380/kg 起 · 交期 3–5 日 · 半定量已建档', lx + 64, ly + 706);
+  g.fillText('供应：三档阶梯价 · 交期 3–5 工作日 · 特征已建档', lx + 64, ly + 706);
 
   g.fillStyle = '#7a8290';
   g.font = `600 30px ${FONT_MONO}`;
@@ -713,10 +713,10 @@ export function buildHeroWatermelonBottle(mats) {
   lockRing.position.y = 0.0104;
   root.add(lockRing);
 
-  // Angled Museum Nameplate Wedge at Front Lip (+Z)
+  // Angled Museum Nameplate Wedge at Front Lip (+Z) — lifted cleanly above tray deck so bottom line is never clipped
   const plateHolder = new THREE.Group();
-  plateHolder.position.set(0, 0.0072, 0.0435);
-  plateHolder.rotation.x = -0.60;
+  plateHolder.position.set(0, 0.0114, 0.0455);
+  plateHolder.rotation.x = -0.46;
   root.add(plateHolder);
 
   const plateBack = new THREE.Mesh(

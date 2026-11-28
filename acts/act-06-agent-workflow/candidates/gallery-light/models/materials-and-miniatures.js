@@ -10,7 +10,7 @@ export const AGENT_CABLES = [
   { id: 'chatgpt', name: 'ChatGPT', short: 'ChatGPT', color: '#10a37f', hex: 0x10a37f },
   { id: 'claude', name: 'Claude', short: 'Claude', color: '#c46b3b', hex: 0xc46b3b },
   { id: 'workbuddy', name: 'WorkBuddy', short: 'WorkBuddy', color: '#2563eb', hex: 0x2563eb },
-  { id: 'aws-quick', name: 'AWS Quick', short: 'AWS Quick', color: '#d97706', hex: 0xd97706 },
+  { id: 'qoderwork', name: 'QoderWork', short: 'QoderWork', color: '#d97706', hex: 0xd97706 },
   { id: 'doubao', name: '豆包工作', short: '豆包工作', color: '#3b5bdb', hex: 0x3b5bdb }
 ];
 
@@ -18,13 +18,13 @@ export const RING_LINKS = [
   {
     code: '01',
     name: '材料与包材',
-    q: '「找不含甜瓜醛的清新西瓜香精与耐柑橘烯 PCTG 壳料」',
+    q: '「找不含甜瓜醛的清新西瓜香精与耐柑橘萜烯 PCTG 壳料」',
     a: '匹配标准样本档案 · GC-MS 实测与打样周期'
   },
   {
     code: '02',
     name: '制造与组装',
-    q: '「找支持 0.8Ω 陶瓷芯灌装、产线实测通过的源头 OEM 厂」',
+    q: '「找支持 1.2Ω 陶瓷芯灌装、产线实测通过的源头 OEM 厂」',
     a: '剔除贸易空壳名单 · 直连实测产线与产能交期'
   },
   {
@@ -441,7 +441,7 @@ function createOledTex() {
   g.textBaseline = 'middle';
   g.fillStyle = '#ffffff';
   g.font = '700 42px "Inter", sans-serif';
-  g.fillText('0.8Ω', 64, 122);
+  g.fillText('1.2Ω', 64, 122);
   g.fillStyle = '#74d3a4';
   g.font = '700 24px "Inter", monospace';
   g.fillText('CERAMIC', 64, 174);

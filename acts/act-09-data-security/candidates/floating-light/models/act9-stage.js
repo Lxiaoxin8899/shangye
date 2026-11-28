@@ -37,13 +37,14 @@ const RING_ORDER = [
   { kind: 'sec', i: 3 }
 ];
 
-const HUB_B1 = new THREE.Vector3(-0.38, -0.02, 0.0);
+const HUB_B1 = new THREE.Vector3(-0.35, -0.02, 0.0);
 const HUB_B2 = new THREE.Vector3(-0.27, -0.02, 0.0);
 const HUB_B1_SCALE = 0.68;
-const STD_CARD_FROM = new THREE.Vector3(-0.38, 0.06, 0.04);
-const STD_CARD_POS = new THREE.Vector3(-0.15, 0.015, 0.04);
-const UNKNOWN_FROM = new THREE.Vector3(-0.66, -0.17, 0.05);
-const UNKNOWN_HIT = new THREE.Vector3(-0.47, -0.095, 0.05);
+const STD_CARD_FROM = new THREE.Vector3(-0.35, 0.06, 0.04);
+const STD_CARD_POS = new THREE.Vector3(-0.14, 0.015, 0.04);
+const UNKNOWN_FROM = new THREE.Vector3(-0.58, -0.14, 0.05);
+const UNKNOWN_HIT = new THREE.Vector3(-0.43, -0.085, 0.05);
+const UNKNOWN_REST = new THREE.Vector3(-0.49, -0.095, 0.05);
 
 const VAULT_POS = new THREE.Vector3(0.42, 0.0, 0.0);
 const MES_POS = new THREE.Vector3(0.25, 0.062, 0.0);
@@ -231,7 +232,7 @@ function buildAgentPanel(mats) {
   idle.position.z = 0.0027;
   g.add(idle);
   const doneMat = new THREE.MeshBasicMaterial({
-    map: createChatScreenTex('#2d8a5e', { ...base, user: ['客户需求：2 万支', '15 天能交吗？'], reply: ['已在内部核对 MES', '可以 · 第 15 天交付'] }),
+    map: createChatScreenTex('#2d8a5e', { ...base, user: ['客户需求：10 万支', '42 天能交吗？'], reply: ['已在内部核对 MES', '可以 · 第 42 天交付'] }),
     toneMapped: false,
     transparent: true,
     opacity: 0,
@@ -365,7 +366,8 @@ export function buildAct9Stage(mats, cards) {
     new THREE.Vector3(0.17, 0.06, 0.015),
     MES_POS.clone().add(new THREE.Vector3(-0.062, 0.0, 0.01))
   ]);
-  const mesLink = makeTube(mesLinkCurve, 0.0012, lineMat(0x2d8a5e, 0.9), 32, 6);
+  const mesLinkMat = lineMat(0x2d8a5e, 0.9);
+  const mesLink = makeTube(mesLinkCurve, 0.0014, mesLinkMat, 32, 6);
   root.add(mesLink);
   const questionTag = uiPlane(cards.questionTag, 0.125, 0.0295, 1.2, 25);
   const answerTag = uiPlane(cards.answerTag, 0.125, 0.0295, 1.2, 25);
@@ -453,7 +455,7 @@ export function buildAct9Stage(mats, cards) {
         let vis = beat === 0 ? clamp01(appear * 3) : beat === 1 ? 1 : 0;
         let sc = beat === 0 ? appear : 1;
         if (beat === 1) {
-          const fly = easeInOutCubic((s1 - 3.0 - o.i * 0.35) / 0.9);
+          const fly = easeInOutCubic((s1 - 2.0 - o.i * 0.25) / 0.75);
           if (fly > 0) {
             docFlights[o.i].getPointAt(fly, pos);
             sc = THREE.MathUtils.lerp(1, 0.25, fly);
@@ -463,7 +465,7 @@ export function buildAct9Stage(mats, cards) {
         pos.y += Math.sin(t * 1.1 + order) * 0.0018;
         fadePlane(d.plane, vis, pos, camera, sc);
         // 来源章
-        const stampT = 0.8 + o.i * 0.6;
+        const stampT = 0.5 + o.i * 0.4;
         const land = beat === 1 ? easeOutCubic((s1 - stampT) / 0.35) : 0;
         const sPos = pos.clone().addScaledVector(camUp, -DOC_H * 0.42 * sc).add(new THREE.Vector3(0.012 * sc, 0, 0.006));
         fadePlane(d.stamp, beat === 1 ? clamp01(land * 2) * vis : 0, sPos, camera, sc * THREE.MathUtils.lerp(1.7, 1, land));
@@ -474,7 +476,7 @@ export function buildAct9Stage(mats, cards) {
         let vis = beat === 0 ? clamp01(appear * 3) : beat <= 2 ? secDim : 0;
         let sc = beat === 0 ? appear : 1;
         if (beat === 2) {
-          const fly = easeInOutCubic((s2 - 0.6 - o.i * 0.32) / 0.75);
+          const fly = easeInOutCubic((s2 - 0.35 - o.i * 0.18) / 0.55);
           if (fly > 0) {
             pos.lerp(VAULT_POS.clone().add(new THREE.Vector3(0, 0, 0.05)), fly);
             sc = THREE.MathUtils.lerp(1, 0.2, fly);
@@ -500,8 +502,8 @@ export function buildAct9Stage(mats, cards) {
       // 问题 / 答案越过红线时，红线亮一下（允许通过的只有这两样）
       let pass = 0;
       if (beat === 2) {
-        const qU = (s2 - 3.9) / 1.0;
-        const aU = (s2 - 6.3) / 1.3;
+        const qU = (s2 - 2.4) / 0.7;
+        const aU = (s2 - 3.8) / 0.8;
         pass = Math.max(flash(qU, railCrossU, 0.06), flash(1 - aU, railCrossU, 0.06));
       }
       const fade = beat === 3 ? 1 - out3 : 1;
@@ -519,12 +521,12 @@ export function buildAct9Stage(mats, cards) {
     // ---------------- MCP 中枢（第 2 拍升起在左，第 3 拍靠近红线，第 4 拍居中） ----------------
     let hubScale = 0;
     const hubPos = HUB_B1.clone();
-    if (beat === 1) hubScale = HUB_B1_SCALE * easeOutBack((s1 - 0.2) / 0.9);
+    if (beat === 1) hubScale = HUB_B1_SCALE * easeOutBack((s1 - 0.2) / 0.8);
     else if (beat === 2) {
       hubScale = HUB_B1_SCALE;
-      hubPos.lerp(HUB_B2, easeInOutCubic(s2 / 1.0));
+      hubPos.lerp(HUB_B2, easeInOutCubic(s2 / 0.9));
     } else if (beat === 3) {
-      const u = easeInOutCubic(s3 / 1.4);
+      const u = easeInOutCubic(s3 / 1.1);
       hubScale = THREE.MathUtils.lerp(HUB_B1_SCALE, 0.62, u);
       hubPos.copy(HUB_B2).lerp(HUB_B3, u);
     }
@@ -532,36 +534,36 @@ export function buildAct9Stage(mats, cards) {
     setGroup(hub.root, hubScale, hubPos);
     hub.halo.rotation.z = t * 0.48;
     let hubFlash = 0;
-    if (beat === 1) for (let i = 0; i < 3; i++) hubFlash += flash(s1, 3.0 + i * 0.35 + 0.85, 0.15);
-    if (beat === 2) hubFlash += flash(s2, 7.6, 0.25);
+    if (beat === 1) for (let i = 0; i < 3; i++) hubFlash += flash(s1, 2.0 + i * 0.25 + 0.7, 0.15);
+    if (beat === 2) hubFlash += flash(s2, 4.6, 0.25);
     if (beat === 3) hubFlash += 0.3 + 0.25 * Math.sin(t * 3);
     hub.waistMat.emissiveIntensity = 0.55 + 1.5 * hubFlash;
-    const absorbU = beat === 1 ? clamp01((s1 - 4.2) / 0.8) : 0;
+    const absorbU = beat === 1 ? clamp01((s1 - 3.0) / 0.7) : 0;
     hub.pulseMat.opacity = absorbU > 0 && absorbU < 1 ? (1 - absorbU) * 0.9 : 0;
     hub.pulseRing.scale.setScalar(0.6 + absorbU * 1.2);
 
     // 标准数据卡（来源可查）
-    const cardU = beat === 1 ? easeOutBack((s1 - 4.4) / 0.6) : 0;
-    const cardMove = beat === 1 ? easeInOutCubic((s1 - 4.9) / 0.9) : 1;
-    const cardVis = beat === 1 ? clamp01((s1 - 4.4) / 0.3) : beat === 2 ? 1 - out2 : 0;
+    const cardU = beat === 1 ? easeOutBack((s1 - 3.1) / 0.55) : 0;
+    const cardMove = beat === 1 ? easeInOutCubic((s1 - 3.5) / 0.75) : 1;
+    const cardVis = beat === 1 ? clamp01((s1 - 3.1) / 0.25) : beat === 2 ? 1 - out2 : 0;
     const cardPos = STD_CARD_FROM.clone().lerp(STD_CARD_POS, cardMove).add(new THREE.Vector3(0, Math.sin(t) * 0.002, 0));
     fadePlane(stdCard, cardVis, cardPos, camera, (beat === 1 ? 0.5 + 0.5 * cardU : 1) * THREE.MathUtils.lerp(0.75, 1, cardMove));
 
-    // 来源不明的资料：飞向 MCP → 红色拒收环 → 被挡回
+    // 来源不明的资料：飞向 MCP → 红色拒收环 → 被挡回并停留在「拒收」签上方（清晰留证，不再悬空消失）
     if (beat === 1) {
-      const inU = easeInOutCubic((s1 - 5.4) / 1.1);
-      const backU = easeInOutCubic((s1 - 6.6) / 1.2);
-      const pos = UNKNOWN_FROM.clone().lerp(UNKNOWN_HIT, inU).lerp(UNKNOWN_FROM.clone().add(new THREE.Vector3(-0.04, -0.03, 0)), backU);
-      pos.x += Math.sin((s1 - 6.5) * 40) * 0.003 * flash(s1, 6.6, 0.12);
-      const vis = clamp01((s1 - 5.4) / 0.3) * (1 - clamp01((backU - 0.55) / 0.45));
-      fadePlane(unknownDoc, vis, pos, camera, 1);
-      const r = clamp01((s1 - 6.45) / 0.9);
+      const inU = easeInOutCubic((s1 - 3.8) / 0.75);
+      const backU = easeInOutCubic((s1 - 4.65) / 0.75);
+      const pos = UNKNOWN_FROM.clone().lerp(UNKNOWN_HIT, inU).lerp(UNKNOWN_REST, backU);
+      pos.x += Math.sin((s1 - 4.55) * 40) * 0.003 * flash(s1, 4.6, 0.12);
+      const vis = clamp01((s1 - 3.8) / 0.25) * THREE.MathUtils.lerp(1, 0.76, backU);
+      fadePlane(unknownDoc, vis, pos, camera, THREE.MathUtils.lerp(1, 0.86, backU));
+      const r = clamp01((s1 - 4.5) / 0.85);
       rejectRingMat.opacity = r > 0 && r < 1 ? (1 - r) * 0.95 : 0;
       rejectRing.visible = rejectRingMat.opacity > 0.01;
       rejectRing.position.copy(hubPos);
       rejectRing.quaternion.copy(camera.quaternion);
       rejectRing.scale.setScalar(0.8 + r * 0.5);
-      fadePlane(rejectTag, window01(s1, 6.7, 7.1), UNKNOWN_HIT.clone().add(new THREE.Vector3(-0.03, -0.05, 0)), camera);
+      fadePlane(rejectTag, window01(s1, 4.65, 5.0), UNKNOWN_REST.clone().add(new THREE.Vector3(0, -0.048, 0.01)), camera);
     } else {
       fadePlane(unknownDoc, 0, UNKNOWN_FROM, camera);
       rejectRing.visible = false;
@@ -570,51 +572,52 @@ export function buildAct9Stage(mats, cards) {
 
     // ---------------- 第 3 拍：红线内 ----------------
     const b2Fade = beat === 2 ? 1 : beat === 3 ? 1 - out3 : 0;
-    const vaultIn = beat === 2 ? easeOutBack((s2 - 0.1) / 0.6) : beat === 3 ? 1 - out3 : 0;
+    const vaultIn = beat === 2 ? easeOutBack((s2 - 0.1) / 0.55) : beat === 3 ? 1 - out3 : 0;
     setGroup(vault.group, vaultIn, VAULT_POS.clone().add(new THREE.Vector3(0, Math.sin(t * 0.8) * 0.002, 0)));
     vault.group.rotation.y = -0.35;
-    const closeU = beat === 2 ? easeInOutCubic((s2 - 2.2) / 0.6) : beat === 3 ? 1 : 0;
+    const closeU = beat === 2 ? easeInOutCubic((s2 - 1.2) / 0.55) : beat === 3 ? 1 : 0;
     vault.hinge.rotation.y = THREE.MathUtils.lerp(-1.75, 0, closeU);
     vault.dial.rotation.y = closeU * Math.PI * 1.5;
-    const locked = beat === 2 ? clamp01((s2 - 2.8) / 0.3) : beat === 3 ? 1 : 0;
+    const locked = beat === 2 ? clamp01((s2 - 1.75) / 0.25) : beat === 3 ? 1 : 0;
     vault.ledMat.color.setRGB(0.3 + locked * 0.55, 0.06 - locked * 0.02, 0.05 - locked * 0.02);
-    fadePlane(sealedTag, beat === 2 ? clamp01((s2 - 3.0) / 0.5) : beat === 3 ? 1 - out3 : 0, VAULT_POS.clone().add(new THREE.Vector3(0, -0.07, 0.04)), camera);
+    fadePlane(sealedTag, beat === 2 ? clamp01((s2 - 1.9) / 0.4) : beat === 3 ? 1 - out3 : 0, VAULT_POS.clone().add(new THREE.Vector3(0, -0.07, 0.04)), camera);
 
-    const mesIn = beat === 2 ? easeOutBack((s2 - 2.4) / 0.7) : beat === 3 ? 1 - out3 : 0;
+    const mesIn = beat === 2 ? easeOutBack((s2 - 1.4) / 0.6) : beat === 3 ? 1 - out3 : 0;
     setGroup(mes.group, mesIn, MES_POS.clone().add(new THREE.Vector3(0, Math.sin(t * 0.9 + 1) * 0.002, 0)));
     mes.group.rotation.y = -0.18;
-    mes.bMat.opacity = beat === 2 ? clamp01((s2 - 5.5) / 0.4) : beat === 3 ? 1 : 0;
+    mes.bMat.opacity = beat === 2 ? clamp01((s2 - 3.4) / 0.35) : beat === 3 ? 1 : 0;
 
-    const agentIn = beat === 2 ? easeOutBack((s2 - 2.7) / 0.7) : beat === 3 ? 1 - out3 : 0;
+    const agentIn = beat === 2 ? easeOutBack((s2 - 1.6) / 0.6) : beat === 3 ? 1 - out3 : 0;
     const aPos = AGENT_POS.clone().add(new THREE.Vector3(0, Math.sin(t * 1.1) * 0.002, 0));
     setGroup(agent.group, agentIn, aPos);
     agent.group.rotation.y = Math.atan2(camera.position.x - aPos.x, camera.position.z - aPos.z) * 0.6;
-    agent.doneMat.opacity = beat === 2 ? clamp01((s2 - 6.0) / 0.4) : beat === 3 ? 1 : 0;
-    const reading = beat === 2 && s2 > 4.9 && s2 < 6.2;
+    agent.doneMat.opacity = beat === 2 ? clamp01((s2 - 3.7) / 0.35) : beat === 3 ? 1 : 0;
+    const reading = beat === 2 && s2 > 3.0 && s2 < 3.9;
     agent.ringMat.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * 2.4) + (reading ? 1.0 : 0);
-    fadePlane(agentTag, agentIn > 0.5 ? clamp01((beat === 2 ? s2 - 3.0 : 1) / 0.5) * b2Fade : 0, aPos.clone().addScaledVector(camUp, -(agent.height / 2 + 0.017)), camera);
+    fadePlane(agentTag, agentIn > 0.5 ? clamp01((beat === 2 ? s2 - 1.9 : 1) / 0.45) * b2Fade : 0, aPos.clone().addScaledVector(camUp, -(agent.height / 2 + 0.017)), camera);
 
-    // 问题沿轨道越过红线 → Agent 在红线内核对 MES → 只有答案越过红线回来
-    setTubeGrow(rail, beat === 2 ? easeOutCubic((s2 - 3.4) / 0.5) : beat === 3 ? 1 - out3 : 0);
+    // 问题沿轨道越过红线 → Agent 在红线内核对 MES → 只有答案越过红线回来（保持 MES 内联通道常亮，清晰展示内网核验）
+    setTubeGrow(rail, beat === 2 ? easeOutCubic((s2 - 2.0) / 0.45) : beat === 3 ? 1 - out3 : 0);
     railMat.opacity = 0.85 * b2Fade;
-    if (beat === 2 && s2 > 3.9 && s2 < 4.9) pulseAt(railCurve, (s2 - 3.9) / 1.0, 'blue', 1.4);
-    const qU = beat === 2 ? clamp01((s2 - 3.9) / 1.0) : 0;
-    const qVis = beat === 2 ? window01(s2, 3.9, 4.2, 5.4, 5.9) : 0;
+    if (beat === 2 && s2 > 2.4 && s2 < 3.1) pulseAt(railCurve, (s2 - 2.4) / 0.7, 'blue', 1.4);
+    const qU = beat === 2 ? clamp01((s2 - 2.4) / 0.7) : 0;
+    const qVis = beat === 2 ? window01(s2, 2.4, 2.65, 3.4, 3.7) : 0;
     railCurve.getPointAt(easeInOutCubic(qU), tmp);
     fadePlane(questionTag, qVis, tmp.clone().addScaledVector(camUp, 0.032).add(new THREE.Vector3(0, 0, 0.02)), camera);
 
-    setTubeGrow(mesLink, beat === 2 ? easeOutCubic((s2 - 4.9) / 0.35) * (1 - clamp01((s2 - 6.6) / 0.4)) : 0);
-    if (beat === 2 && s2 > 5.0 && s2 < 6.0) {
-      const u = (s2 - 5.0) / 1.0;
-      pulseAt(mesLinkCurve, u < 0.5 ? u * 2 : 2 - u * 2, 'green', 1.1);
+    setTubeGrow(mesLink, beat === 2 ? easeOutCubic((s2 - 3.0) / 0.35) : beat === 3 ? 1 - out3 : 0);
+    mesLinkMat.opacity = 0.85 * b2Fade;
+    if (beat === 2 && s2 > 3.1) {
+      const u = ((s2 - 3.1) * 0.75) % 1;
+      pulseAt(mesLinkCurve, u < 0.5 ? u * 2 : 2 - u * 2, 'green', 1.0);
     }
 
-    const aU = beat === 2 ? easeInOutCubic((s2 - 6.3) / 1.3) : beat === 3 ? 1 : 0;
-    const aVis = beat === 2 ? clamp01((s2 - 6.2) / 0.3) : beat === 3 ? 1 - out3 : 0;
-    if (beat === 2 && s2 > 6.3 && s2 < 7.6) pulseAt(railCurve, 1 - (s2 - 6.3) / 1.3, 'green', 1.4);
+    const aU = beat === 2 ? easeInOutCubic((s2 - 3.8) / 0.8) : beat === 3 ? 1 : 0;
+    const aVis = beat === 2 ? clamp01((s2 - 3.75) / 0.25) : beat === 3 ? 1 - out3 : 0;
+    if (beat === 2 && s2 > 3.8 && s2 < 4.6) pulseAt(railCurve, 1 - (s2 - 3.8) / 0.8, 'green', 1.4);
     // 答案到达 MCP 后停在 MCP 上方
     railCurve.getPointAt(1 - aU, tmp);
-    const settle = beat === 2 ? easeInOutCubic((s2 - 7.6) / 0.6) : beat === 3 ? 1 : 0;
+    const settle = beat === 2 ? easeInOutCubic((s2 - 4.55) / 0.45) : beat === 3 ? 1 : 0;
     const aPosTag = tmp.clone().addScaledVector(camUp, 0.032).add(new THREE.Vector3(0, 0, 0.02));
     aPosTag.lerp(HUB_B2.clone().add(new THREE.Vector3(0, 0.08, 0.04)), settle);
     fadePlane(answerTag, aVis, aPosTag, camera);

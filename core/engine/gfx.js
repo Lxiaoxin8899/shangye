@@ -292,7 +292,7 @@ export function createGfx(canvas, opts = {}) {
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const maxSamples = Math.min(4, renderer.capabilities.maxSamples || 0);
   const quadGeo = createFullscreenTriangle();

@@ -16,6 +16,7 @@ import {
 } from './models/cables-and-stages.js';
 import { createMinimalCards } from './textures/minimal-cards.js';
 import { createAct6EditorialOverlay } from './textures/editorial-overlay.js';
+import { GALLERY_POST, GALLERY_COLORS, mapPointerToDesign } from '../../../../core/style/gallery-theme.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -37,30 +38,21 @@ function lerpVec3(a, b, t) {
 
 export default {
   id: 'act-06-agent-workflow',
-  title: 'Act 06 · 悬浮空间电影运镜：插线特写 × 令牌穿越 × 星系环绕 × 逆光爆炸视图',
+  title: '一库多端 · 即插即用的行业大脑',
   enterWith: 'fade',
   transitionDur: 0.85,
-  post: {
-    bloom: 0.028,
-    threshold: 1.28,
-    exposure: 1.09,
-    chromatic: 0.00022,
-    halation: 0.0,
-    vignette: 0.022,
-    grain: 0.0016,
-    tonemap: 'agx'
-  },
+  post: GALLERY_POST,
   beats: [
-    { dur: 4.0, hold: 4.5, page: 'M06-A' },
-    { dur: 1.2, hold: 12.2, page: 'M06-B' },
-    { dur: 1.5, hold: 8.5, page: 'M06-C' },
-    { dur: 1.6, hold: 9.5, page: 'M06-D' }
+    { dur: 2.2, hold: 4.5, page: 'M06-A' },
+    { dur: 1.0, hold: 7.5, page: 'M06-B' },
+    { dur: 1.2, hold: 7.5, page: 'M06-C' },
+    { dur: 1.2, hold: 8.5, page: 'M06-D' }
   ],
   notes: [
-    '【第 1 拍 · 插上就能用（微距特写 → 快速后拉 → 仰视定格）】开场是 Claude 金属插头的微距特写，前景一根虚化线缆划过；插头咔哒推进接口亮起金线与火花，镜头沿线缆快速后拉，另外 5 根光纤从三维空间各方划弧插入，最后定格在略仰视中景——芯片悬浮空中，6 根光纤向画外放射。',
-    '【第 2 拍 · 一道题，看它怎么想（跟随提问 → 令牌俯冲穿越 → 3D 纵深筛选 → 焦点锁定）】提问胶囊从右方飞来，裂成 4 枚金属令牌落入芯片；镜头跟随令牌俯冲穿越芯片电路，进入立体纵深空间，迎面 4 道香槟金光幕将数百个悬浮样品和空心广告壳厂逐层吹散炸裂；冲出光幕后焦点锁死在中央唯一悬浮的西瓜香精瓶与源头 B 厂，弹出 3 行白卡并沿线回传光点。',
-    '【第 3 拍 · 全链六环（拉远 → 90° 星系环绕 + 动态移焦）】镜头向后拉成大远景，芯片居中化作恒星，5 件工业实物在三维不同高度与纵深像行星般自转，一条倾斜香槟金合规光环斜穿整个星系；镜头环绕 90°，每轮到一环便拉焦对准该行星并双向发射问答光束。',
-    '【第 4 拍 · 底座是怎么炼成的（仰拍逆光 → 120° 爆炸环绕与滴液特写 → 合拢呼应）】镜头沉到芯片正下方大角度仰拍逆光，芯片呈镶金边深色剪影；随后在空中垂直爆炸为三层，镜头边升边绕 120°，掠过底层游标卡尺，在中层 CNC 自动化调香设备放慢推近特写（看琥珀液滴下落与绿色 GC-MS 波峰），最后合拢拉回第 1 拍结尾的仰视中景首尾呼应。'
+    '不需要企业更换日常习惯的工具——无论是企业定制工作站，还是 ChatGPT、Claude、WorkBuddy、QoderWork、豆包工作等主流通用 Agent，只需接入同一个行业知识 MCP 中枢，就能立刻获得全行业底层专业能力。',
+    '提问进入 MCP 后会被拆解为多重硬约束（无甜瓜醛、1.2Ω 陶瓷芯、欧盟 TPD 合规、源头实测工厂），逐层过滤海量不合标样品与空心贸易商，最终锁定可打样、有实测交期的唯一推荐方案并回传给 AI。',
+    '这套中枢覆盖材料与包材、制造与组装、品牌建设、运输与货代、销售与渠道五大业务环节，并由第 6 环「全球合规标准」贯穿全链——全链六环的任何问题，都走同一个中枢。',
+    '协议接口谁都可以对接，真正抄不走的是底座本身的三层壁垒：底层统一评价标尺、中层自动化调香设备与 GC-MS 一线实测校准、顶层合规结构化封装输出。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -98,16 +90,17 @@ export default {
     let curMaxBlur = 3.5;
 
     function hitBounds(nx, ny, b) {
-      return nx >= b.x0 && nx <= b.x1 && ny >= b.y0 && ny <= b.y1;
+      const p = mapPointerToDesign(nx, ny, ctx.gfx.width, ctx.gfx.height);
+      return p.nx >= b.x0 && p.nx <= b.x1 && p.ny >= b.y0 && p.ny <= b.y1;
     }
 
     return {
       async init() {
         await ctx.text.loadFonts();
 
-        // Infinite luminous warm-alabaster floating atmosphere (ZERO floor, ZERO ground shadows!)
-        scene.background = new THREE.Color(0xf8f6f0);
-        scene.fog = new THREE.FogExp2(0xf8f6f0, 0.24);
+        // Infinite luminous warm-alabaster floating atmosphere calibrated to gallery-theme
+        scene.background = GALLERY_COLORS.backdropFogColor.clone();
+        scene.fog = new THREE.FogExp2(GALLERY_COLORS.backdropFogColor, 0.22);
 
         envTex = createBrightGalleryEnv(ctx.gfx.renderer);
         scene.environment = envTex;
@@ -195,7 +188,7 @@ export default {
               dragStartY = ny;
               baseYaw = targetYaw;
               basePitch = targetPitch;
-              return true;
+              return 'drag';
             }
             return false;
           }
@@ -210,9 +203,10 @@ export default {
             return true;
           }
           if (type === 'up') {
+            const wasMoved = moved;
             dragging = false;
             moved = false;
-            return true;
+            return wasMoved;
           }
         }
 
@@ -248,119 +242,108 @@ export default {
         const since2 = s._since[2] || 0;
         const since3 = s._since[3] || 0;
 
-        // Beat 0 Plugging sequence:
-        // Claude (idx 2) clicks in FIRST during Macro Shot (0.15s..1.15s), triggering golden sparks!
-        // Then other 5 cables arc in sequentially during Rapid Pull-Back (1.55s..3.65s)!
-        const plugStarts = [1.55, 1.95, 0.15, 2.35, 2.75, 3.15];
-        const plugDurs = [0.60, 0.55, 1.00, 0.55, 0.55, 0.55];
+        // Beat 0 Plugging sequence (snappy 0.1..2.1s so all 6 plugs seat promptly):
+        const plugStarts = [0.85, 1.05, 0.10, 1.25, 1.45, 1.65];
+        const plugDurs = [0.45, 0.42, 0.65, 0.42, 0.42, 0.42];
         const plugAmounts = plugStarts.map((st, idx) => {
           if (beat >= 1) return 1.0;
           return clamp01((since0 - st) / plugDurs[idx]);
         });
 
-        heroCore.updateClaudeSparks(beat === 0 ? since0 - 1.12 : -1);
+        heroCore.updateClaudeSparks(beat === 0 ? since0 - 0.72 : -1);
 
-        // Beat 0 breath pulse after all 6 cables seat (> 3.85s)
+        // Beat 0 breath pulse after all 6 cables seat
         const allSeated = plugAmounts.every((v) => v >= 0.98);
         const breath =
           beat === 0 && allSeated
-            ? 0.45 + 0.55 * (0.5 + 0.5 * Math.sin((since0 - 3.85) * 2.8))
-            : beat === 3 && since3 < 2.1
-              ? 1.15 // Strong luminous gold rim on backlit silhouette!
+            ? 0.45 + 0.55 * (0.5 + 0.5 * Math.sin((since0 - 2.1) * 2.8))
+            : beat === 3 && since3 < 1.1
+              ? 1.15
               : 0.45;
         heroCore.waistMat.emissiveIntensity = breath;
 
-        // Beat 3 Backlight Halo intensity (peaks during 0..2.2s dramatic low-angle backlit silhouette!)
+        // Beat 3 Backlight Halo intensity (brief 0..1.1s backlit intro, then stays cleanly exploded open — NO auto-collapse!)
         const backGlow =
-          beat === 3 ? easeOutCubic(clamp01(since3 / 0.8)) * (1 - clamp01((since3 - 2.0) / 1.4)) : 0;
+          beat === 3 ? easeOutCubic(clamp01(since3 / 0.5)) * (1 - clamp01((since3 - 1.0) / 0.8)) : 0;
         backdrop.haloMat.opacity = backGlow * 0.95;
         backdrop.domeMat.uniforms.uBacklight.value = backGlow;
 
-        // Beat 3 Exploded View: stays closed 0..1.9s (backlit silhouette), explodes 1.9..3.2s, holds through orbit & close-up, re-closes 8.2..9.6s!
+        // Beat 3 Exploded View: opens promptly 0.8..1.95s and STAYS OPEN while presenter speaks!
         let explodeAmt = 0;
         let activeTierIdx = -1;
         if (p3 > 0.001) {
-          const openU = easeInOutCubic(clamp01((since3 - 1.85) / 1.25));
-          const closeU = since3 > 8.1 ? easeInOutCubic(clamp01((since3 - 8.1) / 1.35)) : 0;
-          explodeAmt = openU * (1 - closeU);
-          if (since3 >= 2.6 && since3 < 4.25) activeTierIdx = -1; // Full 3-Tier Reveal: all 3 tier labels crisp & luminous!
-          else if (since3 >= 4.25 && since3 < 6.7) activeTierIdx = 1; // Mid Auto Formulation Rig Close-Up!
-          else if (since3 >= 6.7 && since3 < 8.1) activeTierIdx = 2; // Top MCP Chip
+          explodeAmt = easeInOutCubic(clamp01((since3 - 0.80) / 1.15));
+          activeTierIdx = -1; // Keep all 3 tier labels ①②③ crisp & visible simultaneously!
         }
 
         // =====================================================================
-        // 2. CINEMATIC CAMERA DIRECTOR (Position, Target, Dynamic FOV & Optical Focus Pull!)
+        // 2. CINEMATIC CAMERA DIRECTOR (Balanced framing, crisp focus & fast presenter pacing!)
         // =====================================================================
         const camPos = new THREE.Vector3();
         const camLook = new THREE.Vector3();
         let fov = 26;
         let focusPoint = new THREE.Vector3(0, 0, 0);
-        let focusRange = 0.16;
-        let maxBlur = 3.2;
+        let focusRange = 0.25;
+        let maxBlur = 1.6;
 
-        // --- BEAT 0 CAMERA: Macro Close-Up (0..1.5s) -> Rapid Pull-Back (1.5..4.0s) -> Slight Up-Angle Hero Hold showing Top MCP Mark + 6 Radiating Cables ---
-        const b0MacroPos = new THREE.Vector3(0.115, 0.014, 0.255);
-        const b0MacroLook = new THREE.Vector3(0.095, 0.004, 0.000);
-        // Slightly elevated front-low heroic angle + gentle chip tilt toward camera so BOTH floating grandeur AND top "MCP" engraving shine!
-        const b0WidePos = new THREE.Vector3(0.08, 0.16, 0.84);
-        const b0WideLook = new THREE.Vector3(0.0, 0.045, -0.02);
+        // --- BEAT 0 CAMERA: Brief Macro -> Hero Wide View showing Top MCP Mark + all 6 plugs cleanly ---
+        const b0MacroPos = new THREE.Vector3(0.115, 0.024, 0.285);
+        const b0MacroLook = new THREE.Vector3(0.085, 0.006, 0.000);
+        const b0WidePos = new THREE.Vector3(0.04, 0.23, 0.94);
+        const b0WideLook = new THREE.Vector3(0.0, 0.025, 0.0);
 
-        const b0PullU = easeInOutCubic(clamp01((since0 - 1.45) / 2.45));
+        const b0PullU = easeInOutCubic(clamp01((since0 - 0.75) / 1.35));
         const b0Pos = lerpVec3(b0MacroPos, b0WidePos, b0PullU);
         const b0Look = lerpVec3(b0MacroLook, b0WideLook, b0PullU);
-        const b0Fov = THREE.MathUtils.lerp(18.5, 27.5, b0PullU);
+        const b0Fov = THREE.MathUtils.lerp(20.0, 27.5, b0PullU);
         const b0Focus = b0Look.clone();
-        const b0Range = THREE.MathUtils.lerp(0.055, 0.22, b0PullU);
-        const b0Blur = THREE.MathUtils.lerp(5.8, 2.8, b0PullU);
+        const b0Range = THREE.MathUtils.lerp(0.08, 0.36, b0PullU);
+        const b0Blur = THREE.MathUtils.lerp(3.2, 1.0, b0PullU);
 
-        // --- BEAT 1 CAMERA: Follow Prompt -> Dive Through Chip -> Fly Through 3D Filter Cloud -> Lock Winner ---
+        // --- BEAT 1 CAMERA (Accelerated to ~4.0s total): Prompt -> 4 Tokens Dive -> Cloud Filter -> Sole Winner ---
         const b1Pos = new THREE.Vector3();
         const b1Look = new THREE.Vector3();
         let b1Fov = 28;
         let b1Focus = new THREE.Vector3(0, 0, 0);
-        let b1Range = 0.16;
-        let b1Blur = 3.5;
+        let b1Range = 0.24;
+        let b1Blur = 1.8;
 
-        if (since1 < 2.5) {
-          // Shot 1: Follow prompt capsule sweeping in from upper-right toward MCP chip (comfortably framed)
-          const u = easeInOutCubic(clamp01(since1 / 2.4));
-          b1Pos.lerpVectors(new THREE.Vector3(0.32, 0.28, 0.68), new THREE.Vector3(0.05, 0.26, 0.68), u);
+        if (since1 < 1.0) {
+          const u = easeInOutCubic(clamp01(since1 / 0.95));
+          b1Pos.lerpVectors(new THREE.Vector3(0.30, 0.28, 0.68), new THREE.Vector3(0.05, 0.26, 0.68), u);
           b1Look.lerpVectors(new THREE.Vector3(0.10, 0.06, -0.02), new THREE.Vector3(0.0, 0.035, 0.01), u);
           b1Fov = THREE.MathUtils.lerp(28, 26, u);
           b1Focus.copy(b1Look);
-          b1Range = 0.16;
-          b1Blur = 3.0;
-        } else if (since1 < 4.5) {
-          // Shot 2: Split into 4 tokens & PLUNGE directly into/through chip top!
-          const u = easeInOutCubic(clamp01((since1 - 2.5) / 2.0));
+          b1Range = 0.24;
+          b1Blur = 1.6;
+        } else if (since1 < 1.85) {
+          const u = easeInOutCubic(clamp01((since1 - 1.0) / 0.85));
           b1Pos.lerpVectors(new THREE.Vector3(0.05, 0.26, 0.68), new THREE.Vector3(0.0, 0.04, 0.18), u);
           b1Look.lerpVectors(new THREE.Vector3(0.0, 0.035, 0.01), new THREE.Vector3(0.0, 0.01, 0.85), u);
-          b1Fov = THREE.MathUtils.lerp(26, 36, u);
+          b1Fov = THREE.MathUtils.lerp(26, 35, u);
           b1Focus.set(0, 0.02, THREE.MathUtils.lerp(0.05, 0.65, u));
-          b1Range = 0.14;
-          b1Blur = 4.2;
-        } else if (since1 < 9.5) {
-          // Shot 3: Continuous Forward Flight through 3D Volumetric Cloud + 4 Optical Sweeps!
-          const u = clamp01((since1 - 4.5) / 5.0);
-          b1Pos.set(Math.sin(u * Math.PI) * 0.04, 0.045 - u * 0.02, THREE.MathUtils.lerp(0.18, 0.94, u));
+          b1Range = 0.22;
+          b1Blur = 2.4;
+        } else if (since1 < 3.65) {
+          const u = clamp01((since1 - 1.85) / 1.80);
+          b1Pos.set(Math.sin(u * Math.PI) * 0.035, 0.042 - u * 0.02, THREE.MathUtils.lerp(0.18, 0.94, u));
           b1Look.set(0.0, 0.005, b1Pos.z + 0.62);
-          b1Fov = 34;
+          b1Fov = 33;
           b1Focus.set(0, 0.0, b1Pos.z + 0.48);
-          b1Range = 0.18;
-          b1Blur = 4.6;
+          b1Range = 0.26;
+          b1Blur = 2.4;
         } else {
-          // Shot 4: Emerge into serene quiet space, rack focus tight onto Sole Winner Pair + 3-Line White Card!
-          const u = easeOutCubic(clamp01((since1 - 9.5) / 1.1));
-          b1Pos.lerpVectors(new THREE.Vector3(0.0, 0.025, 0.94), new THREE.Vector3(0.04, 0.015, 0.88), u);
-          b1Look.lerpVectors(new THREE.Vector3(0.0, 0.005, 1.56), new THREE.Vector3(0.035, 0.0, 1.61), u);
-          b1Fov = THREE.MathUtils.lerp(34, 24, u);
+          const u = easeOutCubic(clamp01((since1 - 3.65) / 0.65));
+          b1Pos.lerpVectors(new THREE.Vector3(0.0, 0.025, 0.94), new THREE.Vector3(0.02, 0.018, 0.86), u);
+          b1Look.lerpVectors(new THREE.Vector3(0.0, 0.005, 1.56), new THREE.Vector3(0.02, 0.0, 1.61), u);
+          b1Fov = THREE.MathUtils.lerp(33, 25, u);
           b1Focus.copy(filterStage.winnerWorldPos);
-          b1Range = 0.14;
-          b1Blur = 3.8;
+          b1Range = 0.36;
+          b1Blur = 0.9;
         }
 
-        // --- BEAT 2 CAMERA: Wide 90° Planetary Galaxy Orbit around Central Hero MCP Star ---
-        const linkPeriod = 1.65;
+        // --- BEAT 2 CAMERA: Crisp Elevated Panoramic View of All 5 Inner Stations + Outer 6th Compliance Ring ---
+        const linkPeriod = 1.85;
         if (manualRingIdx === null) {
           activeRingIdx = Math.floor((since2 / linkPeriod) % RING_LINKS.length);
         } else {
@@ -368,60 +351,46 @@ export default {
         }
         const localCycleU = (since2 % linkPeriod) / linkPeriod;
 
-        const b2OrbitAngle = -0.35 + easeInOutCubic(clamp01(since2 / 9.0)) * 1.48; // ~85° sweeping orbit
-        const b2Dist = THREE.MathUtils.lerp(0.95, 1.18, easeOutCubic(clamp01(since2 / 1.8)));
+        // Keep gentle frontal sway so NO station ever drifts behind MCP or gets cut off by bottom pill bar!
+        const b2OrbitAngle = Math.sin(since2 * 0.22) * 0.12;
+        const b2Dist = THREE.MathUtils.lerp(1.18, 1.32, easeOutCubic(clamp01(since2 / 1.1)));
         const b2Pos = new THREE.Vector3(
           Math.sin(b2OrbitAngle) * b2Dist,
-          0.22 + Math.sin(b2OrbitAngle * 0.8) * 0.08,
+          0.32,
           Math.cos(b2OrbitAngle) * b2Dist
         );
-        const b2Look = new THREE.Vector3(0, 0.0, -0.02);
-        const b2Fov = 34.5;
+        const b2Look = new THREE.Vector3(0, 0.015, -0.02);
+        const b2Fov = 32.0;
 
-        // --- BEAT 3 CAMERA: Low Backlit Silhouette (0..2s) -> 120° Ascending Exploded Orbit w/ Mid-Tier Close-Up (2..8s) -> Close & Return to Beat 0 Ending (8..10.5s)! ---
+        // --- BEAT 3 CAMERA: Brief Backlit Intro (0..0.9s) -> Full 3-Tier Panoramic Hold (ALL ①②③ visible, NO auto-close!) ---
         const b3Pos = new THREE.Vector3();
         const b3Look = new THREE.Vector3();
-        let b3Fov = 28;
-        let b3Focus = new THREE.Vector3(0, 0, 0);
-        let b3Range = 0.14;
-        let b3Blur = 3.8;
+        let b3Fov = 29;
+        let b3Focus = new THREE.Vector3(0, 0.01, 0);
+        let b3Range = 0.52;
+        let b3Blur = 0.9;
 
-        if (since3 < 2.0) {
-          // Shot 1: Dramatic low-angle backlit silhouette looking UP at floating chip
-          const u = easeOutCubic(clamp01(since3 / 1.8));
-          b3Pos.lerpVectors(new THREE.Vector3(0.04, -0.26, 0.62), new THREE.Vector3(0.02, -0.34, 0.56), u);
-          b3Look.set(0, 0.02, 0);
+        if (since3 < 0.90) {
+          const u = easeOutCubic(clamp01(since3 / 0.85));
+          b3Pos.lerpVectors(new THREE.Vector3(0.04, -0.22, 0.68), new THREE.Vector3(0.02, -0.26, 0.64), u);
+          b3Look.set(0, 0.01, 0);
           b3Fov = 30;
           b3Focus.set(0, 0, 0);
-          b3Range = 0.16;
-          b3Blur = 3.4;
-        } else if (since3 < 8.1) {
-          // Shot 2: 120° Orbiting Exploded View — full 3-tier panoramic framing (①②③ all inside safe zone) -> tight Mid Auto Rig Close-Up (4.3..6.7s) -> top MCP chip!
-          const u = clamp01((since3 - 2.0) / 6.1);
-          const orbitAz = -0.15 + u * 1.95 + curYaw; // ~112° smooth sculptural orbit
-          // Zoom in tightly for Mid-Tier Automated Formulation Droplet & GC-MS close-up!
-          const midZoom = Math.exp(-Math.pow((since3 - 5.45) / 1.15, 2));
-          const dist = THREE.MathUtils.lerp(1.12, 0.61, midZoom);
-          const camY = THREE.MathUtils.lerp(-0.04, 0.14, u) * (1 - midZoom * 0.78) + midZoom * 0.005 + curPitch * 0.4;
-          const lookY = THREE.MathUtils.lerp(-0.015, 0.045, u) * (1 - midZoom * 0.88) - midZoom * 0.014;
+          b3Range = 0.30;
+          b3Blur = 1.6;
+        } else {
+          const u = easeInOutCubic(clamp01((since3 - 0.90) / 1.15));
+          const orbitAz = THREE.MathUtils.lerp(0.03, -0.22, u) + curYaw;
+          const dist = THREE.MathUtils.lerp(0.64, 1.28, u);
+          const camY = THREE.MathUtils.lerp(-0.26, 0.07, u) + curPitch * 0.35;
+          const lookY = THREE.MathUtils.lerp(0.01, 0.005, u);
 
           b3Pos.set(Math.sin(orbitAz) * dist, camY, Math.cos(orbitAz) * dist);
-          b3Look.set(0.042, lookY, 0.0);
-          b3Fov = THREE.MathUtils.lerp(29.5, 22.5, midZoom);
+          b3Look.set(0.045, lookY, 0.0);
+          b3Fov = THREE.MathUtils.lerp(30, 29.5, u);
           b3Focus.set(0, lookY, 0);
-          b3Range = THREE.MathUtils.lerp(0.24, 0.085, midZoom);
-          b3Blur = THREE.MathUtils.lerp(2.4, 5.2, midZoom);
-        } else {
-          // Shot 3: Re-close & smoothly pull back to echo Beat 0's slight up-angle hero framing!
-          const u = easeInOutCubic(clamp01((since3 - 8.1) / 1.6));
-          const endOrbitAz = -0.15 + 1.95 + curYaw;
-          const fromPos = new THREE.Vector3(Math.sin(endOrbitAz) * 0.88, 0.22, Math.cos(endOrbitAz) * 0.88);
-          b3Pos.lerpVectors(fromPos, b0WidePos, u);
-          b3Look.lerpVectors(new THREE.Vector3(0.02, 0.14, 0), b0WideLook, u);
-          b3Fov = THREE.MathUtils.lerp(28, 27.5, u);
-          b3Focus.set(0, 0, 0);
-          b3Range = 0.20;
-          b3Blur = 2.8;
+          b3Range = 0.56;
+          b3Blur = 0.8;
         }
 
         // Blend across active beats smoothly
@@ -446,8 +415,8 @@ export default {
           camPos.lerp(b2Pos, k);
           camLook.lerp(b2Look, k);
           fov = THREE.MathUtils.lerp(fov, b2Fov, k);
-          focusRange = THREE.MathUtils.lerp(focusRange, 0.12, k);
-          maxBlur = THREE.MathUtils.lerp(maxBlur, 4.2, k);
+          focusRange = THREE.MathUtils.lerp(focusRange, 0.58, k);
+          maxBlur = THREE.MathUtils.lerp(maxBlur, 0.85, k);
         }
         if (p3 > 0.001) {
           const k = easeInOutCubic(p3);
@@ -473,8 +442,8 @@ export default {
         // =====================================================================
         const topY = heroCore.setExploded(explodeAmt, t, camera, activeTierIdx);
 
-        // Hide central hero chip cleanly while deep inside Beat 1's cloud corridor (> 4.5s) so nothing blocks rear shots
-        heroCore.root.visible = !(beat === 1 && since1 > 4.6);
+        // Hide central hero chip cleanly while deep inside Beat 1's cloud corridor (> 1.85s) so nothing blocks rear shots
+        heroCore.root.visible = !(beat === 1 && since1 > 1.85);
 
         const b1Vis = clamp01(easeOutCubic(p1) * (1 - easeInOutCubic(p2)));
         const { returnPulseU } = filterStage.updateVolumetricStage(since1, b1Vis, selectedAgentIdx, heroCore, camera, t);
@@ -482,14 +451,13 @@ export default {
         const b2Vis = clamp01(easeOutCubic(p2) * (1 - easeInOutCubic(p3)));
         const activePlanetPos = galaxyStage.updateGalaxyStage(b2Vis, activeRingIdx, localCycleU, camera, t);
         if (p2 > 0.35 && p3 < 0.35) {
-          // Dynamically rack focus directly onto whichever planetary sculpture is active!
-          focusPoint.lerp(activePlanetPos, clamp01(b2Vis));
+          focusPoint.lerp(activePlanetPos, clamp01(b2Vis) * 0.35);
         }
 
         const cablesVis = clamp01(
-          (beat === 1 && since1 > 4.5 ? 0 : 1) * (1 - easeInOutCubic(p2) + easeInOutCubic(p3))
+          (beat === 1 && since1 > 1.85 ? 0 : 1) * (1 - easeInOutCubic(p2) + easeInOutCubic(p3))
         );
-        const showFgCable = beat === 0 && since0 < 1.85;
+        const showFgCable = beat === 0 && since0 < 0.95;
         cablesRig.updateCables(plugAmounts, topY, selectedAgentIdx, returnPulseU, cablesVis, t, beat, showFgCable);
 
         // Compute exact linear optical focus distance from lens to target!
@@ -497,10 +465,10 @@ export default {
         curFocusRange = focusRange;
         curMaxBlur = maxBlur;
 
-        // Show Beat 0 title cleanly after macro pull-back settles (or fade gently in)
+        // Show Beat 0 title promptly (0.45s instead of waiting 2.6s!)
         const beatReveal =
           beat === 0
-            ? easeOutCubic(clamp01((since0 - 2.6) / 1.1))
+            ? easeOutCubic(clamp01((since0 - 0.45) / 0.75))
             : easeOutCubic(clamp01(s.p[beat] * 1.35));
         overlay.redraw(beat, beatReveal, selectedAgentIdx, activeRingIdx);
       },

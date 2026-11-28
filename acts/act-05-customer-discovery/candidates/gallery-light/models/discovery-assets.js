@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { buildUnifiedMcpCore } from '../../../../../core/style/gallery-theme.js';
 
 /**
  * High-contrast museum gallery studio HDRI environment
@@ -1435,58 +1436,39 @@ export function buildPrecisionVapeDevice(mats, variant = 'hero', scale = 1.0) {
 export function buildMcpPrecisionStage(mats, cardTextures) {
   const root = new THREE.Group();
 
-  // --- 1. Precision Machined MCP Optical Core Instrument (far left, angled 3/4 for sculpted depth) ---
+  // --- 1. Unified CNC Titanium MCP Core Instrument (matches Act 01 & Acts 06-11 visual language!) ---
   const mcpCore = new THREE.Group();
   mcpCore.position.set(-0.278, 0.118, 0.0);
-  mcpCore.rotation.set(-0.06, 0.34, 0.0);
+  mcpCore.rotation.set(-0.04, 0.28, 0.0);
   root.add(mcpCore);
 
-  // Multi-tiered hexagonal titanium core housing with cooling flutes & 6 stainless hex bolts
-  const coreHexMain = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.012, 6), mats.titanium);
-  coreHexMain.rotation.x = Math.PI / 2;
-  coreHexMain.castShadow = true;
-  mcpCore.add(coreHexMain);
+  const unifiedCore = buildUnifiedMcpCore(mats, 0.056);
+  // Tilt top face cleanly toward viewer so the laser-etched "MCP / 行业知识底座" reads crisply
+  unifiedCore.group.rotation.x = Math.PI * 0.42;
+  unifiedCore.group.position.set(0, -0.004, 0);
+  mcpCore.add(unifiedCore.group);
 
-  const coreFacePlate = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.0155, 6), mats.aluminum);
-  coreFacePlate.rotation.x = Math.PI / 2;
-  mcpCore.add(coreFacePlate);
-
-  const coreRecess = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.0165, 24), mats.titaniumMatte);
-  coreRecess.rotation.x = Math.PI / 2;
-  mcpCore.add(coreRecess);
-
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
-    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.0165, 6), mats.polishedSteel);
-    bolt.rotation.x = Math.PI / 2;
-    bolt.position.set(Math.cos(a) * 0.0205, Math.sin(a) * 0.0205, 0);
-    mcpCore.add(bolt);
-  }
-
-  // Outer Graduated Champagne Gyro Ring
+  // Subtle Outer Graduated Champagne Orbit Ring around the unified CNC core
   const coreRing = new THREE.Group();
   mcpCore.add(coreRing);
-  coreRing.add(new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0016, 12, 64), mats.champagne));
+  coreRing.add(new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.0012, 12, 64), mats.champagne));
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2;
     const tk = new THREE.Mesh(
-      new THREE.BoxGeometry(i % 6 === 0 ? 0.0042 : 0.0022, 0.0008, 0.0024),
+      new THREE.BoxGeometry(i % 6 === 0 ? 0.0036 : 0.0020, 0.0007, 0.0020),
       mats.champagne
     );
-    tk.position.set(Math.cos(a) * 0.0315, Math.sin(a) * 0.0315, 0);
+    tk.position.set(Math.cos(a) * 0.0395, Math.sin(a) * 0.0395, 0);
     tk.rotation.z = a;
     coreRing.add(tk);
   }
 
-  // Secondary Inner Tilted Gimbal Ring + Refractive Octahedron Crystal
+  // Subtle Inner Accent Ring (preserves animation reference for scene.js)
   const coreInner = new THREE.Group();
   mcpCore.add(coreInner);
-  const innerGimbal = new THREE.Mesh(new THREE.TorusGeometry(0.0155, 0.0009, 10, 48), mats.champagneActive);
-  innerGimbal.rotation.x = Math.PI * 0.32;
+  const innerGimbal = new THREE.Mesh(new THREE.TorusGeometry(0.033, 0.0007, 10, 48), mats.champagneActive);
+  innerGimbal.rotation.x = Math.PI * 0.28;
   coreInner.add(innerGimbal);
-
-  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.0095, 0), mats.champagneActive);
-  coreInner.add(crystal);
 
   if (cardTextures?.mcpBadge) {
     const badge = new THREE.Mesh(

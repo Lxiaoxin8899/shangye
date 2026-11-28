@@ -11,14 +11,14 @@ const FONT_MONO = '"Inter", "SF Mono", "Noto Sans SC", monospace';
  * levitates at a sculptural height in 3D space!
  */
 export const INDUSTRY_DIMENSIONS = [
-  // Upper Spatial Arc (7 Upstream, Core & Tooling Dimensions levitating cleanly below header!)
+  // Upper Spatial Arc (7 Upstream, Core & Tooling Dimensions — lifted cleanly away from lower question pills!)
   {
     id: 'flavor',
     zh: '香精',
     en: 'FLAVOR',
     shortQ: '? 甜瓜醛致闷',
     fullQ: '香精维度：如何在 1,000 种目录里精准排除甜瓜醛，锁定清鲜不腻的那 1 支？',
-    pos: [-0.266, 0.118, -0.058]
+    pos: [-0.266, 0.136, -0.058]
   },
   {
     id: 'eliquid',
@@ -26,7 +26,7 @@ export const INDUSTRY_DIMENSIONS = [
     en: 'E-LIQUID',
     shortQ: '? 析出与法规',
     fullQ: '烟油维度：高 VG 比例下凉味剂会否析出？如何同时过欧盟 TPD 限量？',
-    pos: [-0.178, 0.136, -0.082]
+    pos: [-0.178, 0.146, -0.082]
   },
   {
     id: 'coil',
@@ -34,7 +34,7 @@ export const INDUSTRY_DIMENSIONS = [
     en: 'HEATING COIL',
     shortQ: '? 积碳与寿命',
     fullQ: '发热丝维度：0.8Ω 蚀刻网芯配高甜果味，连续 2,000 口会否积碳糊芯？',
-    pos: [-0.089, 0.148, -0.100]
+    pos: [-0.089, 0.154, -0.100]
   },
   {
     id: 'atomizer',
@@ -42,7 +42,7 @@ export const INDUSTRY_DIMENSIONS = [
     en: 'ATOMIZER',
     shortQ: '? 漏油与冷凝',
     fullQ: '雾化器维度：棉芯与陶瓷芯仓体迷宫气道怎么设计，才能负压不漏油？',
-    pos: [0.0, 0.154, -0.108]
+    pos: [0.0, 0.158, -0.108]
   },
   {
     id: 'pcb',
@@ -50,7 +50,7 @@ export const INDUSTRY_DIMENSIONS = [
     en: 'PCB BOARD',
     shortQ: '? 恒功与防油',
     fullQ: 'PCB 方案板维度：电量下降如何保持恒功率口感一致？咪头如何防油误触发？',
-    pos: [0.089, 0.148, -0.100]
+    pos: [0.089, 0.154, -0.100]
   },
   {
     id: 'shell',
@@ -58,7 +58,7 @@ export const INDUSTRY_DIMENSIONS = [
     en: 'PLASTIC SHELL',
     shortQ: '? 应力开裂',
     fullQ: '塑胶壳体维度：哪款改性 PCTG 接触柑橘萜烯与高浓香精绝不发白开裂？',
-    pos: [0.178, 0.136, -0.082]
+    pos: [0.178, 0.146, -0.082]
   },
   {
     id: 'mold',
@@ -66,16 +66,16 @@ export const INDUSTRY_DIMENSIONS = [
     en: 'INJECTION MOLD',
     shortQ: '? 公差与交期',
     fullQ: '精密模具维度：薄壁一模十六腔密封公差 ±0.01mm，哪家模房 15 天能交样？',
-    pos: [0.266, 0.118, -0.058]
+    pos: [0.266, 0.136, -0.058]
   },
-  // Lower Flanking Spatial Arc (widened slightly so center floating Demand Cards have generous open air!)
+  // Lower Flanking Spatial Arc (widened & lowered so zero question pills collide with upper-row name pills!)
   {
     id: 'design',
     zh: '方案设计',
     en: 'ID & CAD',
     shortQ: '? 整包打样',
     fullQ: '电子烟方案设计：ID 外观、内部气道声学与手板打样，谁能一站式跑通？',
-    pos: [-0.274, 0.056, 0.024]
+    pos: [-0.278, 0.044, 0.024]
   },
   {
     id: 'device',
@@ -83,7 +83,7 @@ export const INDUSTRY_DIMENSIONS = [
     en: 'VAPE DEVICE',
     shortQ: '? 整机一致性',
     fullQ: '电子烟整机：多厂家料件装配后，如何保证大货十万支抽吸阻尼一致？',
-    pos: [-0.184, 0.050, 0.030]
+    pos: [-0.184, 0.042, 0.030]
   },
   {
     id: 'logistics',
@@ -91,7 +91,7 @@ export const INDUSTRY_DIMENSIONS = [
     en: 'LOGISTICS',
     shortQ: '? 敏感货清关',
     fullQ: '运输物流维度：含锂电与烟油的敏感货发欧美，哪条空海专线双清最稳？',
-    pos: [0.190, 0.052, 0.030]
+    pos: [0.190, 0.042, 0.030]
   },
   {
     id: 'channel',
@@ -99,7 +99,7 @@ export const INDUSTRY_DIMENSIONS = [
     en: 'GLOBAL CHANNEL',
     shortQ: '? 合规与选品',
     fullQ: '海外渠道维度：切入欧洲、中东或东南亚本地分销，该选成熟品牌还是找代工？',
-    pos: [0.278, 0.056, 0.024]
+    pos: [0.282, 0.044, 0.024]
   }
 ];
 
@@ -927,13 +927,14 @@ export function buildMultiDimStage(mats, promptCapsuleTex, demandCardTextures) {
     const asset = ENTITY_BUILDERS[dim.id](mats);
     floatAnchor.add(asset);
 
-    // Frameless Floating Name Pill hovering weightlessly below object
+    // Frameless Floating Name Pill hovering weightlessly below object (toneMapped: false for crisp ink!)
     const labelMat = new THREE.MeshBasicMaterial({
       map: createFloatingLabelPillTexture(dim.zh),
       transparent: true,
-      depthWrite: false
+      depthWrite: false,
+      toneMapped: false
     });
-    const labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.048, 0.0138), labelMat);
+    const labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.054, 0.0155), labelMat);
     labelMesh.position.set(0, -0.035, 0.010);
     labelMesh.renderOrder = 15;
     floatAnchor.add(labelMesh);
@@ -944,10 +945,11 @@ export function buildMultiDimStage(mats, promptCapsuleTex, demandCardTextures) {
     const qMat = new THREE.MeshBasicMaterial({
       map: idleQTex,
       transparent: true,
-      depthWrite: false
+      depthWrite: false,
+      toneMapped: false
     });
-    const qMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.058, 0.0162), qMat);
-    qMesh.position.set(0, 0.036, 0.012);
+    const qMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.062, 0.0174), qMat);
+    qMesh.position.set(0, 0.034, 0.012);
     qMesh.renderOrder = 16;
     floatAnchor.add(qMesh);
 
@@ -1028,7 +1030,8 @@ export function buildMultiDimStage(mats, promptCapsuleTex, demandCardTextures) {
     map: promptCapsuleTex,
     transparent: true,
     depthTest: false,
-    depthWrite: false
+    depthWrite: false,
+    toneMapped: false
   });
   const promptMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.094, 0.094), promptMat);
   promptMesh.position.set(-0.088, 0.0, 0.006);
@@ -1053,7 +1056,8 @@ export function buildMultiDimStage(mats, promptCapsuleTex, demandCardTextures) {
       map: demandCardTextures[sIdx % demandCardTextures.length],
       transparent: true,
       depthTest: false,
-      depthWrite: false
+      depthWrite: false,
+      toneMapped: false
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), mat);
     mesh.renderOrder = 28 + sIdx;

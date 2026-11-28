@@ -10,34 +10,33 @@ import { CONSTRAINTS, DEPARTMENTS, MILESTONES } from './act11-data.js';
 // 空间布局（米制，零地面，全部悬浮）。一条线索贯穿：样品 → 实测数据 → 数据治理 → 企业 → 路线 → MCP 近景
 // 拍序：0 今天 · 1 凭什么 · 2 延伸 · 3 回望 · 4 封底
 // ============================================================================
-const DEVICE_POS = new THREE.Vector3(-0.01, -0.075, 0.0);
-const DEVICE_SIDE = new THREE.Vector3(-0.07, -0.075, 0.0);
-const SCREEN_POS = new THREE.Vector3(-0.355, 0.0, 0.02);
+const DEVICE_POS = new THREE.Vector3(-0.01, -0.06, 0.0);
+const DEVICE_SIDE = new THREE.Vector3(-0.07, -0.06, 0.0);
+const SCREEN_POS = new THREE.Vector3(-0.355, 0.008, 0.02);
 const SCREEN_W = 0.15;
 const SCREEN_H = SCREEN_W * (640 / 960);
-const SAMPLE_SHOW = new THREE.Vector3(0.275, -0.005, 0.06);
-const DATA_DOCK = [new THREE.Vector3(-0.33, -0.165, 0.06), new THREE.Vector3(-0.23, -0.165, 0.06), new THREE.Vector3(-0.13, -0.165, 0.06)];
+const SAMPLE_SHOW = new THREE.Vector3(0.275, 0.008, 0.06);
+const DATA_DOCK = [new THREE.Vector3(-0.34, -0.168, 0.06), new THREE.Vector3(-0.24, -0.168, 0.06), new THREE.Vector3(-0.14, -0.168, 0.06)];
 
 // 第 2 拍：三角承重
-const AGENT_POS = new THREE.Vector3(0, 0.03, 0.02);
+const AGENT_POS = new THREE.Vector3(0, 0.032, 0.02);
 const BASE_L = new THREE.Vector3(-0.17, -0.11, 0.0);
 const BASE_R = new THREE.Vector3(0.17, -0.11, 0.0);
 
 // 第 3 拍：企业剖面
 const DEPT_X = [-0.3, -0.15, 0.0, 0.15, 0.3];
 const DEPT_Y = -0.05;
-const ENT_SMALL = new THREE.Vector3(-0.3, -0.07, 0.0);
+const ENT_SMALL = new THREE.Vector3(-0.3, -0.06, 0.0);
 const HUB_C = new THREE.Vector3(0.02, -0.04, 0.0);
 
-// 第 4 拍：路线
+// 第 4 拍：路线（5 个等距里程碑，直接汇聚到终局地球仪）
 const MS_POS = [
-  new THREE.Vector3(-0.4, -0.09, 0.06),
-  new THREE.Vector3(-0.22, -0.065, 0.02),
-  new THREE.Vector3(-0.04, -0.04, -0.02),
-  new THREE.Vector3(0.14, -0.015, -0.06),
-  new THREE.Vector3(0.31, 0.01, -0.1)
+  new THREE.Vector3(-0.38, -0.085, 0.05),
+  new THREE.Vector3(-0.19, -0.055, 0.02),
+  new THREE.Vector3(0.0, -0.025, -0.01),
+  new THREE.Vector3(0.19, 0.005, -0.04),
+  new THREE.Vector3(0.38, 0.038, -0.07)
 ];
-const GLOBE_POS = new THREE.Vector3(0.47, 0.05, -0.16);
 
 // 第 5 拍：封底
 const HUB_END = new THREE.Vector3(0, -0.005, 0);
@@ -162,6 +161,30 @@ function buildPlinth(mats, w) {
   return g;
 }
 
+// 品控精密检测仪（替代纯雾化芯，与「品控」语义一致）
+function buildQcGauge(mats) {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new RoundedBoxGeometry(0.046, 0.01, 0.032, 2, 0.002), mats.titaniumMatte);
+  base.position.y = -0.015;
+  g.add(base);
+  const body = new THREE.Mesh(new RoundedBoxGeometry(0.038, 0.032, 0.016, 2, 0.003), mats.titanium);
+  body.position.set(0, 0.005, -0.002);
+  g.add(body);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.018), new THREE.MeshBasicMaterial({ color: 0x101824, toneMapped: false }));
+  screen.position.set(0, 0.007, 0.0065);
+  g.add(screen);
+  const passBar = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.0034, 0.001), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.32, 1.25, 0.72), toneMapped: false }));
+  passBar.position.set(0, 0.011, 0.0072);
+  g.add(passBar);
+  const curveBar = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.0022, 0.001), mats.champagneBright);
+  curveBar.position.set(0, 0.003, 0.0072);
+  g.add(curveBar);
+  const probe = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.014, 14), mats.polishedSteel);
+  probe.position.set(0.012, -0.006, 0.011);
+  g.add(probe);
+  return g;
+}
+
 // 部门模块：玻璃顶台座 + 绿色指示边
 function buildDept(mats, item) {
   const g = new THREE.Group();
@@ -271,6 +294,16 @@ export function buildAct11Stage(mats, cards) {
   const sendMat = lineMat(0xd59a3f, 0.9);
   const sendTube = makeTube(sendCurve, 0.0014, sendMat, 32, 6);
   root.add(sendTube);
+  // 实测数据回流闭环弧线（样品 → 实测卡 → AI 应用调香屏）
+  const returnCurve = new THREE.CatmullRomCurve3([
+    SAMPLE_SHOW.clone().add(new THREE.Vector3(-0.01, -0.052, 0.02)),
+    new THREE.Vector3(0.06, -0.155, 0.05),
+    DATA_DOCK[1].clone().add(new THREE.Vector3(0, 0.018, 0.01)),
+    SCREEN_POS.clone().add(new THREE.Vector3(0.01, -SCREEN_H / 2 - 0.006, 0.02))
+  ]);
+  const returnMat = lineMat(0x2d8a5e, 0.85);
+  const returnTube = makeTube(returnCurve, 0.0013, returnMat, 48, 6);
+  root.add(returnTube);
   const sample = buildCartridge(mats);
   const sampleGroup = new THREE.Group();
   sampleGroup.add(sample.group);
@@ -287,8 +320,8 @@ export function buildAct11Stage(mats, cards) {
   const tieMat = lineMat(0xd59a3f, 0.85);
   const ties = CONSTRAINTS.map((_, k) => {
     const a = Math.PI / 2 + (k / CONSTRAINTS.length) * Math.PI * 2;
-    const end = SAMPLE_SHOW.clone().add(new THREE.Vector3(Math.cos(a) * 0.1, Math.sin(a) * 0.06 + 0.004, 0.01));
-    const start = SAMPLE_SHOW.clone().add(new THREE.Vector3(Math.cos(a) * 0.022, Math.sin(a) * 0.03, 0.01));
+    const end = SAMPLE_SHOW.clone().add(new THREE.Vector3(Math.cos(a) * 0.106, Math.sin(a) * 0.072 + 0.004, 0.01));
+    const start = SAMPLE_SHOW.clone().add(new THREE.Vector3(Math.cos(a) * 0.022, Math.sin(a) * 0.032, 0.01));
     const m = makeTube(new THREE.LineCurve3(start, end.clone().lerp(start, 0.28)), 0.0009, tieMat, 8, 5);
     root.add(m);
     return m;
@@ -349,7 +382,7 @@ export function buildAct11Stage(mats, cards) {
       g.add(f);
       return g;
     },
-    () => buildMakeItem(mats, 2, 0.045),
+    () => buildQcGauge(mats),
     () => buildMakeItem(mats, 7, 0.048)
   ];
   const enterprise = new THREE.Group();
@@ -408,11 +441,12 @@ export function buildAct11Stage(mats, cards) {
     return m;
   });
 
-  // ---------- 第 4 拍：路线回望 ----------
-  const routeCurve = new THREE.CatmullRomCurve3([MS_POS[0].clone().add(new THREE.Vector3(-0.08, -0.01, 0.04))].concat(MS_POS).concat([GLOBE_POS.clone().add(new THREE.Vector3(-0.05, -0.04, 0.02))]));
+  // ---------- 第 4 拍：路线回望（5 个清晰里程碑，直接起于里程碑 1、止于全球地球仪） ----------
+  const routeCurve = new THREE.CatmullRomCurve3(MS_POS);
   const routeMat = lineMat(0xd59a3f, 0.95);
   const route = makeTube(routeCurve, 0.0017, routeMat, 160, 8);
   root.add(route);
+  const globe = buildGlobe(mats);
   const msObjects = [
     (() => {
       const h = new THREE.Group();
@@ -424,7 +458,7 @@ export function buildAct11Stage(mats, cards) {
     (() => {
       const h = new THREE.Group();
       const c = buildHubChip(mats);
-      c.root.scale.setScalar(0.36);
+      c.root.scale.setScalar(0.34);
       h.add(c.root);
       return h;
     })(),
@@ -451,7 +485,13 @@ export function buildAct11Stage(mats, cards) {
     })(),
     (() => {
       const h = new THREE.Group();
-      h.add(buildTiers(mats));
+      const tierBase = buildTiers(mats);
+      tierBase.scale.setScalar(0.68);
+      tierBase.position.y = -0.012;
+      h.add(tierBase);
+      globe.group.scale.setScalar(0.76);
+      globe.group.position.y = 0.044;
+      h.add(globe.group);
       return h;
     })()
   ];
@@ -460,15 +500,10 @@ export function buildAct11Stage(mats, cards) {
     root.add(o);
   });
   const msTags = cards.milestoneTags.map((tex) => {
-    const p = uiPlane(tex, 0.13, 0.0308, 1.2, 25);
+    const p = uiPlane(tex, 0.132, 0.0312, 1.2, 25);
     root.add(p.mesh);
     return p;
   });
-  const globe = buildGlobe(mats);
-  globe.group.visible = false;
-  root.add(globe.group);
-  const globeTag = uiPlane(cards.globeTag, 0.135, 0.0347, 1.2, 25);
-  root.add(globeTag.mesh);
   const msU = MS_POS.map((p) => {
     let best = 1e9;
     let bu = 0;
@@ -526,26 +561,30 @@ export function buildAct11Stage(mats, cards) {
     // ================= 第 1 拍：今天 =================
     const b0Out = beat === 1 ? out(s1) : 0;
     const b0Vis = beat === 0 ? 1 : beat === 1 ? 1 - b0Out : 0;
-    const devIn = beat === 0 ? easeOutBack((s0 - 0.3) / 0.8) : b0Vis;
-    const devSide = beat === 0 ? easeInOutCubic((s0 - 6.8) / 0.9) : 1;
+    const devIn = beat === 0 ? easeOutBack((s0 - 0.2) / 0.7) : b0Vis;
+    const devSide = beat === 0 ? easeInOutCubic((s0 - 3.5) / 0.7) : 1;
     setGroup(device.group, devIn, DEVICE_POS.clone().lerp(DEVICE_SIDE, devSide).add(new THREE.Vector3(0, Math.sin(t * 0.8) * 0.0015, 0)));
     device.group.rotation.y = -0.18 + Math.sin(t * 0.2) * 0.04;
-    const scrIn = beat === 0 ? easeOutBack((s0 - 0.6) / 0.7) : b0Vis;
+    const scrIn = beat === 0 ? easeOutBack((s0 - 0.4) / 0.65) : b0Vis;
     setGroup(screen.group, scrIn, SCREEN_POS.clone().add(new THREE.Vector3(0, Math.sin(t * 1.0) * 0.002, 0)));
     screen.group.quaternion.copy(camera.quaternion);
-    const returned = beat === 0 ? clamp01((s0 - 8.6) / 0.4) : beat === 1 ? 1 : 0;
+    const returned = beat === 0 ? clamp01((s0 - 4.5) / 0.4) : beat === 1 ? 1 : 0;
     screen.bMat.opacity = returned;
     screen.glowMat.emissiveIntensity = returned * (0.8 + 0.3 * Math.sin(t * 3));
-    fadePlane(screenTag, beat === 0 ? clamp01((s0 - 1.0) / 0.4) : b0Vis, SCREEN_POS.clone().add(new THREE.Vector3(0, -SCREEN_H / 2 - 0.022, 0.04)), camera);
-    fadePlane(deviceTag, beat === 0 ? window01(s0, 1.2, 1.6, 8.2, 8.6) : 0, DEVICE_POS.clone().lerp(DEVICE_SIDE, devSide).add(new THREE.Vector3(0.0, -0.062, 0.08)), camera);
-    // 配方下发
-    setTubeGrow(sendTube, beat === 0 ? easeOutCubic((s0 - 1.6) / 0.5) : 0);
-    sendMat.opacity = 0.9 * (beat === 0 ? 1 - clamp01((s0 - 6.0) / 0.6) : 0);
-    if (beat === 0 && s0 > 2.0 && s0 < 2.9) pulseAt(sendCurve, (s0 - 2.0) / 0.9, 'gold', 1.5);
+    fadePlane(screenTag, beat === 0 ? clamp01((s0 - 0.7) / 0.4) : b0Vis, SCREEN_POS.clone().add(new THREE.Vector3(0, -SCREEN_H / 2 - 0.022, 0.04)), camera);
+    // 保持「自动化调香设备」常驻可见，不再中途淡出
+    fadePlane(deviceTag, (beat === 0 ? clamp01((s0 - 0.8) / 0.4) : b0Vis), DEVICE_POS.clone().lerp(DEVICE_SIDE, devSide).add(new THREE.Vector3(0.0, -0.048, 0.08)), camera);
+    // 配方下发 + 实测数据回流
+    setTubeGrow(sendTube, beat === 0 ? easeOutCubic((s0 - 0.9) / 0.45) : 0);
+    sendMat.opacity = 0.85 * b0Vis;
+    if (beat === 0 && s0 > 1.1 && s0 < 3.6) pulseAt(sendCurve, ((s0 - 1.1) * 0.85) % 1, 'gold', 1.35);
+    setTubeGrow(returnTube, beat === 0 ? easeOutCubic((s0 - 4.1) / 0.55) : beat === 1 ? 1 - b0Out : 0);
+    returnMat.opacity = 0.85 * b0Vis;
+    if (beat === 0 && s0 > 4.4) pulseAt(returnCurve, ((s0 - 4.4) * 0.55) % 1, 'green', 1.15);
     // 滴定：依次取 4 个工位的香精滴入样品烟弹
     const picks = [0, 1, 3, 4];
-    const cycle = 0.95;
-    const tc = beat === 0 ? s0 - 2.9 : -1;
+    const cycle = 0.55;
+    const tc = beat === 0 ? s0 - 1.3 : -1;
     let carX = device.bottleX[0];
     let dip = 0;
     let dropU = -1;
@@ -568,40 +607,40 @@ export function buildAct11Stage(mats, cards) {
     device.needle.position.y = -0.004 - dip;
     device.droplet.visible = dropU > 0 && dropU < 1;
     if (device.droplet.visible) device.droplet.position.set(device.stationX, 0.066 - dropU * dropU * 0.02, 0.0);
-    const fillU = beat === 0 ? clamp01((s0 - 2.9 - 0.95) / (picks.length * cycle)) : 1;
+    const fillU = beat === 0 ? clamp01((s0 - 1.3 - 0.55) / (picks.length * cycle)) : 1;
     device.cart.setFill(0.15 + 0.75 * fillU);
-    device.ledMat.color.setRGB(0.35, 1.2 + 0.4 * Math.sin(t * 6) * (tc >= 0 && tc < 4 ? 1 : 0), 0.7);
+    device.ledMat.color.setRGB(0.35, 1.2 + 0.4 * Math.sin(t * 6) * (tc >= 0 && tc < picks.length * cycle ? 1 : 0), 0.7);
     // 样品浮到前方放大，周围亮起六个约束
-    const popU = beat === 0 ? easeInOutCubic((s0 - 6.8) / 0.9) : beat === 1 ? 1 : 0;
+    const popU = beat === 0 ? easeInOutCubic((s0 - 3.5) / 0.7) : beat === 1 ? 1 : 0;
     device.cart.group.visible = popU < 0.02;
     sampleGroup.visible = popU >= 0.02 && b0Vis > 0.01;
     if (sampleGroup.visible) {
       const sp = stationWorld.clone().add(new THREE.Vector3(0, 0.028, 0)).lerp(SAMPLE_SHOW, popU);
       sp.y += Math.sin(t * 1.2) * 0.002 * popU;
       sampleGroup.position.copy(sp);
-      sampleGroup.scale.setScalar(THREE.MathUtils.lerp(1, 1.9, popU) * b0Vis);
+      sampleGroup.scale.setScalar(THREE.MathUtils.lerp(1, 1.85, popU) * b0Vis);
       sampleGroup.rotation.y = t * 0.6;
       sample.setFill(0.9);
     }
     fadePlane(sampleTag, 0, SAMPLE_SHOW, camera);
     constraintTags.forEach((p, k) => {
       const a = Math.PI / 2 + (k / CONSTRAINTS.length) * Math.PI * 2;
-      const pos = SAMPLE_SHOW.clone().add(new THREE.Vector3(Math.cos(a) * 0.1, Math.sin(a) * 0.06 + 0.004, 0.02));
-      const vis = beat === 0 ? clamp01((s0 - 7.4 - k * 0.12) / 0.35) : beat === 1 ? 1 - b0Out : 0;
+      const pos = SAMPLE_SHOW.clone().add(new THREE.Vector3(Math.cos(a) * 0.106, Math.sin(a) * 0.072 + 0.004, 0.02));
+      const vis = beat === 0 ? clamp01((s0 - 3.9 - k * 0.08) / 0.3) : beat === 1 ? 1 - b0Out : 0;
       fadePlane(p, vis, pos, camera, 0.85 + 0.15 * vis);
     });
-    ties.forEach((m, k) => setTubeGrow(m, beat === 0 ? easeOutCubic((s0 - 7.3 - k * 0.12) / 0.4) : beat === 1 && b0Out < 0.99 ? 1 : 0));
+    ties.forEach((m, k) => setTubeGrow(m, beat === 0 ? easeOutCubic((s0 - 3.85 - k * 0.08) / 0.35) : beat === 1 && b0Out < 0.99 ? 1 : 0));
     tieMat.opacity = 0.85 * b0Vis;
-    // 实测数据卡从样品流出 → 第 2 拍叠进「数据治理」底座
+    // 实测数据卡从样品流出 → 并齐落位 → 第 2 拍无缝叠进「数据治理」底座
     dataCards.forEach((p, k) => {
-      const u = beat === 0 ? easeInOutCubic((s0 - 8.6 - k * 0.2) / 0.8) : 1;
+      const u = beat === 0 ? easeInOutCubic((s0 - 4.1 - k * 0.1) / 0.55) : 1;
       const from = SAMPLE_SHOW.clone().add(new THREE.Vector3(0, -0.01, 0.03));
       let pos = from.clone().lerp(DATA_DOCK[k], u);
-      let vis = beat === 0 ? clamp01((s0 - 8.6 - k * 0.2) / 0.2) : 0;
+      let vis = beat === 0 ? clamp01((s0 - 4.1 - k * 0.1) / 0.18) : 0;
       let sc = THREE.MathUtils.lerp(0.4, 1, u);
       if (beat === 1) {
-        // 飞进左侧底座的卡片堆
-        const f = easeInOutCubic((s1 - 0.6 - k * 0.15) / 0.8);
+        // 无缝衔接：飞进左侧底座的同时 plinthL 与 stackCards 同步升起
+        const f = easeInOutCubic((s1 - 0.3 - k * 0.1) / 0.7);
         pos = DATA_DOCK[k].clone().lerp(BASE_L.clone().add(new THREE.Vector3(-0.03 + k * 0.012, 0.03 + k * 0.006, 0.03)), f);
         vis = 1 - clamp01((f - 0.85) / 0.15);
         sc = THREE.MathUtils.lerp(1, 0.85, f);
@@ -612,8 +651,8 @@ export function buildAct11Stage(mats, cards) {
     // ================= 第 2 拍：凭什么 =================
     const b1Out = beat === 2 ? out(s2) : 0;
     const b1Vis = beat === 1 ? 1 : beat === 2 ? 1 - b1Out : 0;
-    const agIn = beat === 1 ? easeOutBack((s1 - 0.3) / 0.7) : b1Vis;
-    const settle = beat === 1 ? easeInOutCubic((s1 - 4.4) / 1.0) : beat === 2 ? 1 : 0;
+    const agIn = beat === 1 ? easeOutBack((s1 - 0.2) / 0.65) : b1Vis;
+    const settle = beat === 1 ? easeInOutCubic((s1 - 2.4) / 0.75) : beat === 2 ? 1 : 0;
     const wobble = (1 - settle) * (beat === 1 ? 1 : 0);
     const agPos = AGENT_POS.clone().add(new THREE.Vector3(0, Math.sin(t * 1.3) * 0.004 * wobble + 0.012 * (1 - settle) * (beat === 1 ? 1 : 0), 0));
     setGroup(agent.group, agIn, agPos);
@@ -621,13 +660,14 @@ export function buildAct11Stage(mats, cards) {
     agent.ringMat.color.setRGB(0.54 + 0.4 * settle, 0.58 + 0.13 * settle, 0.64 - 0.31 * settle);
     agent.ringMat.emissive.setRGB(0.54 + 0.4 * settle, 0.58 + 0.13 * settle, 0.64 - 0.31 * settle);
     agent.ringMat.emissiveIntensity = 0.4 + 0.7 * settle;
-    fadePlane(agentTag, beat === 1 ? window01(s1, 0.8, 1.2, 4.6, 5.0) : 0, agPos.clone().add(new THREE.Vector3(-0.12, 0.01, 0.03)), camera);
-    const slideL = beat === 1 ? easeOutCubic((s1 - 1.8) / 0.9) : b1Vis;
-    const slideR = beat === 1 ? easeOutCubic((s1 - 2.6) / 0.9) : b1Vis;
+    // 顶点标签常驻可见，确保承重三角三个顶点都有清晰语义
+    fadePlane(agentTag, (beat === 1 ? clamp01((s1 - 0.5) / 0.4) : b1Vis), agPos.clone().add(new THREE.Vector3(-0.125, 0.008, 0.03)), camera);
+    const slideL = beat === 1 ? easeOutCubic((s1 - 0.6) / 0.75) : b1Vis;
+    const slideR = beat === 1 ? easeOutCubic((s1 - 1.0) / 0.75) : b1Vis;
     setGroup(plinthL, slideL > 0.002 ? b1Vis : 0, BASE_L.clone().add(new THREE.Vector3(-0.25 * (1 - slideL), 0, 0)));
     setGroup(plinthR, slideR > 0.002 ? b1Vis : 0, BASE_R.clone().add(new THREE.Vector3(0.25 * (1 - slideR), 0, 0)));
     stackCards.forEach((p, k) => {
-      const a0 = 1.2 + k * 0.12;
+      const a0 = 0.8 + k * 0.08;
       const u = beat === 1 ? easeOutBack((s1 - a0) / 0.4) : b1Vis;
       const pos = BASE_L.clone().add(new THREE.Vector3(-0.25 * (1 - slideL) - 0.035 + k * 0.014, 0.024 + k * 0.004, 0.0 + k * 0.004));
       fadePlane(p, clamp01(u * 2) * (slideL > 0.01 ? 1 : 0), pos, camera, Math.max(0.001, u), -0.1 + k * 0.04);
@@ -635,46 +675,46 @@ export function buildAct11Stage(mats, cards) {
     setGroup(miniHolder, slideR > 0.002 ? b1Vis : 0, BASE_R.clone().add(new THREE.Vector3(0.25 * (1 - slideR), 0.012, 0)));
     miniHolder.rotation.y = -0.3;
     miniDevice.carriage.position.x = Math.sin(t * 0.8) * 0.1;
-    triEdges.forEach((m, k) => setTubeGrow(m, beat === 1 ? easeOutCubic((s1 - 3.6 - k * 0.25) / 0.6) : b1Vis > 0.5 ? 1 : 0));
+    triEdges.forEach((m, k) => setTubeGrow(m, beat === 1 ? easeOutCubic((s1 - 1.9 - k * 0.18) / 0.5) : b1Vis > 0.5 ? 1 : 0));
     triMat.opacity = b1Vis;
     baseTags.forEach((p, k) => {
       const base = k === 0 ? BASE_L : BASE_R;
-      fadePlane(p, beat === 1 ? clamp01((s1 - 4.8 - k * 0.2) / 0.4) : b1Vis, base.clone().add(new THREE.Vector3(0, -0.05, 0.05)), camera);
+      fadePlane(p, beat === 1 ? clamp01((s1 - 2.7 - k * 0.15) / 0.4) : b1Vis, base.clone().add(new THREE.Vector3(0, -0.05, 0.05)), camera);
     });
-    fadePlane(unionTag, beat === 1 ? clamp01((s1 - 5.6) / 0.5) : b1Vis, new THREE.Vector3(0, -0.035, 0.05), camera);
-    if (beat === 1 && s1 > 5.0) triEdges.forEach((m, k) => pulseAt(m.userData.curve, ((s1 - 5.0) * 0.45 + k * 0.33) % 1, 'gold', 0.9));
+    fadePlane(unionTag, beat === 1 ? clamp01((s1 - 3.2) / 0.45) : b1Vis, new THREE.Vector3(0, -0.035, 0.05), camera);
+    if (beat === 1 && s1 > 2.8) triEdges.forEach((m, k) => pulseAt(m.userData.curve, ((s1 - 2.8) * 0.45 + k * 0.33) % 1, 'gold', 0.9));
 
     // ================= 第 3 拍：延伸 =================
     const b2Out = beat === 3 ? out(s3) : 0;
     const b2Vis = beat === 2 ? 1 : beat === 3 ? 1 - b2Out : 0;
-    const shrink = beat === 2 ? easeInOutCubic((s2 - 6.0) / 1.4) : beat === 3 ? 1 : 0;
-    const entIn = beat === 2 ? easeOutBack((s2 - 0.3) / 0.7) : b2Vis;
-    setGroup(enterprise, entIn * THREE.MathUtils.lerp(1, 0.3, shrink), new THREE.Vector3(0, DEPT_Y, 0).lerp(ENT_SMALL, shrink));
+    const shrink = beat === 2 ? easeInOutCubic((s2 - 3.4) / 1.1) : beat === 3 ? 1 : 0;
+    const entIn = beat === 2 ? easeOutBack((s2 - 0.25) / 0.6) : b2Vis;
+    setGroup(enterprise, entIn * THREE.MathUtils.lerp(1, 0.32, shrink), new THREE.Vector3(0, DEPT_Y, 0).lerp(ENT_SMALL, shrink));
     enterprise.rotation.y = THREE.MathUtils.lerp(0, 0.3, shrink);
-    setTubeGrow(frame, beat === 2 ? easeOutCubic((s2 - 0.5) / 1.0) : b2Vis > 0.5 ? 1 : 0);
+    setTubeGrow(frame, beat === 2 ? easeOutCubic((s2 - 0.4) / 0.8) : b2Vis > 0.5 ? 1 : 0);
     frameMat.opacity = 0.6 * b2Vis;
     depts.forEach((d, i) => {
-      const litT = i === 0 ? 1.4 : 2.2 + (i - 1) * 0.75;
+      const litT = i === 0 ? 0.6 : 1.0 + (i - 1) * 0.4;
       d.litMat.opacity = (beat === 2 ? clamp01((s2 - litT) / 0.3) : b2Vis) * (0.75 + 0.25 * Math.sin(t * 2.4 + i));
-      fadePlane(deptTags[i], (beat === 2 ? clamp01((s2 - 0.7 - i * 0.1) / 0.4) : 0) * (1 - shrink), new THREE.Vector3(DEPT_X[i], DEPT_Y - 0.04, 0.06), camera);
-      if (i < chains.length) setTubeGrow(chains[i], beat === 2 ? easeOutCubic((s2 - 1.8 - i * 0.75) / 0.45) : b2Vis > 0.5 ? 1 : 0);
+      fadePlane(deptTags[i], (beat === 2 ? clamp01((s2 - 0.45 - i * 0.08) / 0.35) : 0) * (1 - shrink), new THREE.Vector3(DEPT_X[i], DEPT_Y - 0.04, 0.06), camera);
+      if (i < chains.length) setTubeGrow(chains[i], beat === 2 ? easeOutCubic((s2 - 0.8 - i * 0.4) / 0.35) : b2Vis > 0.5 ? 1 : 0);
     });
     chainMat.opacity = b2Vis;
-    if (beat === 2 && s2 > 2.0 && shrink < 0.5) chains.forEach((m, i) => s2 > 2.2 + i * 0.75 && pulseAt(m.userData.curve, ((s2 - 2.2) * 0.8 + i * 0.2) % 1, 'green', 0.9, enterprise));
-    fadePlane(entryBadge, beat === 2 ? window01(s2, 1.5, 1.9, 5.6, 6.0) : 0, new THREE.Vector3(DEPT_X[0], DEPT_Y + 0.088, 0.06), camera);
-    fadePlane(entTag, beat === 2 ? window01(s2, 5.0, 5.4, 6.0, 6.4) : 0, new THREE.Vector3(0, DEPT_Y + 0.1, 0.06), camera);
-    // 缩小后：中央 MCP 与其他企业，形成一个行业
-    const netIn = beat === 2 ? easeOutBack((s2 - 6.6) / 0.8) : b2Vis;
+    if (beat === 2 && s2 > 1.0 && shrink < 0.5) chains.forEach((m, i) => s2 > 1.0 + i * 0.4 && pulseAt(m.userData.curve, ((s2 - 1.0) * 0.8 + i * 0.2) % 1, 'green', 0.9, enterprise));
+    fadePlane(entryBadge, beat === 2 ? window01(s2, 0.7, 1.0, 3.1, 3.45) : 0, new THREE.Vector3(DEPT_X[0], DEPT_Y + 0.088, 0.06), camera);
+    fadePlane(entTag, beat === 2 ? window01(s2, 2.0, 2.35, 3.4, 3.8) : 0, new THREE.Vector3(0, DEPT_Y + 0.1, 0.06), camera);
+    // 缩小后：中央 MCP 与其他企业，形成一个行业（标签稳定常驻）
+    const netIn = beat === 2 ? easeOutBack((s2 - 3.8) / 0.65) : b2Vis;
     peers.forEach((g, k) => {
-      const u = beat === 2 ? easeOutBack((s2 - 6.9 - k * 0.12) / 0.6) : b2Vis;
+      const u = beat === 2 ? easeOutBack((s2 - 4.0 - k * 0.1) / 0.5) : b2Vis;
       setGroup(g, u * 0.5, peerPos[k].clone().add(new THREE.Vector3(0, Math.sin(t + k) * 0.002 - 0.01, 0)));
       g.rotation.y = 0.4 + Math.sin(t * 0.3 + k) * 0.15;
     });
-    peerLinks.forEach((m, k) => setTubeGrow(m, beat === 2 ? easeOutCubic((s2 - 7.3 - k * 0.08) / 0.5) : b2Vis > 0.5 ? 1 : 0));
+    peerLinks.forEach((m, k) => setTubeGrow(m, beat === 2 ? easeOutCubic((s2 - 4.25 - k * 0.07) / 0.4) : b2Vis > 0.5 ? 1 : 0));
     netMat.opacity = 0.75 * b2Vis;
-    if (beat === 2 && s2 > 7.8) peerLinks.forEach((m, k) => pulseAt(m.userData.curve, ((s2 - 7.8) * 0.6 + k * 0.17) % 1, 'green', 0.9));
-    fadePlane(industryTag, beat === 2 ? clamp01((s2 - 8.0) / 0.5) : 0, HUB_C.clone().add(new THREE.Vector3(0, -0.085, 0.06)), camera);
-    fadePlane(oneEntTag, beat === 2 ? clamp01((s2 - 7.2) / 0.4) : 0, ENT_SMALL.clone().add(new THREE.Vector3(0, -0.045, 0.06)), camera);
+    if (beat === 2 && s2 > 4.6) peerLinks.forEach((m, k) => pulseAt(m.userData.curve, ((s2 - 4.6) * 0.6 + k * 0.17) % 1, 'green', 0.9));
+    fadePlane(industryTag, beat === 2 ? clamp01((s2 - 4.4) / 0.4) : 0, HUB_C.clone().add(new THREE.Vector3(0, -0.09, 0.06)), camera);
+    fadePlane(oneEntTag, beat === 2 ? clamp01((s2 - 4.1) / 0.4) : 0, ENT_SMALL.clone().add(new THREE.Vector3(0, -0.055, 0.06)), camera);
 
     // ---------- MCP 中枢：第 3 拍居中出现；第 5 拍成为封底主角 ----------
     let hubScale = 0;
@@ -682,37 +722,36 @@ export function buildAct11Stage(mats, cards) {
     if (beat === 2) hubScale = 0.55 * netIn;
     else if (beat === 3) hubScale = 0.55 * (1 - b2Out);
     else if (beat === 4) {
-      hubScale = 1.05 * easeOutBack((s4 - 0.3) / 1.2);
+      hubScale = 1.02 * easeOutBack((s4 - 0.25) / 1.0);
       hubPos.copy(HUB_END);
     }
     hubPos.y += Math.sin(t * 0.7) * 0.003;
     setGroup(hub.root, hubScale, hubPos);
-    hub.halo.rotation.z = t * 0.4;
-    hub.halo.scale.setScalar(beat === 4 ? 1.2 : 1);
+    hub.halo.rotation.z = t * 0.38;
+    hub.halo.scale.setScalar(beat === 4 ? 1.05 : 1);
+    hub.outerHalo.rotation.z = -t * 0.22;
+    hub.outerHaloMat.opacity = beat === 4 ? 0.55 * clamp01((s4 - 0.8) / 0.8) : 0;
     hub.waistMat.emissiveIntensity = 0.55 + (beat === 4 ? 0.35 + 0.2 * Math.sin(t * 1.6) : 0.2 * Math.sin(t * 2));
     hub.pulseMat.opacity = 0;
 
-    // ================= 第 4 拍：回望 =================
+    // ================= 第 4 拍：回望（5 节点递进） =================
     const b3Out = beat === 4 ? out(s4) : 0;
     const b3Vis = beat === 3 ? 1 : beat === 4 ? 1 - b3Out : 0;
-    const routeU = beat === 3 ? clamp01((s3 - 0.1) / 6.0) : b3Vis > 0.01 ? 1 : 0;
+    const routeU = beat === 3 ? clamp01((s3 - 0.1) / 3.4) : b3Vis > 0.01 ? 1 : 0;
     setTubeGrow(route, routeU);
     routeMat.opacity = 0.95 * b3Vis;
     if (beat === 3 && routeU > 0 && routeU < 1) pulseAt(routeCurve, routeU, 'gold', 1.6);
-    if (beat === 3 && routeU >= 1) for (let k = 0; k < 6; k++) pulseAt(routeCurve, ((s3 - 6.4) * 0.12 + k / 6) % 1, 'gold', 1.0);
+    if (beat === 3 && routeU >= 1) for (let k = 0; k < 6; k++) pulseAt(routeCurve, ((s3 - 3.6) * 0.14 + k / 6) % 1, 'gold', 1.0);
     msObjects.forEach((o, k) => {
-      const a0 = k === 0 ? 0.2 : 0.1 + 6.0 * msU[k];
-      const u = beat === 3 ? easeOutBack((s3 - a0) / 0.6) : b3Vis;
+      const a0 = k === 0 ? 0.15 : 0.1 + 3.4 * msU[k];
+      const u = beat === 3 ? easeOutBack((s3 - a0) / 0.55) : b3Vis;
       setGroup(o, u * b3Vis, MS_POS[k].clone().add(new THREE.Vector3(0, Math.sin(t * 1.0 + k) * 0.0015, 0)));
-      o.rotation.y = -0.3 + Math.sin(t * 0.3 + k) * 0.1;
-      const tagPos = MS_POS[k].clone().add(new THREE.Vector3(0, k === 3 ? -0.042 : -0.039, 0.04));
-      fadePlane(msTags[k], beat === 3 ? clamp01((s3 - a0 - 0.2) / 0.4) : b3Vis, tagPos, camera);
+      if (k < 4) o.rotation.y = -0.3 + Math.sin(t * 0.3 + k) * 0.1;
+      const tagPos = MS_POS[k].clone().add(new THREE.Vector3(0, k === 4 ? -0.052 : -0.044, 0.045));
+      fadePlane(msTags[k], beat === 3 ? clamp01((s3 - a0 - 0.15) / 0.35) : b3Vis, tagPos, camera);
     });
-    const globeIn = beat === 3 ? easeOutBack((s3 - 6.2) / 0.8) : b3Vis;
-    setGroup(globe.group, globeIn, GLOBE_POS);
     globe.group.rotation.y = t * 0.25;
-    globe.arcs.forEach((a, k) => setTubeGrow(a, beat === 3 ? easeOutCubic((s3 - 6.8 - k * 0.15) / 0.5) : b3Vis > 0.5 ? 1 : 0));
-    fadePlane(globeTag, beat === 3 ? clamp01((s3 - 7.0) / 0.5) : b3Vis, GLOBE_POS.clone().add(new THREE.Vector3(0, -0.098, 0.05)), camera);
+    globe.arcs.forEach((a, k) => setTubeGrow(a, beat === 3 ? easeOutCubic((s3 - 3.55 - k * 0.1) / 0.45) : b3Vis > 0.5 ? 1 : 0));
 
     for (let k = pulseCursor; k < pulses.length; k++) pulses[k].visible = false;
     void tmp;

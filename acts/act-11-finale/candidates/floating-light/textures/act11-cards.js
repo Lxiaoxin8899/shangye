@@ -27,7 +27,7 @@ function makeCanvas(w, h) {
 function makeTex(canvas) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   return tex;
@@ -76,11 +76,12 @@ export function createTag(text, { dark = true, accent = COLOR_GOLD, W = 560, H =
   return makeTex(c);
 }
 
-// ---------- 第 1 拍：AI 应用调香系统屏幕（下发配方 / 数据回流） ----------
+// ---------- 第 1 拍：AI 应用调香系统屏幕（2x 高清矢量绘制） ----------
 function createAiScreen(returned) {
   const W = 960;
   const H = 640;
-  const { c, g } = makeCanvas(W, H);
+  const { c, g } = makeCanvas(W * 2, H * 2);
+  g.scale(2, 2);
   g.fillStyle = '#f3f5f8';
   g.fillRect(0, 0, W, H);
   g.fillStyle = '#181e28';
@@ -175,11 +176,10 @@ export function createAct11Cards() {
     deptTags: DEPARTMENTS.map((d) => createTag(d, { dark: false, accent: 'rgba(20, 24, 31, 0.35)', W: 360, H: 120, size: 54 })),
     entryBadge: createTag('应用调香 · 启动入口', { accent: COLOR_FACTORY, color: '#9fe0bc', W: 640, H: 120, size: 46 }),
     entTag: createTag('企业 AI 部署', { accent: '#e8b354', color: '#ffffff', W: 640, H: 170, size: 56, sub: '研发 → 采购 → 生产 → 品控 → 销售', subColor: '#f8d28c', subSize: 30 }),
-    oneEntTag: createTag('一家企业 · AI 化', { dark: false, accent: '#2d8a5e', color: '#1f744e', W: 640, H: 120, size: 48 }),
+    oneEntTag: createTag('一家企业 · 全链 AI 化', { dark: false, accent: '#2d8a5e', color: '#1f744e', W: 680, H: 120, size: 46 }),
     industryTag: createTag('一个行业', { accent: '#e8b354', color: '#ffffff', W: 640, H: 170, size: 56, sub: '每一家企业接入同一个底座', subColor: '#f8d28c', subSize: 30 }),
     milestoneTags: MILESTONES.map((m, i) =>
-      createTag(m.name, { accent: i === 0 ? COLOR_FACTORY : 'rgba(213, 154, 63, 0.8)', color: i === 0 ? '#9fe0bc' : '#ffffff', W: 760, H: 180, size: 50, sub: m.sub, subColor: '#f8d28c', subSize: 32 })
-    ),
-    globeTag: createTag('全球行业基础设施', { accent: '#e8b354', color: '#f8d28c', W: 700, H: 180, size: 54, sub: '连接全球的行业底层 AI 知识库', subColor: '#ffffff', subSize: 32 })
+      createTag(m.name, { accent: i === 0 ? COLOR_FACTORY : 'rgba(213, 154, 63, 0.85)', color: i === 0 ? '#9fe0bc' : i === MILESTONES.length - 1 ? '#f8d28c' : '#ffffff', W: 760, H: 180, size: 48, sub: m.sub, subColor: i === MILESTONES.length - 1 ? '#ffffff' : '#f8d28c', subSize: 32 })
+    )
   };
 }

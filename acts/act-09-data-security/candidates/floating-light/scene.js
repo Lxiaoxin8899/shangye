@@ -4,6 +4,7 @@ import { buildFloatingSpaceBackdrop, createCinematicDofPass } from './shaders/fl
 import { buildAct9Stage } from './models/act9-stage.js';
 import { createAct9Cards } from './textures/act9-cards.js';
 import { createAct9EditorialOverlay } from './textures/editorial-overlay.js';
+import { GALLERY_POST, GALLERY_COLORS } from '../../../../core/style/gallery-theme.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -24,25 +25,16 @@ function v3(x, y, z) {
 const SHOT = {
   b0Close: { pos: v3(0.24, 0.0, 0.75), look: v3(0.24, -0.02, 0) },
   b0Wide: { pos: v3(0.04, 0.01, 1.05), look: v3(0.04, -0.03, 0) },
-  b1: { pos: v3(-0.17, 0.02, 0.95), look: v3(-0.17, -0.01, 0), fov: 30 },
+  b1: { pos: v3(-0.09, 0.02, 1.12), look: v3(-0.09, -0.015, 0), fov: 30 },
   b2: { pos: v3(0.05, 0.02, 1.0), look: v3(0.05, -0.012, 0), fov: 30 }
 };
 
 export default {
   id: 'act-09-data-security',
-  title: 'Act 09 · 数据安全：一条红线',
+  title: '数据安全：一条红线',
   enterWith: 'fade',
   transitionDur: 0.85,
-  post: {
-    bloom: 0.028,
-    threshold: 1.28,
-    exposure: 1.09,
-    chromatic: 0.00022,
-    halation: 0.0,
-    vignette: 0.022,
-    grain: 0.0016,
-    tonemap: 'agx'
-  },
+  post: GALLERY_POST,
   beats: [
     { dur: 2.0, hold: 8.0, page: 'M09-A' },
     { dur: 1.4, hold: 8.5, page: 'M09-B' },
@@ -50,10 +42,10 @@ export default {
     { dur: 1.6, hold: 9.0, page: 'M09-D' }
   ],
   notes: [
-    '【第 1 拍 · 一条红线】要让全行业放心接入，有一条底线必须从第一天就写死：数据安全，是这个项目发展的核心与必要性。一家企业有很多资料——产品规格、资质、检测报告，也有配方、工艺、客户名单和成本底价。我们用一条红线把它们分开：红线外的可以用，红线内的永不触碰。',
-    '【第 2 拍 · 红线外】红线外，我们只用明确开放、法律允许的信息：企业主动登记的、依据公开法规与标准的、公开的检测报告。每一份都有来源可查，才会变成标准数据卡。来源不明的、未经授权抓取的，一律不收——这正是第二幕那些平台关门要挡的东西，我们从一开始就不碰。',
-    '【第 3 拍 · 红线内】红线内，是企业的商业机密和研发技术：配方、工艺、客户名单、成本底价，我们绝不涉及。那第七幕里工厂 Agent 读取 MES 怎么办？企业的 Agent 部署在企业内部，在里面读自己的系统；越过红线的，只有一句答案——「可以，第 15 天交付」（示例）。数据留在企业里，平台只把答案带出来。',
-    '【第 4 拍 · 红线落定】每一家企业都守着自己的红线，同时接入同一个平台。三条红线从第一天写死：只用明确开放、法律允许的信息；绝不涉及商业机密与研发技术；我们的价值，来自把最难整理的公开信息整理好。边界清晰，全行业才敢放心接入。'
+    '要让全行业放心接入，有一条底线必须从第一天就写死：数据安全，是全行业放心接入的根本前提。一家企业有很多资料——产品规格、资质、检测报告，也有配方、工艺、客户名单和成本底价。我们用一条红线把它们分开：红线外的可以用，红线内的永不触碰。',
+    '红线外，我们只用明确开放、法律允许的信息：企业主动登记的、依据公开法规与标准的、公开的检测报告。每一份都有来源可查，才会变成标准数据卡。来源不明的、未经授权抓取的，一律不收——这正是第二幕那些平台关门要挡的东西，我们从一开始就不碰。',
+    '红线内，是企业的商业机密和研发技术：配方、工艺、客户名单、成本底价，我们绝不涉及。那第七幕里工厂 Agent 读取 MES 怎么办？企业的 Agent 部署在企业内部，在里面读自己的系统；越过红线的，只有一句答案——「可以 · 第 42 天交付」。数据留在企业里，平台只把答案带出来。',
+    '每一家企业都守着自己的红线，同时接入同一个平台。三条红线从第一天写死：只用明确开放、法律允许的信息；绝不涉及商业机密与研发技术；我们的价值，来自把最难整理的公开标准信息整理好。边界清晰，全行业才敢放心接入。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -69,8 +61,8 @@ export default {
     return {
       async init() {
         await ctx.text.loadFonts();
-        scene.background = new THREE.Color(0xf8f6f0);
-        scene.fog = new THREE.FogExp2(0xf8f6f0, 0.12);
+        scene.background = GALLERY_COLORS.backdropFogColor.clone();
+        scene.fog = new THREE.FogExp2(GALLERY_COLORS.backdropFogColor, 0.12);
         scene.environment = createBrightGalleryEnv(ctx.gfx.renderer);
         backdrop = buildFloatingSpaceBackdrop();
         scene.add(backdrop.group);
@@ -133,8 +125,8 @@ export default {
           range = THREE.MathUtils.lerp(range, r, e);
           blur = THREE.MathUtils.lerp(blur, b, e);
         };
-        blendShot(p[1], SHOT.b1, v3(-0.2, 0, 0), 0.4, 1.5, Math.sin(s1 * 0.25) * 0.015);
-        blendShot(p[2], SHOT.b2, v3(0.05, 0, 0), 0.5, 1.4, Math.sin(s2 * 0.22) * 0.015);
+        blendShot(p[1], SHOT.b1, v3(-0.09, 0, 0), 0.55, 1.25, Math.sin(s1 * 0.25) * 0.012);
+        blendShot(p[2], SHOT.b2, v3(0.05, 0, 0), 0.5, 1.3, Math.sin(s2 * 0.22) * 0.012);
         // ---------- 第 4 拍：拉远、缓慢环绕 ----------
         if (p[3] > 0.001) {
           const o = easeInOutCubic(s3 / 10);
@@ -161,7 +153,7 @@ export default {
         overlay.redraw({
           beat,
           reveal,
-          passList: beat === 2 ? clamp01((s2 - 8.0) / 0.5) : 0,
+          passList: beat === 2 ? clamp01((s2 - 4.7) / 0.45) : 0,
           s3
         });
       },

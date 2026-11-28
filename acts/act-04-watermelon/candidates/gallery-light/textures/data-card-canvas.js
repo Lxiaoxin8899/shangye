@@ -117,8 +117,8 @@ export function createFloatingHeaderTexture() {
   // Bottom Row: Key Commercial Anchors always visible in mid-air
   const items = [
     { k: '认证商家', v: '华南精粹香精（深圳）', x: pad + 48 },
-    { k: '含税单价', v: '¥380/kg（100kg+ ¥310）', x: pad + 670 },
-    { k: '供货周期', v: '打样 48h · 量产 3–5 日', x: pad + 1356 }
+    { k: '阶梯档位', v: '三档透明（小批 / 常规 / 100kg+）', x: pad + 640 },
+    { k: '供货周期', v: '打样 48h · 试产 3 日 · 量产 5–7 日', x: pad + 1296 }
   ];
   items.forEach((it, idx) => {
     if (idx > 0) {
@@ -177,12 +177,12 @@ export function createFloatingSectionCardTextures() {
     const innerW = cw - 112;
 
     if (secIdx === 0) {
-      // CARD 01: 半定量组成清单
+      // CARD 01: 合规特征检测摘要（不涉及私有配方）
       g.textAlign = 'left';
       g.textBaseline = 'middle';
       g.fillStyle = '#8b5614';
       g.font = `700 28px ${FONT_SANS}`;
-      g.fillText('01 / 04  ·  半定量组成清单（合规公开区间 · 绝不涉秘）', x0, y0 + 24);
+      g.fillText('01 / 04  ·  合规特征检测摘要（不涉私有配方 · 对数刻度示意）', x0, y0 + 24);
 
       // Bold Red Exclusion Capsule
       drawRoundedRect(g, x0, y0 + 68, innerW, 114, 16);
@@ -205,11 +205,11 @@ export function createFloatingSectionCardTextures() {
       g.fillText('0.00%  ND', x0 + innerW - 36, y0 + 126);
 
       const rows = [
-        { name: '丙二醇（药用级载体 PG）', role: '澄清溶剂基体 · USP / EP', pct: '86% – 89%', bar: 0.90, col: '#4a5568' },
-        { name: '顺-3-己烯醇（叶醇）', role: '前调 · 鲜切西瓜皮青绿感', pct: '2.8% – 3.5%', bar: 0.84, col: '#2b7a57' },
-        { name: '乙酸顺-3-己烯酯', role: '中调 · 脆嫩果肉水润汁感', pct: '1.9% – 2.5%', bar: 0.68, col: '#2b7a57' },
-        { name: '丁酸乙酯 / 己酸乙酯', role: '中调 · 明亮清甜果香托底', pct: '1.2% – 1.8%', bar: 0.52, col: '#b67b2c' },
-        { name: '反-2,顺-6-壬二烯醇（痕量）', role: '特征 · 自然瓜瓤清鲜还原', pct: '0.08% – 0.15%', bar: 0.34, col: '#b67b2c' }
+        { name: '丙二醇基体与合规余量（PG）', role: '澄清溶剂载体（USP / EP）· 其余修饰余量补足至 100%', pct: '92.0% – 94.0%', bar: 0.92, col: '#4a5568' },
+        { name: '顺-3-己烯醇（叶醇）', role: '前调 · 鲜切西瓜皮青绿感（对数柱长）', pct: '2.8% – 3.5%', bar: 0.62, col: '#2b7a57' },
+        { name: '乙酸顺-3-己烯酯', role: '中调 · 脆嫩果肉水润汁感（对数柱长）', pct: '1.9% – 2.5%', bar: 0.54, col: '#2b7a57' },
+        { name: '丁酸乙酯 / 己酸乙酯', role: '中调 · 明亮清甜果香托底（对数柱长）', pct: '1.2% – 1.8%', bar: 0.44, col: '#b67b2c' },
+        { name: '反-2,顺-6-壬二烯醇（痕量）', role: '特征 · 自然瓜瓤清鲜还原（对数柱长）', pct: '0.08% – 0.15%', bar: 0.22, col: '#b67b2c' }
       ];
 
       rows.forEach((r, idx) => {
@@ -304,18 +304,18 @@ export function createFloatingSectionCardTextures() {
 
       g.textAlign = 'center';
       g.fillStyle = '#a63829';
-      g.font = `700 28px ${FONT_SANS}`;
-      g.fillText('12.84m 甜瓜醛窗口', melX, py + 52);
-      g.font = `700 32px ${FONT_MONO}`;
-      g.fillText('0.00% 平直基线', melX, py + 94);
+      g.font = `700 24px ${FONT_SANS}`;
+      g.fillText('12.84m 甜瓜醛窗口', melX, py + 44);
+      g.font = `700 26px ${FONT_MONO}`;
+      g.fillText('0.00% 平直基线', melX, py + 78);
 
       const peaks = [
-        { rt: 5.0, h: 0.22, w: 0.30, name: '' },
-        { rt: 8.42, h: 0.82, w: 0.34, name: '8.42m · 顺-3-己烯醇', col: '#2b7a57' },
-        { rt: 10.3, h: 0.34, w: 0.28, name: '' },
-        { rt: 14.8, h: 0.70, w: 0.35, name: '14.8m · 乙酸叶醇酯', col: '#8b5614' },
-        { rt: 19.8, h: 0.54, w: 0.38, name: '19.8m · 壬二烯醇', col: '#1f2530' },
-        { rt: 24.4, h: 0.26, w: 0.40, name: '' }
+        { rt: 5.0, h: 0.18, w: 0.30, name: '' },
+        { rt: 8.42, h: 0.84, w: 0.34, name: '8.42m · 顺-3-己烯醇', col: '#2b7a57' },
+        { rt: 10.3, h: 0.44, w: 0.28, name: '10.3m · 丁/己酸乙酯', col: '#4a5568' },
+        { rt: 14.8, h: 0.64, w: 0.35, name: '14.8m · 乙酸顺-3-己烯酯', col: '#8b5614' },
+        { rt: 19.8, h: 0.30, w: 0.38, name: '19.8m · 壬二烯醇(痕量放大)', col: '#1f2530' },
+        { rt: 24.4, h: 0.18, w: 0.40, name: '' }
       ];
       const baseY = py + ph - 32;
       g.beginPath();
@@ -349,9 +349,11 @@ export function createFloatingSectionCardTextures() {
         g.beginPath();
         g.arc(x, y, 10, 0, Math.PI * 2);
         g.fill();
+        // 避让中间 12.84m 甜瓜醛红窗文字，左右相邻峰标签略微外移
+        const xNudge = pk.rt < 12 ? -42 : pk.rt < 16 ? 56 : 0;
         g.textAlign = 'center';
-        g.font = `700 27px ${FONT_SANS}`;
-        g.fillText(pk.name, x, y - 28);
+        g.font = `700 25px ${FONT_SANS}`;
+        g.fillText(pk.name, x + xNudge, y - 28);
       });
 
       g.fillStyle = '#535c6b';
@@ -449,12 +451,12 @@ export function createFloatingSectionCardTextures() {
         g.fillText(rg.tip, rx + boxW * 0.5, ry + 676);
       });
     } else {
-      // CARD 04: 认证商家 · 供货时间 · 含税阶梯价格
+      // CARD 04: 认证商家 · 供货周期 · 阶梯档位
       g.textAlign = 'left';
       g.textBaseline = 'middle';
       g.fillStyle = '#8b5614';
       g.font = `700 28px ${FONT_SANS}`;
-      g.fillText('04 / 04  ·  认证商家 · 供货周期 · 阶梯报价（采购直接决策）', x0, y0 + 24);
+      g.fillText('04 / 04  ·  认证商家 · 供货周期 · 阶梯档位', x0, y0 + 24);
 
       drawRoundedRect(g, x0, y0 + 68, innerW, 156, 16);
       g.fillStyle = '#1d232e';
@@ -467,7 +469,7 @@ export function createFloatingSectionCardTextures() {
       g.fillText('VERIFIED SUPPLIER  ·  SUP-SZ-0192  ·  ISO 9001 / FSSC 22000', x0 + 44, y0 + 108);
       g.fillStyle = '#ffffff';
       g.font = `700 46px ${FONT_SANS}`;
-      g.fillText('华南精粹香精科技有限公司（示例）', x0 + 44, y0 + 170);
+      g.fillText('华南精粹香精科技有限公司', x0 + 44, y0 + 170);
 
       g.textAlign = 'right';
       g.fillStyle = '#74d3a4';
@@ -482,11 +484,11 @@ export function createFloatingSectionCardTextures() {
       const rightW = innerW - leftW - colGap;
       const midY = y0 + 250;
 
-      // Left: Lead times
+      // Left: Lead times (strictly aligned with price brackets: 30mL / 5–99 kg / 100 kg+)
       const leads = [
         { k: '研发打样（30mL）', t: '24 – 48 小时', sub: '当日 16:00 前确认即发样', col: '#2b7a57' },
-        { k: '小批试产（5–25 kg）', t: '3 个工作日', sub: '常备现货直发 · 随货附 COA', col: '#b67b2c' },
-        { k: '常规量产（100 kg+）', t: '5 – 7 工作日', sub: '危化合规专运 · 保质期 24 月', col: '#1f2530' }
+        { k: '小批 / 常规（5–99 kg）', t: '3 – 5 工作日', sub: '5–24 kg 现货 3 日发 · 25–99 kg 5 日发', col: '#b67b2c' },
+        { k: '大货量产（100 kg+）', t: '5 – 7 工作日', sub: '危化合规专运 · 保质期 24 月', col: '#1f2530' }
       ];
       leads.forEach((ld, i) => {
         const ly = midY + i * 150;
@@ -510,13 +512,13 @@ export function createFloatingSectionCardTextures() {
         g.fillText(ld.t, x0 + leftW - 36, ly + 66);
       });
 
-      // Right: 4-tier price cards
+      // Right: 4-tier transparent bracket cards (clean commercial ratios without fragile exact RMB quotes)
       const rx = x0 + leftW + colGap;
       const prices = [
-        { qty: '30mL 研发样', val: '¥ 0 / 免样费', tag: '48h 发', col: '#2b7a57' },
-        { qty: '5 – 24 kg', val: '¥ 380 / kg', tag: '现货价', col: '#1f2530' },
-        { qty: '25 – 99 kg', val: '¥ 345 / kg', tag: '省 9.2%', col: '#b67b2c' },
-        { qty: '100 kg 以上', val: '¥ 310 / kg', tag: '月结 30 天', col: '#8b5614' }
+        { qty: '30mL 研发样', val: '免样费', tag: '48h 发', col: '#2b7a57' },
+        { qty: '5 – 24 kg', val: '基准现货档', tag: '3 日发', col: '#1f2530' },
+        { qty: '25 – 99 kg', val: '批量阶梯档', tag: '优惠 9%', col: '#b67b2c' },
+        { qty: '100 kg 以上', val: '协议直采档', tag: '优惠 18%', col: '#8b5614' }
       ];
       prices.forEach((pr, i) => {
         const py = midY + i * 112;
@@ -531,20 +533,20 @@ export function createFloatingSectionCardTextures() {
 
         g.textAlign = 'right';
         g.fillStyle = pr.col;
-        g.font = `700 40px ${FONT_MONO}`;
+        g.font = `700 34px ${FONT_SANS}`;
         g.fillText(pr.val, rx + rightW - 216, py + 48);
 
         drawPill(g, rx + rightW - 188, py + 24, pr.tag, pr.col, '#ffffff');
       });
 
-      // Bottom single-line compliance & Agent handoff pill
+      // Bottom single-line compliance & Agent handoff pill (aligned with Act 9 red line — summary report, never proprietary formula!)
       drawRoundedRect(g, x0, y0 + 716, innerW, 88, 12);
       g.fillStyle = '#1f2530';
       g.fill();
       g.textAlign = 'left';
       g.fillStyle = '#74d3a4';
       g.font = `600 26px ${FONT_SANS}`;
-      g.fillText('✓ 随货附 COA · MSDS · GC-MS 原谱 · TPD / PMTA 声明', x0 + 36, y0 + 760);
+      g.fillText('✓ 随货附 COA · SDS · 特征峰检出报告 · TPD / PMTA 声明', x0 + 36, y0 + 760);
       g.textAlign = 'right';
       g.fillStyle = '#e0aa59';
       g.font = `700 26px ${FONT_SANS}`;

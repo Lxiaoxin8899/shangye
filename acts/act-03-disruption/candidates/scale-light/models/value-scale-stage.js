@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { GALLERY_COLORS, buildSeamlessGalleryDome } from '../../../../../core/style/gallery-theme.js';
 
 /**
  * Act 03 · scale-light「同价拆箱」
@@ -184,13 +185,19 @@ function createTrussBeamGeometry(armSpan) {
 /** 顶置托盘：随横梁摆动但始终保持水平（由外部反向旋转）。 */
 function createTopPan(mats) {
   const g = new THREE.Group();
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0034, 0.018, 20), mats.polishedSteel);
+  // Machined pivot knuckle firmly seated on beam end pin (eliminates any visual gap when tilted!)
+  const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, 0.0115, 24), mats.darkTitanium);
+  knuckle.rotation.x = Math.PI / 2;
+  knuckle.position.y = 0.0;
+  g.add(knuckle);
+
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0038, 0.018, 20), mats.polishedSteel);
   post.position.y = 0.009;
   post.castShadow = true;
   g.add(post);
 
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.0062, 0.0062, 0.004, 24), mats.champagneGold);
-  collar.position.y = 0.0035;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.0068, 0.0068, 0.0044, 24), mats.champagneGold);
+  collar.position.y = 0.0065;
   g.add(collar);
 
   const dishPts = [
@@ -316,15 +323,15 @@ function buildBalance(mats) {
 // ------------------------------------------------------------------
 // 价值柱
 // ------------------------------------------------------------------
-function labelTex(text, blockH, { color, sub, subColor, strike } = {}) {
+function labelTex(text, blockH, { color, sub, subColor, strike, fontPx = 70 } = {}) {
   const w = 512;
   const h = Math.max(64, Math.round((w * blockH) / COL_W));
-  const px = 70; // ≈ 9.3 mm 字高
+  const px = fontPx;
   return canvasTex(w, h, (g) => {
     g.clearRect(0, 0, w, h);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const cy = sub ? h / 2 - px * 0.36 : h / 2 + 2;
+    const cy = sub ? h / 2 - px * 0.34 : h / 2 + 2;
     g.fillStyle = color;
     g.font = `700 ${px}px ${FONT_SANS}`;
     g.fillText(text, w / 2, cy);
@@ -333,14 +340,14 @@ function labelTex(text, blockH, { color, sub, subColor, strike } = {}) {
       g.strokeStyle = strike;
       g.lineWidth = 7;
       g.beginPath();
-      g.moveTo(w / 2 - tw / 2 - 14, cy + 2);
-      g.lineTo(w / 2 + tw / 2 + 14, cy + 2);
+      g.moveTo(w / 2 - tw / 2 - 12, cy + 2);
+      g.lineTo(w / 2 + tw / 2 + 12, cy + 2);
       g.stroke();
     }
     if (sub) {
       g.fillStyle = subColor || color;
-      g.font = `600 ${Math.round(px * 0.56)}px ${FONT_SANS}`;
-      g.fillText(sub, w / 2, cy + px * 0.86);
+      g.font = `700 ${Math.round(px * 0.56)}px ${FONT_SANS}`;
+      g.fillText(sub, w / 2, cy + px * 0.88);
     }
   });
 }
@@ -507,14 +514,14 @@ function buildValueColumn(mats, { letter, segments, flashy, clipPlane }) {
         roughness: 0.14, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05
       });
       label = labelTex(`用料 ¥${seg.value}`, h, { color: '#fff7ea' });
-      if (seg.alt) labelAlt = labelTex(`用料 ¥${seg.value}`, h, { color: '#fff7ea', sub: seg.alt, subColor: '#ffe2a8' });
+      if (seg.alt) labelAlt = labelTex(`用料 ¥${seg.value}`, h, { color: '#ffffff', sub: seg.alt, subColor: '#ffffff', fontPx: 66 });
     } else if (seg.kind === 'ad') {
       mat = new THREE.MeshStandardMaterial({
         map: adLacquerTex(), color: 0xffffff, roughness: 0.18, metalness: 0.45, transparent: true, opacity: 1
       });
-      label = labelTex(`广告 ¥${seg.value}`, h, { color: '#f0c06e' });
+      label = labelTex(`广告 ¥${seg.value}`, h, { color: '#f0c06e', fontPx: 64 });
       labelAlt = labelTex(`广告 ¥${seg.value}`, h, {
-        color: 'rgba(110,100,88,0.9)', strike: '#b4553f', sub: '对 AI 没有分量', subColor: '#9a5444'
+        color: '#5b5248', strike: '#b44834', sub: '对 AI 没有分量', subColor: '#8d3e2e', fontPx: 54
       });
     } else {
       mat = new THREE.MeshStandardMaterial({ color: 0xe2ded6, roughness: 0.58, metalness: 0.02 });
@@ -773,18 +780,18 @@ function dataCardTex() {
     g.stroke();
 
     const rows = [
-      ['用料成本', '¥50 · 2.5×'],
-      ['成分清单', '完整公开'],
-      ['实测性能', '可校验']
+      ['用料占比', '50% · 2.5×'],
+      ['合规检测', '关键项公开'],
+      ['实测性能', '第三方可校验']
     ];
     rows.forEach(([k, v], i) => {
       const y = 340 + i * 132;
-      g.fillStyle = 'rgba(40,46,56,0.62)';
-      g.font = `600 46px ${FONT_SANS}`;
+      g.fillStyle = 'rgba(30,36,46,0.76)';
+      g.font = `600 44px ${FONT_SANS}`;
       g.textAlign = 'left';
       g.fillText(k, 62, y);
       g.fillStyle = '#14181f';
-      g.font = `700 54px ${FONT_SANS}`;
+      g.font = `700 48px ${FONT_SANS}`;
       g.textAlign = 'right';
       g.fillText(v, w - 62, y);
       g.strokeStyle = 'rgba(20,24,31,0.08)';
@@ -811,8 +818,9 @@ export function buildValueScaleScene(renderer) {
   renderer.localClippingEnabled = true;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf1efe9);
-  scene.fog = new THREE.Fog(0xf1efe9, 1.6, 4.2);
+  scene.background = GALLERY_COLORS.backdropFogColor.clone();
+  scene.fog = new THREE.Fog(GALLERY_COLORS.backdropFogColor, 1.8, 4.4);
+  scene.add(buildSeamlessGalleryDome(12).mesh);
   const envTex = createGalleryEnv(renderer);
   scene.environment = envTex;
 
@@ -874,7 +882,7 @@ export function buildValueScaleScene(renderer) {
     flashy: false,
     clipPlane: clipB,
     segments: [
-      { kind: 'material', value: 50, alt: '真材实料 2.5×', labelBand: 19 },
+      { kind: 'material', value: 50, alt: '真材实料 2.5×' },
       { kind: 'profit', value: 50 }
     ]
   });
@@ -1009,11 +1017,9 @@ export function buildValueScaleScene(renderer) {
       col.scanSheet.material.opacity = scanVis * 0.18;
     }
 
-    // ¥30 同位带（拆开后出现，人眼合上时退去）
-    const band = r[1] && !r[2] ? ss(1.45, 2.05, t[1]) : 0;
-    const bandPulse = 0.75 + 0.25 * Math.sin(time * 3.2);
-    colA.bandMat.opacity = band * bandPulse;
-    colB.bandMat.opacity = band * bandPulse;
+    // 取消多余的跨框线干扰，保持 ¥50 用料块与 ¥30 广告块视觉完整清晰
+    colA.bandMat.opacity = 0;
+    colB.bandMat.opacity = 0;
 
     // ---- 人眼：A 的包装被聚光，B 隐没 ----
     const gaze2 = r[3] ? 1 - ss(0.0, 0.6, t[3]) : r[2] ? ss(0.5, 1.3, t[2]) : 0;

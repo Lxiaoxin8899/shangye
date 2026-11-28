@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { GALLERY_COLORS } from '../../../../../core/style/gallery-theme.js';
 
 /**
- * Infinite Warm-Alabaster Floating Space Sky Dome:
+ * Infinite Warm-Alabaster Floating Space Sky Dome (HDR-calibrated to Luma ~224 under AgX):
  * - Zero floor, zero horizon cut.
- * - Soft luminous warm glow radiating from the far center so distant elements melt seamlessly into light.
+ * - Matches Acts 01-05 warm alabaster museum gallery brightness seamlessly.
  */
 const SPACE_DOME_VERT = /* glsl */ `
 varying vec3 vWorldDir;
@@ -26,13 +27,13 @@ varying vec3 vWorldDir;
 void main() {
   vec3 d = normalize(vWorldDir);
   float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
-  vec3 base = mix(uBotColor, uMidColor, smoothstep(0.05, 0.55, h));
-  base = mix(base, uTopColor, smoothstep(0.55, 0.98, h));
+  vec3 base = mix(uBotColor, uMidColor, smoothstep(0.06, 0.52, h));
+  base = mix(base, uTopColor, smoothstep(0.52, 0.96, h));
 
   // Soft radial atmospheric luminosity in upper-center space
   vec3 glowDir = normalize(vec3(0.0, 0.28, -0.96));
   float gDot = max(dot(d, glowDir), 0.0);
-  base += uGlowColor * (0.14 * pow(gDot, 3.0) + 0.18 * uBacklight * pow(gDot, 2.2));
+  base += uGlowColor * (0.16 * pow(gDot, 3.0) + 0.30 * uBacklight * pow(gDot, 2.2));
 
   gl_FragColor = vec4(base, 1.0);
 }
@@ -41,24 +42,25 @@ void main() {
 export function buildFloatingSpaceBackdrop() {
   const group = new THREE.Group();
 
-  // 1. Seamless Infinite Gradient Sky Dome
+  // 1. Seamless Infinite Gradient Sky Dome (calibrated to gallery-theme Luma ~224)
   const domeMat = new THREE.ShaderMaterial({
     vertexShader: SPACE_DOME_VERT,
     fragmentShader: SPACE_DOME_FRAG,
     side: THREE.BackSide,
     depthWrite: false,
+    fog: false,
     uniforms: {
-      uTopColor: { value: new THREE.Color(0xfefdf9) },
-      uMidColor: { value: new THREE.Color(0xf7f4ed) },
-      uBotColor: { value: new THREE.Color(0xece8df) },
-      uGlowColor: { value: new THREE.Color(0xfff5e0) },
+      uTopColor: { value: GALLERY_COLORS.backdropLinearTop.clone() },
+      uMidColor: { value: GALLERY_COLORS.backdropLinearMid.clone() },
+      uBotColor: { value: GALLERY_COLORS.backdropLinearBot.clone() },
+      uGlowColor: { value: new THREE.Color(0.55, 0.52, 0.46) },
       uBacklight: { value: 0.0 }
     }
   });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(12, 32, 24), domeMat);
   group.add(dome);
 
-  // 2. Soft Backlight Halo Disc (peaks during Beat 3 low-angle backlit silhouette shot!)
+  // 2. Soft Backlight Halo Disc (peaks during low-angle backlit silhouette shot)
   const haloCanvas = document.createElement('canvas');
   haloCanvas.width = 512;
   haloCanvas.height = 512;
@@ -87,7 +89,7 @@ export function buildFloatingSpaceBackdrop() {
   backlightHalo.rotation.x = Math.PI * 0.42;
   group.add(backlightHalo);
 
-  // 3. Delicate 3D Floating Space Motes (gives immediate parallax & camera velocity sensation!)
+  // 3. Delicate 3D Floating Space Motes (circular soft radial sprites, never square pixels)
   const moteCount = 96;
   const positions = new Float32Array(moteCount * 3);
   let seed = 9042;
@@ -102,7 +104,21 @@ export function buildFloatingSpaceBackdrop() {
   }
   const moteGeo = new THREE.BufferGeometry();
   moteGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+  const dotCanvas = document.createElement('canvas');
+  dotCanvas.width = dotCanvas.height = 64;
+  const dg = dotCanvas.getContext('2d');
+  const dgrad = dg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  dgrad.addColorStop(0, 'rgba(255,255,255,1)');
+  dgrad.addColorStop(0.55, 'rgba(255,255,255,0.75)');
+  dgrad.addColorStop(1, 'rgba(255,255,255,0)');
+  dg.fillStyle = dgrad;
+  dg.fillRect(0, 0, 64, 64);
+  const dotTex = new THREE.CanvasTexture(dotCanvas);
+
   const moteMat = new THREE.PointsMaterial({
+    map: dotTex,
+    alphaTest: 0.02,
     color: 0xd9a148,
     size: 0.0085,
     transparent: true,
@@ -122,9 +138,7 @@ export function buildFloatingSpaceBackdrop() {
 }
 
 /**
- * Real-Time Cinematic Bokeh Depth-of-Field Pass (16-tap Vogel Disk in GLSL3).
- * Renders the 3D scene into a scene-owned RT with DepthTexture, then blurs near/far out-of-focus planes
- * cleanly into `outTarget` BEFORE the crisp 2D editorial overlay composites on top!
+ * Real-Time Cinematic Bokeh Depth-of-Field Pass (16-tap Vogel Disk in GLSL3, 4x MSAA).
  */
 const DOF_FRAG = /* glsl */ `
 precision highp float;
@@ -154,14 +168,11 @@ void main() {
 
   float dCenter = texture(uDepth, vUv).r;
   float zCenter = linearizeDepth(dCenter);
-  // Keep infinite sky dome cleanly un-haloed at silhouette edges while gently softening distant 3D objects
   float distErr = abs(zCenter - uFocusDist);
   float coc = clamp((distErr - uFocusRange) / max(0.08, uFocusDist * 0.72), 0.0, 1.0);
-  // Slight boost to foreground bokeh for tactile lens depth
   if (zCenter < uFocusDist - uFocusRange) {
     coc = clamp(coc * 1.45, 0.0, 1.0);
   }
-  // Sky dome (z > 6.5) doesn't need heavy bleed
   if (zCenter > 6.5) {
     coc *= 0.25;
   }
@@ -176,7 +187,6 @@ void main() {
   vec3 acc = center.rgb;
   float wSum = 1.0;
 
-  // 16-tap Golden Angle Vogel Disk sampling for smooth circular bokeh
   const float GOLDEN = 2.39996323;
   for (int i = 1; i <= 16; i++) {
     float fi = float(i);
@@ -190,7 +200,6 @@ void main() {
     float tapCoc = clamp((tapErr - uFocusRange) / max(0.08, uFocusDist * 0.72), 0.0, 1.0);
     if (zTap < uFocusDist - uFocusRange) tapCoc = clamp(tapCoc * 1.45, 0.0, 1.0);
 
-    // Prevent sharp background/in-focus subject from bleeding awkwardly when foreground is blurred
     float w = (zTap < zCenter) ? max(tapCoc, 0.35) : mix(0.25, 1.0, tapCoc);
     acc += texture(uColor, uv).rgb * w;
     wSum += w;
@@ -205,7 +214,7 @@ export function createCinematicDofPass(ctx, ownerId) {
     owner: ownerId,
     scale: 1,
     depth: true,
-    samples: 0,
+    samples: 4,
     type: THREE.HalfFloatType
   });
   sceneRT.depthTexture = new THREE.DepthTexture(sceneRT.width, sceneRT.height, THREE.UnsignedIntType);
@@ -233,14 +242,12 @@ export function createCinematicDofPass(ctx, ownerId) {
     camera.aspect = tw / th;
     camera.updateProjectionMatrix();
 
-    // 1. Render full 3D scene into Depth-enabled HalfFloat RT
     renderer.setRenderTarget(sceneRT);
     renderer.setViewport(0, 0, tw, th);
     renderer.setScissorTest(false);
     renderer.clear(true, true, false);
     renderer.render(scene, camera);
 
-    // 2. Run Optical Bokeh DoF pass into outTarget
     ctx.gfx.runPass(
       dofPass,
       outTarget,

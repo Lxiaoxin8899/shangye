@@ -54,7 +54,10 @@ function createHubTopTex() {
   g.fillText('QUERY  ·  VERIFY  ·  DISPATCH', s * 0.5, s * 0.86);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 16;
   return tex;
 }
 
@@ -100,10 +103,23 @@ export function buildHubChip(mats) {
     }
   }
 
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.0015, 12, 72), mats.champagneBright);
+  // 金环围绕芯片外周（半径 0.114 > 芯片对角半长 0.103），完全不遮挡顶面文字
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.114, 0.0016, 12, 84), mats.champagneBright);
   halo.rotation.x = Math.PI / 2;
-  halo.position.y = 0.028;
+  halo.position.y = 0.004;
   tilt.add(halo);
+
+  const outerHaloMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(0.92, 0.72, 0.34),
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    toneMapped: false
+  });
+  const outerHalo = new THREE.Mesh(new THREE.TorusGeometry(0.136, 0.0009, 10, 96), outerHaloMat);
+  outerHalo.rotation.x = Math.PI / 2;
+  outerHalo.position.y = -0.002;
+  tilt.add(outerHalo);
 
   // 吸入脉冲环（需求进入芯片时扩散）
   const pulseMat = lineMat(0xf2bc5a, 0);
@@ -112,7 +128,7 @@ export function buildHubChip(mats) {
   pulseRing.position.y = 0.004;
   tilt.add(pulseRing);
 
-  return { root, tilt, waistMat, halo, pulseRing, pulseMat };
+  return { root, tilt, waistMat, halo, outerHalo, outerHaloMat, pulseRing, pulseMat };
 }
 
 // ============================================================================
@@ -134,9 +150,10 @@ export function createChatScreenTex(colorCss, chat) {
   const W = 560;
   const H = 780;
   const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
+  c.width = W * 2;
+  c.height = H * 2;
   const g = c.getContext('2d');
+  g.scale(2, 2);
   g.fillStyle = '#eef1f6';
   g.fillRect(0, 0, W, H);
 
@@ -166,10 +183,10 @@ export function createChatScreenTex(colorCss, chat) {
   g.font = `600 24px ${FONT_SANS}`;
   g.fillText(chat.status || '在线 · 已接入行业 MCP', 150, 89);
 
-  // 空闲态：只显示等待提示
+  // 空闲态：只显示等待提示（加深字色以保证高可读性）
   if (chat.empty) {
-    g.fillStyle = '#9aa2ad';
-    g.font = `600 30px ${FONT_SANS}`;
+    g.fillStyle = '#3b4351';
+    g.font = `700 34px ${FONT_SANS}`;
     g.textAlign = 'center';
     g.fillText(chat.empty, W / 2, 330);
     g.textAlign = 'left';
@@ -236,7 +253,10 @@ export function createChatScreenTex(colorCss, chat) {
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 16;
   return tex;
 }
 

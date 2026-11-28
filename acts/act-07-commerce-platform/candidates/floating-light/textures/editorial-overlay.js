@@ -1,50 +1,59 @@
-import * as THREE from 'three';
 import { FONT_SANS, FONT_MONO } from '../models/materials.js';
 import { SCHEMES, CONFIRM, buildDialogue, DIALOG_START, DIALOG_STEP } from '../models/platform-data.js';
 import { drawRoundedRect } from './platform-cards.js';
+import {
+  createDualOverlaySurface,
+  drawGalleryChrome
+} from '../../../../../core/style/gallery-theme.js';
 
 const SLIDES = [
   {
-    eyebrow: '07 / 平台终态 · 从「问得到」到「做得成」',
+    eyebrow: '07 / 商业协同  ·  从「问得到」到「做得成」',
     title: '问题可以很泛：一句话开发一款产品',
     subtitle: '客户 Agent 只说一句需求，附三个约束：欧美市场 · 首单 10 万支 · 西瓜口味',
     status: 'ACT 07  /  ONE DEMAND',
-    footer: '07 / 第 1 拍：一句泛需求   ·   点击空白或按 ← / → 前后翻拍'
+    footer: '07 · 一句话发起需求',
+    demoNote: true
   },
   {
-    eyebrow: '07 / 第一步 · 拆解寻源',
+    eyebrow: '07 / 第一步  ·  拆解寻源',
     title: '不给名单，直接找到对的企业',
-    subtitle: 'MCP 把一款产品拆成壳料 · 电池 · 烟油 · 代工厂四条线，每条线从几十到上百家候选收敛到 3 家（候选数为示例）',
+    subtitle: 'MCP 把一款产品拆成壳料 · 电池 · 烟油 · 代工厂四条线，每条线从大量候选中精准收敛至 3 家',
     status: 'ACT 07  /  DECOMPOSE · SOURCE',
-    footer: '07 / 第 2 拍：MCP 拆解寻源'
+    footer: '07 · 拆解寻源',
+    demoNote: true
   },
   {
-    eyebrow: '07 / 第二步 · 组合方案',
+    eyebrow: '07 / 第二步  ·  组合方案',
     title: '一句话，换回三套可以直接选的方案',
-    subtitle: '每套写明合作方式 · 账期 · 交付时间 · 最小起订量（示例数据）',
+    subtitle: '每套方案清晰列明合作方式 · 账期 · 交付时间 · 起订量，便于直接比选',
     status: 'ACT 07  /  3 BUNDLES',
-    footer: '07 / 第 3 拍：组合方案   ·   点击底部切换方案'
+    footer: '07 · 三套组合方案',
+    demoNote: true
   },
   {
-    eyebrow: '07 / 第三步 · 直接下单',
+    eyebrow: '07 / 第三步  ·  直接下单',
     title: '一次对接，多方拉通',
     subtitle: '客户 Agent → MCP → 四家工厂 Agent 同时协商需求 · 交付 · 条款；MCP 负责查询 · 确认 · 传递任务',
     status: 'ACT 07  /  AGENT ↔ MCP ↔ AGENTS',
-    footer: '07 / 第 4 拍：Agent 自动协商'
+    footer: '07 · 多方并行协商',
+    demoNote: true
   },
   {
-    eyebrow: '07 / 对话演示 · 一笔订单怎么谈下来',
+    eyebrow: '07 / 协同细节  ·  一笔订单的自动协商',
     title: '客户 Agent ↔ MCP ↔ 工厂 Agent',
-    subtitle: '以代工厂为例：MCP 在中间查询、传递任务、确认结果；另外三家同时在谈（对话为示例）',
+    subtitle: '以代工厂为例：MCP 在中间查询资质、传递任务、校验条款；其余三家同步并行协商',
     status: 'ACT 07  /  DIALOGUE',
-    footer: '07 / 第 5 拍：Agent 对话演示'
+    footer: '07 · 自动协商过程',
+    demoNote: true
   },
   {
-    eyebrow: '07 / 第四步 · 交给人',
+    eyebrow: '07 / 第四步  ·  人来拍板',
     title: 'Agent 谈完，人只负责判断和确认',
-    subtitle: '交到人手里时，大部分问题已经确认好了',
+    subtitle: '交到人手里时，大部分条款已经确认完毕，只需对关键差异项做最终决策',
     status: 'ACT 07  /  HUMAN DECIDES',
-    footer: '07 / 第 6 拍：交给人   ·   可点选待判断项与「确认下单」'
+    footer: '07 · 人工拍板确认',
+    demoNote: true
   }
 ];
 
@@ -69,32 +78,7 @@ export function createAct7EditorialOverlay() {
   canvas.width = W;
   canvas.height = H;
   const g = canvas.getContext('2d');
-
-  // 同一张画布两种用法：
-  // - texGraded：在调色之后直接叠加到 8 位显示缓冲（不做 sRGB 解码，像素原样写入，纯白就是纯白）
-  // - texLinear：转场 / 快照时仍叠在 3D 画面里一起走后期（按 sRGB 解码）
-  function makeOverlayTex(colorSpace) {
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = colorSpace;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.generateMipmaps = false;
-    return t;
-  }
-  const texGraded = makeOverlayTex(THREE.NoColorSpace);
-  const texLinear = makeOverlayTex(THREE.SRGBColorSpace);
-  let dirtyGraded = true;
-  let dirtyLinear = true;
-
-  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  function makeOverlayScene(map) {
-    const sc = new THREE.Scene();
-    const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-    sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m));
-    return sc;
-  }
-  const sceneGraded = makeOverlayScene(texGraded);
-  const sceneLinear = makeOverlayScene(texLinear);
+  const surface = createDualOverlaySurface(canvas);
   let lastState = null;
 
   // 方案切换胶囊
@@ -251,7 +235,7 @@ export function createAct7EditorialOverlay() {
       g.textAlign = 'left';
       g.fillStyle = '#12161d';
       g.font = `700 22px ${FONT_SANS}`;
-      g.fillText(m.text, x + 12 + cw + 18, yy + BUBBLE_H / 2 + 1);
+      g.fillText(m.text, x + 12 + cw + 18, yy + BUBBLE_H / 2 + 1, bw - cw - 44);
       g.restore();
     });
   }
@@ -352,7 +336,7 @@ export function createAct7EditorialOverlay() {
     g.textAlign = 'right';
     g.fillStyle = '#8b5614';
     g.font = `700 21px ${FONT_SANS}`;
-    g.fillText(`${scheme.code} · ${scheme.focus}  ·  示例`, x + w - 48, y + 52);
+    g.fillText(`${scheme.code} · ${scheme.focus}`, x + w - 48, y + 52);
     g.strokeStyle = 'rgba(20, 24, 31, 0.1)';
     g.lineWidth = 2;
     g.beginPath();
@@ -384,10 +368,11 @@ export function createAct7EditorialOverlay() {
       g.fillText(b.label, bx + 36 + nW + 18, by + 64);
     });
 
-    // 四条线已确认条目
+    // 四条线已确认条目（随待判断项勾选动态同步，保证分项之和恒等于顶部总已确认数！）
     let gx = x + 48;
-    CONFIRM.groups.forEach(([name, n]) => {
-      const label = `✓ ${name} · ${n} 项`;
+    CONFIRM.groups.forEach(([name, baseN], gi) => {
+      const bonus = CONFIRM.pending.reduce((acc, p, pi) => acc + (p.groupIdx === gi && choices[pi] >= 0 ? 1 : 0), 0);
+      const label = `✓ ${name} · ${baseN + bonus} 项`;
       g.font = `700 20px ${FONT_SANS}`;
       const tw = g.measureText(label).width + 40;
       drawRoundedRect(g, gx, y + 250, tw, 40, 20);
@@ -402,23 +387,25 @@ export function createAct7EditorialOverlay() {
       gx += tw + 14;
     });
 
-    // 方案摘要四栏
+    // 方案摘要四栏（加宽交付时间列，确保方案 2 也不重叠）
     const cols = [
       ['合作方式', scheme.mode],
       ['账期', scheme.payment],
       ['交付时间', scheme.delivery],
       ['最小起订量', scheme.moq]
     ];
-    const colFrac = [0, 0.24, 0.6, 0.79];
+    const colFrac = [0, 0.22, 0.51, 0.79];
     cols.forEach(([k, v], i) => {
       const cx = x + 48 + colFrac[i] * (w - 96);
+      const nextFrac = i < cols.length - 1 ? colFrac[i + 1] : 1.0;
+      const maxColW = (nextFrac - colFrac[i]) * (w - 96) - 16;
       g.textAlign = 'left';
       g.fillStyle = '#6b7380';
       g.font = `600 18px ${FONT_SANS}`;
       g.fillText(k, cx, y + 330);
       g.fillStyle = '#12161d';
-      g.font = `800 23px ${FONT_SANS}`;
-      g.fillText(v, cx, y + 366);
+      g.font = `800 22px ${FONT_SANS}`;
+      g.fillText(v, cx, y + 366, maxColW);
     });
     g.strokeStyle = 'rgba(20, 24, 31, 0.1)';
     g.beginPath();
@@ -452,8 +439,8 @@ export function createAct7EditorialOverlay() {
       g.fillText(CONFIRM.pending[o.row].options[o.opt], o.px + o.pw / 2, o.py + o.ph / 2 + 1);
     });
 
-    // 确认下单
-    if (confirmed) {
+    // 确认下单（需先完成两项待判断条款后才可正式提交）
+    if (confirmed && pendingLeft === 0) {
       const cw2 = 560;
       const cx2 = (W - cw2) / 2;
       drawRoundedRect(g, cx2, btn.y, cw2, btn.h, btn.h / 2);
@@ -463,6 +450,20 @@ export function createAct7EditorialOverlay() {
       g.fillStyle = '#ffffff';
       g.font = `800 26px ${FONT_SANS}`;
       g.fillText('✓ 已下单 · 四家工厂同步执行', W / 2, btn.y + btn.h / 2 + 1);
+    } else if (pendingLeft > 0) {
+      const cw2 = 440;
+      const cx2 = (W - cw2) / 2;
+      drawRoundedRect(g, cx2, btn.y, cw2, btn.h, btn.h / 2);
+      g.fillStyle = '#e8e5de';
+      g.fill();
+      drawRoundedRect(g, cx2, btn.y, cw2, btn.h, btn.h / 2);
+      g.strokeStyle = 'rgba(20, 24, 31, 0.18)';
+      g.lineWidth = 2;
+      g.stroke();
+      g.textAlign = 'center';
+      g.fillStyle = '#5b6472';
+      g.font = `700 22px ${FONT_SANS}`;
+      g.fillText(`请先完成上方 ${pendingLeft} 项判断再下单`, W / 2, btn.y + btn.h / 2 + 1);
     } else {
       g.save();
       g.shadowColor = `rgba(213, 154, 63, ${0.25 + pulse * 0.4})`;
@@ -512,24 +513,13 @@ export function createAct7EditorialOverlay() {
     g.clearRect(0, 0, canvas.width, canvas.height);
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 
-    // 顶部细线与品牌
-    g.save();
-    g.strokeStyle = 'rgba(20, 24, 31, 0.11)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(84, 70);
-    g.lineTo(W - 84, 70);
-    g.stroke();
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(20, 24, 31, 0.82)';
-    g.font = `600 17px ${FONT_SANS}`;
-    g.fillText('新智微科技  ·  XINZHIWEI', 84, 46);
-    g.textAlign = 'right';
-    g.fillStyle = 'rgba(20, 24, 31, 0.66)';
-    g.font = `500 17px ${FONT_MONO}`;
-    g.fillText(slide.status, W - 84, 46);
-    g.restore();
+    drawGalleryChrome(g, {
+      rightStatus: slide.status,
+      footer: slide.footer,
+      beatIndex: idx,
+      beatCount: SLIDES.length,
+      demoNote: Boolean(slide.demoNote)
+    });
 
     if (alpha > 0.01) drawHeader(slide, alpha);
     if (idx === 2) drawSchemePills(alpha, pillIdx);
@@ -538,62 +528,14 @@ export function createAct7EditorialOverlay() {
     if (idx === 4) drawDialogue(dialogT, schemeIdx, actors);
     if (idx === 5 && sheetAlpha > 0.01) drawSheet(sheetAlpha, SCHEMES[schemeIdx], choices, confirmed, pulse);
 
-    // 底部细线与进度
-    g.save();
-    g.strokeStyle = 'rgba(20, 24, 31, 0.11)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(84, H - 70);
-    g.lineTo(W - 84, H - 70);
-    g.stroke();
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(20, 24, 31, 0.72)';
-    g.font = `500 17px ${FONT_SANS}`;
-    g.fillText(slide.footer, 84, H - 42);
-    for (let i = 0; i < SLIDES.length; i++) {
-      const bx = W - 84 - (SLIDES.length - i) * 44 + 8;
-      g.fillStyle = i === idx ? '#8b5614' : 'rgba(20, 24, 31, 0.24)';
-      g.fillRect(bx, H - 44, 34, 3.8);
-    }
-    g.restore();
-
-    dirtyGraded = true;
-    dirtyLinear = true;
-  }
-
-  // 画布跟随渲染目标尺寸（上限 3840 宽），尺寸变化时立即重绘
-  function ensureSize(tw, th) {
-    const s = Math.min(1, 3840 / Math.max(1, tw));
-    const w = Math.max(2, Math.round(tw * s));
-    const h = Math.max(2, Math.round(th * s));
-    if (canvas.width === w && canvas.height === h) return;
-    canvas.width = w;
-    canvas.height = h;
-    texGraded.dispose();
-    texLinear.dispose();
-    lastKey = '';
-    if (lastState) redraw(lastState);
+    surface.markDirty();
   }
 
   function drawTo(renderer, target, afterPost) {
-    ensureSize(target.width, target.height);
-    const tex = afterPost ? texGraded : texLinear;
-    if (afterPost && dirtyGraded) {
-      tex.needsUpdate = true;
-      dirtyGraded = false;
-    } else if (!afterPost && dirtyLinear) {
-      tex.needsUpdate = true;
-      dirtyLinear = false;
-    }
-    renderer.setRenderTarget(target);
-    renderer.setViewport(0, 0, target.width, target.height);
-    renderer.setScissorTest(false);
-    const prevAuto = renderer.autoClear;
-    renderer.autoClear = false;
-    renderer.clearDepth();
-    renderer.render(afterPost ? sceneGraded : sceneLinear, cam);
-    renderer.autoClear = prevAuto;
+    surface.drawTo(renderer, target, afterPost, () => {
+      lastKey = '';
+      if (lastState) redraw(lastState);
+    });
   }
 
   return { redraw, drawTo, schemePillBounds, optionBounds, confirmBounds };

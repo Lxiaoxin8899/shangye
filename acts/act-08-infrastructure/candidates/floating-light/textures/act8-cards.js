@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FONT_SANS, FONT_MONO } from '../models/materials.js';
 import { ERAS, OLD_LISTINGS, DATA_CARDS, STAGES, SAMPLES, FLYWHEEL } from '../models/act8-data.js';
+import { GALLERY_COLORS, drawAdStripeBlock, createCrispCanvasTexture } from '../../../../../core/style/gallery-theme.js';
 
 export const COLOR_CLIENT = '#3b6fd8';
 export const COLOR_FACTORY = '#2d8a5e';
@@ -27,7 +28,7 @@ function makeCanvas(w, h) {
 function makeTex(canvas) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   return tex;
@@ -76,41 +77,54 @@ export function createTag(text, { dark = true, accent = COLOR_GOLD, W = 560, H =
   return makeTex(c);
 }
 
-// ---------- 第 1 拍：三个时代的屏幕 ----------
+// ---------- 第 1 拍：三个时代的屏幕（2x 高清绘制 + 16x 各向异性抗锯齿） ----------
 function createCrtScreen() {
   const W = 640;
   const H = 480;
-  const { c, g } = makeCanvas(W, H);
-  g.fillStyle = '#0d1a10';
+  const { c, g } = makeCanvas(W * 2, H * 2);
+  g.scale(2, 2);
+  // 呼应第二幕 1995 Netscape 1.1 中国黄页经典白底网页风格（消除第二幕与第八幕 CRT 画风断层）
+  g.fillStyle = '#d4d4d4';
   g.fillRect(0, 0, W, H);
-  g.fillStyle = '#ffcf6a';
-  g.font = `800 50px ${FONT_SANS}`;
+  g.fillStyle = '#0e327a';
+  g.fillRect(8, 8, W - 16, 44);
+  g.fillStyle = '#ffffff';
+  g.font = `700 22px ${FONT_SANS}`;
   g.textBaseline = 'middle';
-  g.fillText('中国黄页', 40, 58);
-  g.font = `700 26px ${FONT_MONO}`;
-  g.fillText('CHINA PAGES', 300, 62);
-  g.fillStyle = 'rgba(255, 207, 106, 0.5)';
-  g.fillRect(40, 96, W - 80, 3);
-  g.font = `600 28px ${FONT_SANS}`;
+  g.fillText('Netscape 1.1 — 中国黄页 China Pages (1995)', 22, 30);
+
+  g.fillStyle = '#ffffff';
+  g.fillRect(10, 60, W - 20, H - 70);
+  g.fillStyle = '#8f1f14';
+  g.fillRect(26, 74, W - 52, 74);
+  g.fillStyle = '#fff9ee';
+  g.font = `800 38px ${FONT_SANS}`;
+  g.textAlign = 'center';
+  g.fillText('中 国 黄 页  ·  CHINA PAGES', W / 2, 102);
+  g.fillStyle = '#f8dea4';
+  g.font = `600 18px ${FONT_SANS}`;
+  g.fillText('1995 · 中国第一家商业名录发布站', W / 2, 134);
+
+  g.textAlign = 'left';
   OLD_LISTINGS.slice(0, 5).forEach(([n, tel], i) => {
-    const y = 140 + i * 60;
-    g.fillStyle = '#9fe0a8';
-    g.fillText(n, 40, y);
-    g.fillStyle = 'rgba(159, 224, 168, 0.7)';
-    g.font = `600 24px ${FONT_MONO}`;
-    g.fillText(tel, 380, y);
-    g.font = `600 28px ${FONT_SANS}`;
+    const y = 186 + i * 54;
+    g.fillStyle = '#051d8a';
+    g.font = `700 24px ${FONT_SANS}`;
+    g.fillText(`▶  ${n}`, 36, y);
+    g.fillStyle = '#3b4351';
+    g.font = `600 22px ${FONT_MONO}`;
+    g.textAlign = 'right';
+    g.fillText(tel, W - 36, y);
+    g.textAlign = 'left';
   });
-  // 扫描线
-  g.fillStyle = 'rgba(0, 0, 0, 0.18)';
-  for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 2);
   return makeTex(c);
 }
 
 function createB2bScreen() {
   const W = 800;
   const H = 500;
-  const { c, g } = makeCanvas(W, H);
+  const { c, g } = makeCanvas(W * 2, H * 2);
+  g.scale(2, 2);
   g.fillStyle = '#f4f5f7';
   g.fillRect(0, 0, W, H);
   g.fillStyle = '#2c3e5a';
@@ -231,11 +245,13 @@ function createDataCard(card, lit) {
   return makeTex(c);
 }
 
-// ---------- 第 3 拍：通用 AI 对话窗口（缺数据 / 已接入两态） ----------
-function createAiScreen(title, done) {
+// ---------- 第 3 拍：通用 AI 对话窗口（2x 高清绘制 · 缺数据 / 已接入两态） ----------
+function createAiScreen(spec, done) {
+  const { title, q, replyDone } = spec;
   const W = 960;
   const H = 600;
-  const { c, g } = makeCanvas(W, H);
+  const { c, g } = makeCanvas(W * 2, H * 2);
+  g.scale(2, 2);
   g.fillStyle = '#f3f5f8';
   g.fillRect(0, 0, W, H);
   // 标题栏
@@ -264,29 +280,28 @@ function createAiScreen(title, done) {
   g.fillText(title, 232, 54);
 
   // 用户提问（右）
-  const q = '找不含甜瓜醛的西瓜香精';
-  g.font = `700 44px ${FONT_SANS}`;
-  const qw = g.measureText(q).width + 64;
+  g.font = `700 42px ${FONT_SANS}`;
+  const qw = Math.min(W - 80, g.measureText(q).width + 64);
   drawRoundedRect(g, W - 40 - qw, 140, qw, 88, 30);
   g.fillStyle = '#5b6b85';
   g.fill();
   g.fillStyle = '#ffffff';
-  g.fillText(q, W - 40 - qw + 32, 186);
+  g.fillText(q, W - 40 - qw + 32, 186, qw - 64);
 
   // AI 回答（左）：缺数据 → 已接入行业 MCP
-  const lines = done ? ['✓ 已接入行业 MCP', '3 家真实工厂 · 附实测数据'] : ['⚠ 缺少电子烟行业数据', '无法给出可靠答案'];
-  drawRoundedRect(g, 40, 262, W - 200, 230, 30);
+  const lines = done ? ['✓ 已接入行业 MCP', replyDone] : ['⚠ 缺少垂直行业数据', '无法给出可靠答案'];
+  drawRoundedRect(g, 40, 262, W - 120, 230, 30);
   g.fillStyle = done ? '#e7f4ec' : '#fdf3e2';
   g.fill();
   g.strokeStyle = done ? 'rgba(45, 138, 94, 0.75)' : 'rgba(213, 154, 63, 0.75)';
   g.lineWidth = 4;
   g.stroke();
   g.fillStyle = done ? '#1f744e' : '#a8650f';
-  g.font = `800 66px ${FONT_SANS}`;
-  g.fillText(lines[0], 80, 330);
+  g.font = `800 62px ${FONT_SANS}`;
+  g.fillText(lines[0], 76, 330);
   g.fillStyle = done ? '#124a30' : '#6b5a3a';
-  g.font = `700 50px ${FONT_SANS}`;
-  g.fillText(lines[1], 80, 428);
+  g.font = `700 46px ${FONT_SANS}`;
+  g.fillText(lines[1], 76, 428);
 
   // 底部状态
   g.fillStyle = done ? '#1f744e' : '#9aa2ad';
@@ -295,20 +310,21 @@ function createAiScreen(title, done) {
   return makeTex(c);
 }
 
-// ---------- 第 4 拍：广告块 / 准入金片 / 尺子 / 样品 ----------
+// ---------- 第 4 拍：广告块（全片统一炭黑斜纹 + 金字） / 准入金片 / 尺子 / 样品 ----------
 function createAdFace() {
-  const W = 400;
-  const H = 520;
+  const W = 480;
+  const H = 640;
   const { c, g } = makeCanvas(W, H);
   g.clearRect(0, 0, W, H);
+  drawAdStripeBlock(g, 16, 16, W - 32, H - 32, 24);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillStyle = '#ffffff';
-  g.font = `800 92px ${FONT_SANS}`;
-  g.fillText('广告', W / 2, H * 0.4);
-  g.font = `800 96px ${FONT_MONO}`;
+  g.fillStyle = GALLERY_COLORS.adGold;
+  g.font = `800 108px ${FONT_SANS}`;
+  g.fillText('广告', W / 2, H * 0.40);
+  g.font = `800 112px ${FONT_MONO}`;
   g.fillText('¥30', W / 2, H * 0.62);
-  return makeTex(c);
+  return createCrispCanvasTexture(c);
 }
 
 function createRulerFace() {
@@ -345,12 +361,23 @@ export function createAct8Cards() {
     oldListing: createOldListing(),
     dataCards: DATA_CARDS.map((d) => [createDataCard(d, false), createDataCard(d, true)]),
     clientTag: createTag('客户 Agent', { accent: COLOR_CLIENT, W: 520, H: 130, size: 50 }),
-    aiScreens: ['通用 Agent', 'AI 平台'].map((t) => [createAiScreen(t, false), createAiScreen(t, true)]),
+    aiScreens: [
+      { title: '通用 Agent', q: '找不含甜瓜醛的西瓜香精', replyDone: '3 家真实工厂 · 附实测数据' },
+      { title: 'AI 平台', q: '比选 EU TPD 1.2Ω 陶瓷芯代工', replyDone: 'TOP 3 实勘产线 · 排期可核验' }
+    ].map((spec) => [createAiScreen(spec, false), createAiScreen(spec, true)]),
     adFace: createAdFace(),
     adPastTag: createTag('过去：买广告位，才被看见', { dark: false, accent: 'rgba(217, 125, 24, 0.7)', W: 760, H: 120, size: 44 }),
-    entryTag: createTag('准入 · 双向降本', { accent: '#e8b354', W: 560, H: 120, size: 48 }),
+    entryTag: createTag('现在：免广告费 · 客观准入', { accent: '#e8b354', W: 640, H: 120, size: 44 }),
     rulerFace: createRulerFace(),
-    sampleTags: SAMPLES.map((s) => createTag(s.name, { dark: false, accent: 'rgba(20, 24, 31, 0.25)', W: 360, H: 110, size: 44 })),
+    sampleTags: SAMPLES.map((s) =>
+      createTag(`${s.name} · ${Math.round(s.score * 100)} 分`, {
+        dark: false,
+        accent: s.score > 0.85 ? COLOR_FACTORY : 'rgba(20, 24, 31, 0.25)',
+        W: 440,
+        H: 110,
+        size: 42
+      })
+    ),
     winnerTag: createTag('按质量与性能胜出', { accent: COLOR_FACTORY, W: 620, H: 120, size: 46 }),
     tierTags: STAGES.map((s, i) =>
       createTag(`${i + 1} · ${s.name}`, { dark: i === 2, accent: i === 2 ? '#e8b354' : 'rgba(213, 154, 63, 0.8)', W: 760, H: 190, size: 56, sub: s.sub })

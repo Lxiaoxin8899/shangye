@@ -1,43 +1,48 @@
-import * as THREE from 'three';
-import { FONT_SANS, FONT_MONO } from '../models/materials.js';
+import { FONT_SANS } from '../models/materials.js';
 import { STAGES, MISSION } from '../models/act8-data.js';
 import { drawRoundedRect } from './act8-cards.js';
+import {
+  createDualOverlaySurface,
+  drawGalleryChrome
+} from '../../../../../core/style/gallery-theme.js';
 
 const SLIDES = [
   {
-    eyebrow: '08 / 商业定位 · 31 年轮回',
+    eyebrow: '08 / 商业定位  ·  31 年轮回',
     title: '31 年后，需要 AI 时代的黄页与商城',
     subtitle: '1995 中国黄页解决信息不通  ·  1999 B2B 商城让生意好做  ·  2026 企业之间的对话交给 Agent',
     status: 'ACT 08  /  31 YEARS LATER',
-    footer: '08 / 第 1 拍：31 年轮回   ·   点击空白或按 ← / → 前后翻拍'
+    footer: '08 · 31 年演进'
   },
   {
-    eyebrow: '08 / 第一步 · AI 时代的黄页',
+    eyebrow: '08 / 演进阶段一  ·  AI 时代的黄页',
     title: '让企业被 AI 找到、读懂',
-    subtitle: '企业登记的不再是电话号码，而是 AI 读得懂的产品标准数据（示例）',
+    subtitle: '企业登记的不再是电话号码，而是 AI 读得懂的产品标准数据',
     status: 'ACT 08  /  AI YELLOW PAGES',
-    footer: '08 / 第 2 拍：AI 时代的黄页'
+    footer: '08 · AI 时代黄页',
+    demoNote: true
   },
   {
-    eyebrow: '08 / 第二步 · AI 时代的商城',
+    eyebrow: '08 / 演进阶段二  ·  AI 时代的商城',
     title: '降低对话成本，提高协同效率',
     subtitle: 'Agent 替企业去找、去谈：一次对接，多方拉通；通用 AI 缺的行业数据，由我们补齐',
     status: 'ACT 08  /  AI B2B MARKETPLACE',
-    footer: '08 / 第 3 拍：AI 时代的商城'
+    footer: '08 · AI 时代商城'
   },
   {
-    eyebrow: '08 / 第三步 · 行业基础设施',
+    eyebrow: '08 / 演进阶段三  ·  行业基础设施',
     title: '让行业的每一次选择，都有一把客观的尺子',
     subtitle: 'AI 评价和选择体系：比的是质量与性能，不是广告预算',
     status: 'ACT 08  /  INDUSTRY INFRASTRUCTURE',
-    footer: '08 / 第 4 拍：行业基础设施'
+    footer: '08 · 行业基础设施',
+    demoNote: true
   },
   {
-    eyebrow: '08 / 我们的定位',
+    eyebrow: '08 / 商业演进  ·  长期飞轮',
     title: '查询次数是起点，行业基础设施是目标',
-    subtitle: '三步走：AI 时代的黄页 → AI 时代的商城 → 行业基础设施',
-    status: 'ACT 08  /  OUR POSITION',
-    footer: '08 / 第 5 拍：我们的定位'
+    subtitle: '三阶段演进：AI 时代的黄页 → AI 时代的商城 → 行业基础设施',
+    status: 'ACT 08  /  LONG-TERM FLYWHEEL',
+    footer: '08 · 商业演进飞轮'
   }
 ];
 
@@ -49,29 +54,7 @@ export function createAct8EditorialOverlay() {
   canvas.width = W;
   canvas.height = H;
   const g = canvas.getContext('2d');
-
-  // 同一张画布两种用法：调色后直接叠加（原样写入）/ 转场时随 3D 画面走后期（sRGB 解码）
-  function makeOverlayTex(colorSpace) {
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = colorSpace;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.generateMipmaps = false;
-    return t;
-  }
-  const texGraded = makeOverlayTex(THREE.NoColorSpace);
-  const texLinear = makeOverlayTex(THREE.SRGBColorSpace);
-  let dirtyGraded = true;
-  let dirtyLinear = true;
-  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  function makeOverlayScene(map) {
-    const sc = new THREE.Scene();
-    const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-    sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m));
-    return sc;
-  }
-  const sceneGraded = makeOverlayScene(texGraded);
-  const sceneLinear = makeOverlayScene(texLinear);
+  const surface = createDualOverlaySurface(canvas);
   let lastState = null;
   let lastKey = '';
 
@@ -230,7 +213,7 @@ export function createAct8EditorialOverlay() {
     const x0 = (W - total) / 2;
     const y = H - 262;
     STAGES.forEach((st, i) => {
-      const a = Math.max(0, Math.min(1, (s4 - 1.6 - i * 1.2) / 0.5));
+      const a = Math.max(0, Math.min(1, (s4 - 0.8 - i * 0.55) / 0.45));
       if (a <= 0.01) return;
       const x = x0 + i * (stepW + gap);
       g.save();
@@ -245,7 +228,7 @@ export function createAct8EditorialOverlay() {
       g.textBaseline = 'middle';
       g.fillStyle = i === 2 ? '#f8d28c' : '#8b5614';
       g.font = `700 17px ${FONT_SANS}`;
-      g.fillText(`第 ${i + 1} 步 · ${st.name}`, x + stepW / 2, y + 26);
+      g.fillText(`阶段 ${i + 1} · ${st.name}`, x + stepW / 2, y + 26);
       g.fillStyle = i === 2 ? '#ffffff' : '#12161d';
       g.font = `800 25px ${FONT_SANS}`;
       g.fillText(`看：${st.metric}`, x + stepW / 2, y + 60);
@@ -256,7 +239,7 @@ export function createAct8EditorialOverlay() {
       }
       g.restore();
     });
-    const ma = Math.max(0, Math.min(1, (s4 - 5.2) / 0.8));
+    const ma = Math.max(0, Math.min(1, (s4 - 2.6) / 0.6));
     if (ma > 0.01) {
       g.save();
       g.globalAlpha = ma;
@@ -285,23 +268,13 @@ export function createAct8EditorialOverlay() {
     g.clearRect(0, 0, canvas.width, canvas.height);
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 
-    g.save();
-    g.strokeStyle = 'rgba(20, 24, 31, 0.11)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(84, 70);
-    g.lineTo(W - 84, 70);
-    g.stroke();
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(20, 24, 31, 0.82)';
-    g.font = `600 17px ${FONT_SANS}`;
-    g.fillText('新智微科技  ·  XINZHIWEI', 84, 46);
-    g.textAlign = 'right';
-    g.fillStyle = 'rgba(20, 24, 31, 0.66)';
-    g.font = `500 17px ${FONT_MONO}`;
-    g.fillText(slide.status, W - 84, 46);
-    g.restore();
+    drawGalleryChrome(g, {
+      rightStatus: slide.status,
+      footer: slide.footer,
+      beatIndex: idx,
+      beatCount: SLIDES.length,
+      demoNote: Boolean(slide.demoNote)
+    });
 
     const alpha = Math.max(0, Math.min(1, reveal));
     if (alpha > 0.01) drawHeader(slide, alpha);
@@ -310,61 +283,14 @@ export function createAct8EditorialOverlay() {
     if (idx === 2) drawPrecedent(precedent);
     if (idx === 4) drawPosition(s4);
 
-    g.save();
-    g.strokeStyle = 'rgba(20, 24, 31, 0.11)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(84, H - 70);
-    g.lineTo(W - 84, H - 70);
-    g.stroke();
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(20, 24, 31, 0.72)';
-    g.font = `500 17px ${FONT_SANS}`;
-    g.fillText(slide.footer, 84, H - 42);
-    for (let i = 0; i < SLIDES.length; i++) {
-      const bx = W - 84 - (SLIDES.length - i) * 44 + 8;
-      g.fillStyle = i === idx ? '#8b5614' : 'rgba(20, 24, 31, 0.24)';
-      g.fillRect(bx, H - 44, 34, 3.8);
-    }
-    g.restore();
-
-    dirtyGraded = true;
-    dirtyLinear = true;
-  }
-
-  // 画布跟随渲染目标尺寸（上限 3840 宽），尺寸变化时立即重绘
-  function ensureSize(tw, th) {
-    const s = Math.min(1, 3840 / Math.max(1, tw));
-    const w = Math.max(2, Math.round(tw * s));
-    const h = Math.max(2, Math.round(th * s));
-    if (canvas.width === w && canvas.height === h) return;
-    canvas.width = w;
-    canvas.height = h;
-    texGraded.dispose();
-    texLinear.dispose();
-    lastKey = '';
-    if (lastState) redraw(lastState);
+    surface.markDirty();
   }
 
   function drawTo(renderer, target, afterPost) {
-    ensureSize(target.width, target.height);
-    const tex = afterPost ? texGraded : texLinear;
-    if (afterPost && dirtyGraded) {
-      tex.needsUpdate = true;
-      dirtyGraded = false;
-    } else if (!afterPost && dirtyLinear) {
-      tex.needsUpdate = true;
-      dirtyLinear = false;
-    }
-    renderer.setRenderTarget(target);
-    renderer.setViewport(0, 0, target.width, target.height);
-    renderer.setScissorTest(false);
-    const prevAuto = renderer.autoClear;
-    renderer.autoClear = false;
-    renderer.clearDepth();
-    renderer.render(afterPost ? sceneGraded : sceneLinear, cam);
-    renderer.autoClear = prevAuto;
+    surface.drawTo(renderer, target, afterPost, () => {
+      lastKey = '';
+      if (lastState) redraw(lastState);
+    });
   }
 
   return { redraw, drawTo };

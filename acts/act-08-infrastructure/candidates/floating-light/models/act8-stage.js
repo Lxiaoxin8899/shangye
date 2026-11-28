@@ -391,12 +391,12 @@ export function buildAct8Stage(mats, cards) {
     return { ...w, link, block };
   });
 
-  // ---------- 第 4 拍：广告块 → 准入金片；客观的尺子 ----------
-  const adMat = new THREE.MeshPhysicalMaterial({ color: 0xd97d18, roughness: 0.18, metalness: 0.05, clearcoat: 1, transparent: true, opacity: 0.9, emissive: 0x7c3906, emissiveIntensity: 0.3 });
+  // ---------- 第 4 拍：广告块（全片统一炭黑斜纹 + 金字）→ 准入金片；客观的尺子 ----------
+  const adMat = new THREE.MeshPhysicalMaterial({ color: 0x262b35, roughness: 0.34, metalness: 0.22, clearcoat: 0.4, transparent: true, opacity: 0.96, emissive: 0x101319, emissiveIntensity: 0.15 });
   const adBlock = new THREE.Group();
   const adBox = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.08, 0.045, 3, 0.004), adMat);
   adBlock.add(adBox);
-  const adFace = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.065), new THREE.MeshBasicMaterial({ map: cards.adFace, transparent: true, toneMapped: false }));
+  const adFace = new THREE.Mesh(new THREE.PlaneGeometry(0.054, 0.072), new THREE.MeshBasicMaterial({ map: cards.adFace, transparent: true, toneMapped: false }));
   adFace.position.z = 0.0232;
   adBlock.add(adFace);
   adBlock.visible = false;
@@ -404,8 +404,8 @@ export function buildAct8Stage(mats, cards) {
   const adPastTag = uiPlane(cards.adPastTag, 0.13, 0.0205, 1.16, 23);
   const entryTag = uiPlane(cards.entryTag, 0.1, 0.0214, 1.2, 23);
   root.add(adPastTag.mesh, entryTag.mesh);
-  const adGold = new THREE.Color(0xf0b854);
-  const adAmber = new THREE.Color(0xd97d18);
+  const adGold = new THREE.Color(0xe8b354);
+  const adAmber = new THREE.Color(0x262b35);
 
   const ruler = new THREE.Group();
   const rulerBody = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.042, 0.01, 2, 0.002), mats.aluminum);
@@ -588,9 +588,12 @@ export function buildAct8Stage(mats, cards) {
       fadePlane(c.on, matched ? vis * clamp01(pop * 2) : 0, pos, camera, sc);
       setTubeGrow(cardLinks[k], beat === 1 ? clamp01((s1 - 2.6 - k * 0.08) / 0.6) : 0);
     });
-    setTubeGrow(queryRail, beat === 1 ? clamp01((s1 - 3.5) / 0.4) * (1 - clamp01((s1 - 7.5) / 0.6)) : 0);
-    if (beat === 1 && s1 > 3.8 && s1 < 4.6) pulseAt(queryRail.userData.curve, (s1 - 3.8) / 0.8, 'blue', 1.4);
-    if (beat === 1 && s1 > 5.1 && s1 < 5.9) pulseAt(queryRail.userData.curve, 1 - (s1 - 5.1) / 0.8, 'green', 1.4);
+    setTubeGrow(queryRail, beat === 1 ? clamp01((s1 - 2.4) / 0.4) : 0);
+    if (beat === 1 && s1 > 2.8) {
+      const cyc = ((s1 - 2.8) * 0.55) % 2;
+      if (cyc < 1) pulseAt(queryRail.userData.curve, cyc, 'blue', 1.4);
+      else pulseAt(queryRail.userData.curve, 2 - cyc, 'green', 1.4);
+    }
 
     // ---------------- 第 3 拍：AI 时代的商城 ----------------
     const b2Out = beat === 3 ? easeInOutCubic(s3 / 0.6) : 0;
@@ -624,15 +627,15 @@ export function buildAct8Stage(mats, cards) {
       pulseAt(trunk.userData.curve, (tt * 0.55) % 1, 'blue', 1.05);
       branches.forEach((m, i) => pulseAt(m.userData.curve, (tt * 0.5 + i * 0.15) % 1, 'gold', 0.95));
     }
-    // 通用 AI 对话窗口：先显示「缺少行业数据」→ MCP 送出金色数据块 → 回答变为「已接入行业 MCP」→ 回送绿色光点（付费授权）
+    // 通用 AI 对话窗口：提速入场，先显示「缺少行业数据」→ MCP 送出金色数据块 → 回答变为「已接入行业 MCP」→ 回送绿色光点（付费授权）
     aiWins.forEach((w, i) => {
-      const inU = beat === 2 ? easeOutBack((s2 - 5.0 - i * 0.25) / 0.7) : beat === 3 ? 1 - b2Out : 0;
+      const inU = beat === 2 ? easeOutBack((s2 - 2.2 - i * 0.22) / 0.6) : beat === 3 ? 1 - b2Out : 0;
       const base = AI_WIN_POS[i].clone().add(new THREE.Vector3(0, Math.sin(t * 1.0 + i) * 0.002, 0));
       setGroup(w.group, inU, base);
       w.group.quaternion.copy(camera.quaternion);
-      const sendT = 6.4 + i * 0.3;
-      setTubeGrow(w.link, (beat === 2 ? easeOutCubic((s2 - (sendT - 0.4)) / 0.5) : beat === 3 ? 1 : 0) * (1 - b2Out));
-      const travel = beat === 2 ? (s2 - sendT) / 0.9 : -1;
+      const sendT = 3.2 + i * 0.25;
+      setTubeGrow(w.link, (beat === 2 ? easeOutCubic((s2 - (sendT - 0.35)) / 0.45) : beat === 3 ? 1 : 0) * (1 - b2Out));
+      const travel = beat === 2 ? (s2 - sendT) / 0.75 : -1;
       const doneU = beat === 3 ? 1 : clamp01((travel - 1) * 3);
       w.doneMat.opacity = doneU;
       w.glowMat.emissiveIntensity = doneU * (0.8 + 0.3 * Math.sin(t * 3 + i));
@@ -641,40 +644,41 @@ export function buildAct8Stage(mats, cards) {
         w.link.userData.curve.getPointAt(easeInOutCubic(travel), w.block.position);
         w.block.rotation.z = travel * Math.PI * 2;
       }
-      if (beat === 2 && travel > 1.2) pulseAt(w.link.userData.curve, 1 - (((s2 - sendT - 1.1) * 0.55 + i * 0.3) % 1), 'green', 1.0);
+      if (beat === 2 && travel > 1.1) pulseAt(w.link.userData.curve, 1 - (((s2 - sendT - 1.0) * 0.55 + i * 0.3) % 1), 'green', 1.0);
     });
 
     // ---------------- 第 4 拍：行业基础设施 ----------------
     const b3Vis = beat === 3 ? 1 : 0;
-    const adIn = beat === 3 ? easeOutCubic((s3 - 0.3) / 0.7) : 0;
-    const shrinkU = beat === 3 ? easeInOutCubic((s3 - 2.0) / 1.2) : 0;
-    const flyU = beat === 3 ? easeInOutCubic((s3 - 3.8) / 0.8) : 0;
-    const adScale = adIn * THREE.MathUtils.lerp(1, 0.28, shrinkU) * (1 - flyU * 0.6);
-    const adPos = AD_POS.clone().lerp(new THREE.Vector3(0, 0.02, 0.02), flyU);
-    adPos.y += Math.sin(t * 1.2) * 0.003;
-    setGroup(adBlock, flyU > 0.98 ? 0 : adScale, adPos);
-    adBlock.rotation.y = 0.3 + shrinkU * Math.PI * 2;
-    adMat.color.copy(adAmber).lerp(adGold, shrinkU);
-    adMat.metalness = THREE.MathUtils.lerp(0.05, 0.9, shrinkU);
-    adMat.opacity = THREE.MathUtils.lerp(0.9, 1, shrinkU);
-    adFace.material.opacity = 1 - clamp01(shrinkU * 2);
-    fadePlane(adPastTag, beat === 3 ? window01(s3, 0.6, 1.1, 1.9, 2.4) : 0, AD_POS.clone().add(new THREE.Vector3(0, 0.068, 0.03)), camera);
-    fadePlane(entryTag, beat === 3 ? window01(s3, 2.8, 3.3, 4.2, 4.6) : 0, AD_POS.clone().add(new THREE.Vector3(0, 0.045, 0.03)), camera);
+    const adIn = beat === 3 ? easeOutCubic((s3 - 0.25) / 0.6) : 0;
+    const shrinkU = beat === 3 ? easeInOutCubic((s3 - 1.6) / 1.0) : 0;
+    // 广告块缩小退暗留在左侧作对比（不再凭空消失导致左半屏大空洞！）
+    const adScale = adIn * THREE.MathUtils.lerp(1, 0.56, shrinkU);
+    const adPos = AD_POS.clone().add(new THREE.Vector3(-0.02 * shrinkU, Math.sin(t * 1.2) * 0.002, 0));
+    setGroup(adBlock, adScale, adPos);
+    adBlock.rotation.y = 0.26;
+    adMat.color.copy(adAmber);
+    adMat.metalness = 0.08;
+    adMat.opacity = THREE.MathUtils.lerp(0.95, 0.36, shrinkU);
+    adFace.material.opacity = THREE.MathUtils.lerp(1.0, 0.42, shrinkU);
+    fadePlane(adPastTag, beat === 3 ? clamp01((s3 - 0.5) / 0.5) * THREE.MathUtils.lerp(1, 0.72, shrinkU) : 0, AD_POS.clone().add(new THREE.Vector3(-0.02 * shrinkU, 0.064, 0.03)), camera);
+    fadePlane(entryTag, beat === 3 ? clamp01((s3 - 2.4) / 0.5) : 0, AD_POS.clone().add(new THREE.Vector3(-0.02, -0.056, 0.03)), camera);
 
-    const rulerU = beat === 3 ? easeOutCubic((s3 - 1.0) / 1.0) : 0;
+    const rulerU = beat === 3 ? easeOutCubic((s3 - 0.7) / 0.8) : 0;
     ruler.visible = rulerU > 0.002;
     if (ruler.visible) {
       ruler.scale.set(Math.max(0.001, rulerU), 1, 1);
       ruler.position.copy(RULER_POS).add(new THREE.Vector3(0, Math.sin(t * 0.9) * 0.002, 0));
     }
     samples.forEach((s, i) => {
-      const inU = beat === 3 ? easeOutBack((s3 - 1.2 - i * 0.15) / 0.7) : 0;
+      const inU = beat === 3 ? easeOutBack((s3 - 0.8 - i * 0.12) / 0.6) : 0;
       setGroup(s.group, inU, new THREE.Vector3(SAMPLE_X[i], SAMPLE_Y + Math.sin(t * 1.1 + i) * 0.0025, 0.02));
       s.group.rotation.y = 0.4 + Math.sin(t * 0.4 + i) * 0.2;
-      // 金色测量光：从尺子落到样品
-      const scanT = 2.4 + i * 0.6;
-      const beamU = beat === 3 ? window01(s3, scanT, scanT + 0.25, scanT + 0.7, scanT + 1.0) : 0;
-      s.beamMat.opacity = beamU * 0.9;
+      // 金色测量光：从尺子落到样品，胜出样品保留柔和锁定光束
+      const scanT = 1.6 + i * 0.45;
+      const beamSweep = beat === 3 ? window01(s3, scanT, scanT + 0.22, scanT + 0.65, scanT + 0.9) : 0;
+      const winnerLock = i === WINNER && beat === 3 ? clamp01((s3 - 3.0) / 0.5) * 0.38 : 0;
+      const beamU = Math.max(beamSweep * 0.9, winnerLock);
+      s.beamMat.opacity = beamU;
       s.beam.visible = beamU > 0.01;
       const top = RULER_POS.y - 0.022;
       const bottom = SAMPLE_Y + 0.07;
@@ -682,14 +686,14 @@ export function buildAct8Stage(mats, cards) {
       s.beam.scale.y = top - bottom;
       s.beam.quaternion.copy(camera.quaternion);
       // 评分条
-      const barU = beat === 3 ? easeOutCubic((s3 - scanT - 0.4) / 0.6) : 0;
+      const barU = beat === 3 ? easeOutCubic((s3 - scanT - 0.3) / 0.5) : 0;
       const h = Math.max(0.0005, s.score * 0.075 * barU);
       s.bar.visible = barU > 0.01;
       s.bar.scale.y = h;
       s.bar.position.set(SAMPLE_X[i] + 0.03, SAMPLE_Y - 0.005 + h / 2, 0.02);
-      fadePlane(s.tag, inU > 0.5 ? clamp01((s3 - 1.6) / 0.5) * b3Vis : 0, new THREE.Vector3(SAMPLE_X[i] + 0.012, SAMPLE_Y - 0.024, 0.04), camera);
+      fadePlane(s.tag, inU > 0.5 ? clamp01((s3 - 1.2) / 0.45) * b3Vis : 0, new THREE.Vector3(SAMPLE_X[i] + 0.012, SAMPLE_Y - 0.024, 0.04), camera);
     });
-    fadePlane(winnerTag, beat === 3 ? clamp01((s3 - 4.9) / 0.5) : 0, new THREE.Vector3(SAMPLE_X[WINNER] + 0.012, 0.075, 0.04), camera);
+    fadePlane(winnerTag, beat === 3 ? clamp01((s3 - 3.2) / 0.45) : 0, new THREE.Vector3(SAMPLE_X[WINNER] + 0.012, 0.075, 0.04), camera);
 
     // ---------------- 第 5 拍：我们的定位 ----------------
     tiers.forEach((tr, i) => {
@@ -709,10 +713,11 @@ export function buildAct8Stage(mats, cards) {
     const spin = beat === 4 ? 0.5 * s4 + 1.4 * (accel < 1 ? (5.0 * accel * accel) / 2 : 2.5 + (s4 - 7.5)) : 0;
     setGroup(flywheel, fwU, HUB_TOP.clone().add(new THREE.Vector3(0, -0.004, 0)));
     flywheel.rotation.y = spin;
+    const FW_TAG_Y = [0.106, 0.069, 0.032];
     flywheelTags.forEach((p, i) => {
-      const a = (i / FLYWHEEL.length) * Math.PI * 2 - spin;
-      const pos = HUB_TOP.clone().add(new THREE.Vector3(Math.cos(a) * 0.135, 0.012, Math.sin(a) * 0.135));
-      fadePlane(p, beat === 4 ? clamp01((s4 - 2.8) / 0.6) : 0, pos, camera);
+      const drift = Math.sin(spin * 0.8 + i * 2.094) * 0.005;
+      const pos = new THREE.Vector3(0.285 + drift, FW_TAG_Y[i], 0.06);
+      fadePlane(p, beat === 4 ? clamp01((s4 - 2.8 - i * 0.18) / 0.55) : 0, pos, camera);
     });
 
     for (let k = pulseCursor; k < pulses.length; k++) pulses[k].visible = false;

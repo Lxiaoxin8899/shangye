@@ -12,7 +12,7 @@ export const RAW_DOCS = [
 
 export const STD_CARDS = [
   { code: 'WM-0418', title: '清新西瓜香精' },
-  { code: 'CC-0800', title: '0.8Ω 陶瓷芯' },
+  { code: 'CC-1200', title: '1.2Ω 陶瓷芯' },
   { code: 'BT-0400', title: '400 mAh 电池' },
   { code: 'SH-2207', title: 'PCTG 壳料' },
   { code: 'PB-1103', title: '方案板 PCB' },
@@ -32,6 +32,7 @@ export const TOOL_WINDOWS = ['通用 AI 工作工具', '通用 AI 工作工具',
 
 // 第 3 拍：先攻制造基础
 export const MAKE_ITEMS = ['香精', '单体', '发热体', '电池', '塑胶', '方案板', '包装瓶盒', '打样与组装'];
+export const MAKE_EVALS = ['✓ GC-MS 标定', '✓ 纯度校验', '✓ 阻值曲线', '✓ 循环安全', '✓ 耐化耐裂', '✓ 恒功验证', '✓ 密封跌落', '✓ 良率一致'];
 
 // 第 4 拍：AI 时代的曝光渠道
 export const AI_QUESTION = ['推荐高功率下', '还原度最好的陶瓷芯'];

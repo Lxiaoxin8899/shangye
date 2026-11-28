@@ -5,6 +5,7 @@ import { buildPlatformStage, DEMAND_POS, DIALOG_CLIENT, DIALOG_FACTORY, HUB_POS 
 import { SCHEMES, DEFAULT_SCHEME, CONFIRM } from './models/platform-data.js';
 import { createPlatformCards } from './textures/platform-cards.js';
 import { createAct7EditorialOverlay } from './textures/editorial-overlay.js';
+import { GALLERY_POST, GALLERY_COLORS, mapPointerToDesign } from '../../../../core/style/gallery-theme.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -41,19 +42,10 @@ const SHOT = {
 
 export default {
   id: 'act-07-commerce-platform',
-  title: 'Act 07 · 一次对接，多方拉通：从一句泛需求到待确认订单',
+  title: '一次对接，多方拉通：从需求到订单',
   enterWith: 'fade',
   transitionDur: 0.85,
-  post: {
-    bloom: 0.028,
-    threshold: 1.28,
-    exposure: 1.09,
-    chromatic: 0.00022,
-    halation: 0.0,
-    vignette: 0.022,
-    grain: 0.0016,
-    tonemap: 'agx'
-  },
+  post: GALLERY_POST,
   beats: [
     { dur: 2.0, hold: 5.0, page: 'M07-A' },
     { dur: 1.4, hold: 7.8, page: 'M07-B' },
@@ -63,12 +55,12 @@ export default {
     { dur: 1.4, hold: 8.0, page: 'M07-F' }
   ],
   notes: [
-    '【第 1 拍 · 一句泛需求】前面我们看到，MCP 能精准回答一支香精的问题。但真实的 B2B 需求往往很泛——比如一个欧美客户只说一句：我需要开发一款一次性电子烟，首单 10 万支，西瓜口味。',
-    '【第 2 拍 · 拆解寻源】MCP 会把这句话拆开：壳料、电池、烟油、代工厂。每一条线都在全链知识里找到真实可用、能对得上的企业，而不是丢给客户一份名单。（候选数为示例）',
-    '【第 3 拍 · 组合方案】然后直接给出三套组合方案：交期最快的、起订量最低的、账期和成本最优的。每套方案写清合作方式、账期、交付时间和最小起订量。（示例数据；可点击底部切换方案）',
-    '【第 4 拍 · 一次对接，多方拉通】选定之后直接下单。过去，客户要一家一家去对接、反复沟通；现在客户只对接一次，MCP 在中间负责查询、确认和传递任务，客户的 Agent 和四家工厂的 Agent 同时把需求、交付和条款谈下来。工厂的 Agent 通过平台的标准方式接入，我们可以协助部署。',
-    '【第 5 拍 · 对话演示】拿代工厂这一路来看具体怎么谈：客户 Agent 把订单交给 MCP；MCP 先查询这家工厂的资质和交付记录，再把需求、交期、账期传递给工厂 Agent；工厂 Agent 读取自己 MES 里的真实排期，回复可以按期交付，如果要提前 5 天需要加价 3%；MCP 核对交期、价格、条款都在方案范围内，确认之后汇报给客户 Agent——能定的都定了，只把「要不要加价提前」留给人判断。另外三家同时在这样谈。（对话为示例）',
-    '【第 6 拍 · 交给人】等这件事交到人手里的时候，大部分问题已经确认好了——18 项已确认，只剩 2 项需要您判断。Agent 去谈，人来拍板。（可点选待判断项与「确认下单」）'
+    '前面我们看到，MCP 能精准回答一支香精的问题。但真实的 B2B 需求往往很泛——比如一个欧美客户只说一句：我需要开发一款一次性电子烟，首单 10 万支，西瓜口味。',
+    'MCP 会把这句话拆开：壳料、电池、烟油、代工厂。每一条线都在全链知识里找到真实可用、能对得上的企业，而不是丢给客户一份名单。',
+    '然后直接给出三套组合方案：交期最快的、分批交付灵活的、账期和成本最优的。每套方案写清合作方式、账期、交付时间和最小起订量。（可点击底部切换方案）',
+    '选定之后直接下单。过去，客户要一家一家去对接、反复沟通；现在客户只对接一次，MCP 在中间负责查询、确认和传递任务，客户的 Agent 和四家工厂的 Agent 同时把需求、交付和条款谈下来。工厂的 Agent 通过平台的标准方式接入，我们可以协助部署。',
+    '拿代工厂这一路来看具体怎么谈：客户 Agent 把订单交给 MCP；MCP 先查询这家工厂的资质和交付记录，再把需求、交期、账期传递给工厂 Agent；工厂 Agent 读取自己 MES 里的真实排期，回复可以按期交付，如果要提前 5 天需要加价 3%；MCP 核对交期、价格、条款都在方案范围内，确认之后汇报给客户 Agent——能定的都定了，只把「要不要加价提前」留给人判断。另外三家同时在这样谈。',
+    '等这件事交到人手里的时候，大部分问题已经确认好了——18 项已确认，只剩 2 项需要您判断。Agent 去谈，人来拍板。（可点选待判断项与「确认下单」）'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -98,8 +90,8 @@ export default {
       async init() {
         await ctx.text.loadFonts();
 
-        scene.background = new THREE.Color(0xf8f6f0);
-        scene.fog = new THREE.FogExp2(0xf8f6f0, 0.12);
+        scene.background = GALLERY_COLORS.backdropFogColor.clone();
+        scene.fog = new THREE.FogExp2(GALLERY_COLORS.backdropFogColor, 0.12);
         scene.environment = createBrightGalleryEnv(ctx.gfx.renderer);
 
         backdrop = buildFloatingSpaceBackdrop();
@@ -134,9 +126,10 @@ export default {
 
       pointer(type, nx, ny, s) {
         if (!overlay || type !== 'down') return false;
+        const p = mapPointerToDesign(nx, ny, ctx.gfx.width, ctx.gfx.height);
         if (s.beat === 2) {
           for (const b of overlay.schemePillBounds) {
-            if (hit(nx, ny, b)) {
+            if (hit(p.nx, p.ny, b)) {
               schemeIdx = b.idx;
               manualScheme = true;
               ctx.audio?.play?.('click', { volume: 0.2 });
@@ -146,15 +139,21 @@ export default {
         }
         if (s.beat === 5) {
           for (const o of overlay.optionBounds) {
-            if (hit(nx, ny, o)) {
+            if (hit(p.nx, p.ny, o)) {
               choices[o.row] = choices[o.row] === o.opt ? -1 : o.opt;
+              if (choices.some((c) => c < 0)) confirmed = false;
               ctx.audio?.play?.('click', { volume: 0.2 });
               return true;
             }
           }
-          if (hit(nx, ny, overlay.confirmBounds)) {
-            confirmed = !confirmed;
-            ctx.audio?.play?.('click', { volume: 0.24 });
+          if (hit(p.nx, p.ny, overlay.confirmBounds)) {
+            if (choices.every((c) => c >= 0)) {
+              confirmed = !confirmed;
+              ctx.audio?.play?.('click', { volume: 0.24 });
+            } else {
+              // Auto-highlight warning click without falsely confirming undecided terms
+              ctx.audio?.play?.('click', { volume: 0.14 });
+            }
             return true;
           }
         }
@@ -179,14 +178,16 @@ export default {
 
         backdrop.motes.rotation.y = t * 0.025;
 
-        // 第 3 拍自动巡看三套方案，最终停在当前高亮的一套（默认方案 3）
+        // 第 3 拍快速巡看三套方案，最终停在推荐方案 3（若未手动点选，离开第 3 拍默认保持方案 3，避免中途翻页误带出方案 2）
         let cardFocus = -1;
         if (beat === 2) {
           if (manualScheme) cardFocus = schemeIdx;
-          else if (s2 >= 2.0) {
-            cardFocus = Math.min(SCHEMES.length - 1, Math.floor((s2 - 2.0) / 2.2));
+          else if (s2 >= 0.9) {
+            cardFocus = Math.min(SCHEMES.length - 1, Math.floor((s2 - 0.9) / 1.1));
             schemeIdx = cardFocus;
           }
+        } else if (!manualScheme) {
+          schemeIdx = DEFAULT_SCHEME;
         }
         const scheme = SCHEMES[schemeIdx];
 

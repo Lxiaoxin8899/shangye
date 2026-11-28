@@ -1,36 +1,40 @@
-import * as THREE from 'three';
 import { FONT_SANS, FONT_MONO } from '../models/materials.js';
 import { RULES, CORE_LINE, ANSWER } from '../models/act9-data.js';
 import { drawRoundedRect } from './act9-cards.js';
+import {
+  createDualOverlaySurface,
+  drawGalleryChrome
+} from '../../../../../core/style/gallery-theme.js';
 
 const SLIDES = [
   {
-    eyebrow: '09 / 信任基石 · 数据安全',
+    eyebrow: '09 / 信任基石  ·  数据安全',
     title: '数据安全，是企业敢接入的前提',
     subtitle: '一家企业的资料，被一条红线分开：哪些能用，哪些永不触碰',
     status: 'ACT 09  /  ONE RED LINE',
-    footer: '09 / 第 1 拍：一条红线   ·   点击空白或按 ← / → 前后翻拍'
+    footer: '09 · 数据安全红线'
   },
   {
-    eyebrow: '09 / 红线外 · 明确开放',
+    eyebrow: '09 / 红线外  ·  明确开放',
     title: '只提供明确开放、法律允许的信息',
     subtitle: '每一份资料都有来源可查：企业主动登记 · 依据公开法规与标准 · 公开检测报告',
     status: 'ACT 09  /  OPEN & LAWFUL',
-    footer: '09 / 第 2 拍：红线外'
+    footer: '09 · 红线外开放信息'
   },
   {
-    eyebrow: '09 / 红线内 · 零触碰',
+    eyebrow: '09 / 红线内  ·  零触碰',
     title: '数据留在企业里，只把答案带出来',
     subtitle: '绝不涉及任何用户的商业机密与研发技术；企业 Agent 部署在企业内部，在里面读自己的系统',
     status: 'ACT 09  /  ZERO TOUCH',
-    footer: '09 / 第 3 拍：红线内'
+    footer: '09 · 红线内零触碰',
+    demoNote: true
   },
   {
-    eyebrow: '09 / 红线落定',
+    eyebrow: '09 / 边界落定  ·  放心接入',
     title: '边界清晰，全行业才敢放心接入',
     subtitle: '每一家企业都守着自己的红线，同时接入同一个平台',
     status: 'ACT 09  /  TRUST BY DESIGN',
-    footer: '09 / 第 4 拍：红线落定'
+    footer: '09 · 安全接入保障'
   }
 ];
 
@@ -43,29 +47,7 @@ export function createAct9EditorialOverlay() {
   canvas.width = W;
   canvas.height = H;
   const g = canvas.getContext('2d');
-
-  // 同一张画布两种用法：调色后直接叠加（原样写入）/ 转场时随 3D 画面走后期（sRGB 解码）
-  function makeOverlayTex(colorSpace) {
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = colorSpace;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.generateMipmaps = false;
-    return t;
-  }
-  const texGraded = makeOverlayTex(THREE.NoColorSpace);
-  const texLinear = makeOverlayTex(THREE.SRGBColorSpace);
-  let dirtyGraded = true;
-  let dirtyLinear = true;
-  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  function makeOverlayScene(map) {
-    const sc = new THREE.Scene();
-    const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-    sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m));
-    return sc;
-  }
-  const sceneGraded = makeOverlayScene(texGraded);
-  const sceneLinear = makeOverlayScene(texLinear);
+  const surface = createDualOverlaySurface(canvas);
   let lastState = null;
   let lastKey = '';
 
@@ -137,7 +119,7 @@ export function createAct9EditorialOverlay() {
     const x0 = (W - total) / 2;
     const y = H - 252;
     RULES.forEach((r, i) => {
-      const a = Math.max(0, Math.min(1, (s3 - 2.4 - i * 1.0) / 0.5));
+      const a = Math.max(0, Math.min(1, (s3 - 1.2 - i * 0.45) / 0.45));
       if (a <= 0.01) return;
       const x = x0 + i * (cw + gap);
       g.save();
@@ -167,7 +149,7 @@ export function createAct9EditorialOverlay() {
       g.fillText(r.line, x + 38, y + 64);
       g.restore();
     });
-    const ma = Math.max(0, Math.min(1, (s3 - 5.8) / 0.8));
+    const ma = Math.max(0, Math.min(1, (s3 - 2.8) / 0.6));
     if (ma > 0.01) {
       g.save();
       g.globalAlpha = ma;
@@ -193,84 +175,27 @@ export function createAct9EditorialOverlay() {
     g.clearRect(0, 0, canvas.width, canvas.height);
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 
-    g.save();
-    g.strokeStyle = 'rgba(20, 24, 31, 0.11)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(84, 70);
-    g.lineTo(W - 84, 70);
-    g.stroke();
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(20, 24, 31, 0.82)';
-    g.font = `600 17px ${FONT_SANS}`;
-    g.fillText('新智微科技  ·  XINZHIWEI', 84, 46);
-    g.textAlign = 'right';
-    g.fillStyle = 'rgba(20, 24, 31, 0.66)';
-    g.font = `500 17px ${FONT_MONO}`;
-    g.fillText(slide.status, W - 84, 46);
-    g.restore();
+    drawGalleryChrome(g, {
+      rightStatus: slide.status,
+      footer: slide.footer,
+      beatIndex: idx,
+      beatCount: SLIDES.length,
+      demoNote: Boolean(slide.demoNote)
+    });
 
     const alpha = Math.max(0, Math.min(1, reveal));
     if (alpha > 0.01) drawHeader(slide, alpha);
     if (idx === 2) drawPassList(passList);
     if (idx === 3) drawRules(s3);
 
-    g.save();
-    g.strokeStyle = 'rgba(20, 24, 31, 0.11)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(84, H - 70);
-    g.lineTo(W - 84, H - 70);
-    g.stroke();
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(20, 24, 31, 0.72)';
-    g.font = `500 17px ${FONT_SANS}`;
-    g.fillText(slide.footer, 84, H - 42);
-    for (let i = 0; i < SLIDES.length; i++) {
-      const bx = W - 84 - (SLIDES.length - i) * 44 + 8;
-      g.fillStyle = i === idx ? '#8b5614' : 'rgba(20, 24, 31, 0.24)';
-      g.fillRect(bx, H - 44, 34, 3.8);
-    }
-    g.restore();
-
-    dirtyGraded = true;
-    dirtyLinear = true;
-  }
-
-  // 画布跟随渲染目标尺寸（上限 3840 宽），尺寸变化时立即重绘
-  function ensureSize(tw, th) {
-    const s = Math.min(1, 3840 / Math.max(1, tw));
-    const w = Math.max(2, Math.round(tw * s));
-    const h = Math.max(2, Math.round(th * s));
-    if (canvas.width === w && canvas.height === h) return;
-    canvas.width = w;
-    canvas.height = h;
-    texGraded.dispose();
-    texLinear.dispose();
-    lastKey = '';
-    if (lastState) redraw(lastState);
+    surface.markDirty();
   }
 
   function drawTo(renderer, target, afterPost) {
-    ensureSize(target.width, target.height);
-    const tex = afterPost ? texGraded : texLinear;
-    if (afterPost && dirtyGraded) {
-      tex.needsUpdate = true;
-      dirtyGraded = false;
-    } else if (!afterPost && dirtyLinear) {
-      tex.needsUpdate = true;
-      dirtyLinear = false;
-    }
-    renderer.setRenderTarget(target);
-    renderer.setViewport(0, 0, target.width, target.height);
-    renderer.setScissorTest(false);
-    const prevAuto = renderer.autoClear;
-    renderer.autoClear = false;
-    renderer.clearDepth();
-    renderer.render(afterPost ? sceneGraded : sceneLinear, cam);
-    renderer.autoClear = prevAuto;
+    surface.drawTo(renderer, target, afterPost, () => {
+      lastKey = '';
+      if (lastState) redraw(lastState);
+    });
   }
 
   return { redraw, drawTo };

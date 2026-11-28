@@ -399,7 +399,7 @@ function createOledTex() {
   g.textBaseline = 'middle';
   g.fillStyle = '#ffffff';
   g.font = '700 42px "Inter", sans-serif';
-  g.fillText('0.8Ω', 64, 122);
+  g.fillText('1.2Ω', 64, 122);
   g.fillStyle = '#74d3a4';
   g.font = '700 24px "Inter", monospace';
   g.fillText('CERAMIC', 64, 174);
