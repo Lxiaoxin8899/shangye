@@ -54,7 +54,10 @@ function createHubTopTex() {
   g.fillText('QUERY  ·  VERIFY  ·  DISPATCH', s * 0.5, s * 0.86);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 16;
   return tex;
 }
 
@@ -134,9 +137,10 @@ export function createChatScreenTex(colorCss, chat) {
   const W = 560;
   const H = 780;
   const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
+  c.width = W * 2;
+  c.height = H * 2;
   const g = c.getContext('2d');
+  g.scale(2, 2);
   g.fillStyle = '#eef1f6';
   g.fillRect(0, 0, W, H);
 
@@ -236,7 +240,10 @@ export function createChatScreenTex(colorCss, chat) {
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 16;
   return tex;
 }
 

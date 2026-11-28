@@ -103,7 +103,7 @@ export function createMinimalCards() {
     g.fillStyle = '#ffffff';
     g.font = `800 44px ${FONT_SANS}`;
     g.fillText(
-      '「清新西瓜味 · 不含甜瓜醛 · 0.8Ω 陶瓷芯 · 过 EU TPD · 真实源头厂」',
+      '「清新西瓜味 · 不含甜瓜醛 · 1.2Ω 陶瓷芯 · 过 EU TPD · 真实源头厂」',
       pad + 38,
       pad + 148
     );
@@ -112,7 +112,7 @@ export function createMinimalCards() {
   });
 
   // 3. Beat 1: 4 CNC Metal Constraint Tokens (1 crisp term each — ZERO JSON!)
-  const tokenLabels = ['甜瓜醛 0%', '0.8Ω 陶瓷芯', 'EU TPD', '源头 B 厂'];
+  const tokenLabels = ['甜瓜醛 0%', '1.2Ω 陶瓷芯', 'EU TPD', '源头 B 厂'];
   const tokenTextures = tokenLabels.map((txt, idx) => {
     const W = 512;
     const H = 220;
@@ -143,7 +143,7 @@ export function createMinimalCards() {
   // 4. Beat 1: Minimal Floating Filter Beam Label (4 passes)
   const sweepLabels = [
     '第 1 筛 · 排除甜瓜醛（残余样品退场）',
-    '第 2 筛 · 锁定 0.8Ω 陶瓷芯适配',
+    '第 2 筛 · 锁定 1.2Ω 陶瓷芯适配',
     '第 3 筛 · 校验 EU TPD 合规准入',
     '第 4 筛 · 识破空心广告壳厂 → 锁定源头 B 厂'
   ];
@@ -200,7 +200,7 @@ export function createMinimalCards() {
     g.font = `700 28px ${FONT_MONO}`;
     g.textAlign = 'left';
     g.textBaseline = 'middle';
-    g.fillText('MCP PRECISION OUTPUT  ·  精准收敛结果（示意流程）', pad + 56, pad + 64);
+    g.fillText('MCP PRECISION OUTPUT  ·  精准收敛结果', pad + 56, pad + 64);
 
     g.strokeStyle = 'rgba(20, 24, 31, 0.12)';
     g.lineWidth = 2;
@@ -211,7 +211,7 @@ export function createMinimalCards() {
 
     const lines = [
       '✓  WM-0418 清新西瓜 · 甜瓜醛未检出',
-      '✓  0.8Ω 陶瓷芯 · EU TPD 合规',
+      '✓  1.2Ω 陶瓷芯 · EU TPD 合规',
       '✓  推荐源头 B 厂 · 可打样 / 实测交期'
     ];
     lines.forEach((line, i) => {

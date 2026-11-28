@@ -253,105 +253,213 @@ export function createAct2Materials() {
 }
 
 function createPlaqueTexture(topText, subText, accent = '#dfa85b') {
-  const w = 1024;
-  const h = 144;
+  const w = 1536;
+  const h = 216;
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const g = c.getContext('2d');
 
-  g.fillStyle = '#1e232c';
+  g.fillStyle = '#1b2029';
   g.fillRect(0, 0, w, h);
   g.fillStyle = accent;
-  g.fillRect(0, 0, 14, h);
+  g.fillRect(0, 0, 20, h);
+  g.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  g.lineWidth = 4;
+  g.strokeRect(2, 2, w - 4, h - 4);
 
-  g.fillStyle = '#f3f5f8';
-  g.font = `700 44px ${FONT_SANS}`;
+  g.fillStyle = '#f6f8fb';
+  g.font = `700 66px ${FONT_SANS}`;
   g.textBaseline = 'middle';
-  g.fillText(topText, 38, 54);
+  g.fillText(topText, 56, 82);
 
   g.fillStyle = accent;
-  g.font = `500 28px ${FONT_MONO}`;
-  g.fillText(subText, 38, 108);
+  g.font = `600 38px ${FONT_MONO}`;
+  g.fillText(subText, 56, 158);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 16;
   return tex;
 }
 
 /**
- * 1A. 1995 Archival Documentary Video Vitrine
+ * Shared Museum Exhibition Plinth + Machined Front Plaque Wedge
+ * Guarantees identical horizontal baseline, Z depth, and tilt for Left & Right 1995 exhibits.
+ */
+function buildMuseumExhibitPlinth(mats, topText, subText) {
+  const plinthGroup = new THREE.Group();
+  const plinthW = 0.156;
+  const plinthH = 0.009;
+  const plinthD = 0.098;
+
+  // Chamfered brushed-aluminum exhibition plinth seated flush at Y = 0
+  const base = new THREE.Mesh(
+    new RoundedBoxGeometry(plinthW, plinthH, plinthD, 4, 0.0016),
+    mats.satinAluminum
+  );
+  base.position.y = plinthH * 0.5;
+  base.castShadow = true;
+  base.receiveShadow = true;
+  plinthGroup.add(base);
+
+  // Dark inset top gallery mat pad
+  const matInset = new THREE.Mesh(
+    new RoundedBoxGeometry(plinthW - 0.010, 0.0012, plinthD - 0.010, 3, 0.0005),
+    mats.darkAnodized
+  );
+  matInset.position.y = plinthH + 0.0004;
+  matInset.receiveShadow = true;
+  plinthGroup.add(matInset);
+
+  // Subtle champagne-bronze front trim bar along top edge
+  const frontTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(plinthW - 0.014, 0.0011, 0.0012),
+    mats.champagneBronze
+  );
+  frontTrim.position.set(0, plinthH + 0.0006, plinthD * 0.5 - 0.0045);
+  plinthGroup.add(frontTrim);
+
+  // Solid CNC dark-anodized wedge plaque anchored squarely to front lip (never floats or clips!)
+  const plaqueHolder = new THREE.Group();
+  plaqueHolder.position.set(0, 0.0076, plinthD * 0.5 + 0.0065);
+  plaqueHolder.rotation.x = -0.52;
+  plinthGroup.add(plaqueHolder);
+
+  const plaqueW = 0.118;
+  const plaqueH = 0.0168;
+  const plaqueBack = new THREE.Mesh(
+    new RoundedBoxGeometry(plaqueW + 0.0036, plaqueH + 0.0032, 0.0032, 3, 0.0006),
+    mats.darkAnodized
+  );
+  plaqueBack.castShadow = true;
+  plaqueHolder.add(plaqueBack);
+
+  const plaqueFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(plaqueW, plaqueH),
+    new THREE.MeshBasicMaterial({
+      map: createPlaqueTexture(topText, subText),
+      toneMapped: false
+    })
+  );
+  plaqueFace.position.z = 0.00175;
+  plaqueHolder.add(plaqueFace);
+
+  return { plinthGroup, deckY: plinthH + 0.0010 };
+}
+
+/**
+ * 1A. 1995 Archival Documentary Video Vitrine (Precision CNC Recessed Gallery Frame)
  */
 export function buildVideoVitrine(mats, screenMat) {
   const group = new THREE.Group();
-
-  const base = new THREE.Mesh(
-    new RoundedBoxGeometry(0.146, 0.008, 0.048, 4, 0.0014),
-    mats.satinAluminum
+  const { plinthGroup, deckY } = buildMuseumExhibitPlinth(
+    mats,
+    '1995 · 马云推广「中国黄页」',
+    'HISTORICAL ARCHIVE  ·  1995'
   );
-  base.position.y = 0.004;
-  base.castShadow = true;
-  base.receiveShadow = true;
-  group.add(base);
+  group.add(plinthGroup);
 
-  const frameW = 0.136;
-  const frameH = 0.112;
-  const frameD = 0.011;
-  const frameY = 0.008 + frameH * 0.5 + 0.006;
+  const frameZ = -0.006;
+  const frameW = 0.134;
+  const frameH = 0.109;
+  const frameD = 0.012;
+  const riserH = 0.011;
+  const frameY = deckY + riserH + frameH * 0.5;
 
-  for (const xOff of [-0.042, 0.042]) {
+  // Dual machined titanium support pedestals anchored cleanly onto plinth deck
+  for (const xOff of [-0.044, 0.044]) {
+    const foot = new THREE.Mesh(
+      new RoundedBoxGeometry(0.016, 0.0028, 0.022, 2, 0.0006),
+      mats.polishedSteel
+    );
+    foot.position.set(xOff, deckY + 0.0014, frameZ);
+    group.add(foot);
+
     const riser = new THREE.Mesh(
-      new RoundedBoxGeometry(0.009, 0.012, 0.014, 2, 0.0008),
+      new RoundedBoxGeometry(0.0095, riserH, 0.012, 3, 0.0010),
       mats.darkAnodized
     );
-    riser.position.set(xOff, 0.011, 0);
+    riser.position.set(xOff, deckY + riserH * 0.5 + 0.001, frameZ);
+    riser.castShadow = true;
     group.add(riser);
   }
 
+  // Outer stepped CNC titanium vitrine housing
   const housing = new THREE.Mesh(
-    new RoundedBoxGeometry(frameW, frameH, frameD, 4, 0.0018),
+    new RoundedBoxGeometry(frameW, frameH, frameD, 4, 0.0022),
     mats.darkAnodized
   );
-  housing.position.y = frameY;
+  housing.position.set(0, frameY, frameZ);
   housing.castShadow = true;
   housing.receiveShadow = true;
   group.add(housing);
 
-  const screenW = 0.123;
-  const screenH = 0.0996;
-  const bezel = new THREE.Mesh(
-    new RoundedBoxGeometry(screenW + 0.0038, screenH + 0.0038, 0.0015, 2, 0.0003),
-    mats.champagneBronze
+  // Rear structural stiffener plate with subtle bronze accent line
+  const rearPlate = new THREE.Mesh(
+    new RoundedBoxGeometry(frameW - 0.016, frameH - 0.016, 0.003, 3, 0.001),
+    mats.satinAluminum
   );
-  bezel.position.set(0, frameY, frameD * 0.5 - 0.0002);
-  group.add(bezel);
+  rearPlate.position.set(0, frameY, frameZ - frameD * 0.5 - 0.0008);
+  group.add(rearPlate);
 
+  // Recessed champagne-bronze inner bezel step (4 crisp mitered rails around screen — zero Z-fighting!)
+  const screenW = 0.118;
+  const screenH = screenW / (886 / 718); // Exact 1.234 aspect ratio of jackma-1995.mp4
+  const railT = 0.0020;
+  const railD = 0.0026;
+  const bezelZ = frameZ + frameD * 0.5 + 0.0005;
+
+  const hRailGeo = new THREE.BoxGeometry(screenW + railT * 2, railT, railD);
+  const vRailGeo = new THREE.BoxGeometry(railT, screenH + railT * 2, railD);
+  const topRail = new THREE.Mesh(hRailGeo, mats.champagneBronze);
+  topRail.position.set(0, frameY + screenH * 0.5 + railT * 0.5, bezelZ);
+  const botRail = new THREE.Mesh(hRailGeo, mats.champagneBronze);
+  botRail.position.set(0, frameY - screenH * 0.5 - railT * 0.5, bezelZ);
+  const leftRail = new THREE.Mesh(vRailGeo, mats.champagneBronze);
+  leftRail.position.set(-screenW * 0.5 - railT * 0.5, frameY, bezelZ);
+  const rightRail = new THREE.Mesh(vRailGeo, mats.champagneBronze);
+  rightRail.position.set(screenW * 0.5 + railT * 0.5, frameY, bezelZ);
+  group.add(topRail, botRail, leftRail, rightRail);
+
+  // Archival documentary screen recessed cleanly inside the bronze bezel
   const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(screenW, screenH), screenMat);
-  screenMesh.position.set(0, frameY, frameD * 0.5 + 0.0008);
+  screenMesh.position.set(0, frameY, frameZ + frameD * 0.5 + 0.0003);
   screenMesh.userData = { kind: 'video-screen' };
   group.add(screenMesh);
 
+  // Subtle museum anti-glare optical glass
   const glassCover = new THREE.Mesh(new THREE.PlaneGeometry(screenW, screenH), mats.vitrineGlass);
-  glassCover.position.set(0, frameY, frameD * 0.5 + 0.0013);
+  glassCover.position.set(0, frameY, frameZ + frameD * 0.5 + 0.0012);
   group.add(glassCover);
 
-  const plaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.112, 0.0155),
-    new THREE.MeshBasicMaterial({
-      map: createPlaqueTexture('1995 · 马云纪录片原档（00:38–00:48）', 'CLICK FRAME · 点击画框开关原声')
-    })
-  );
-  plaque.position.set(0, 0.0085, 0.028);
-  plaque.rotation.x = -0.34;
-  group.add(plaque);
+  // Discreet micro status LED at bottom-right bezel corner (warm gold when audio active, muted slate otherwise)
+  const audioLedMat = new THREE.MeshStandardMaterial({
+    color: 0xdfa85b,
+    emissive: 0xd48b28,
+    emissiveIntensity: 0.4,
+    roughness: 0.25
+  });
+  const audioLed = new THREE.Mesh(new THREE.CylinderGeometry(0.0014, 0.0014, 0.001, 16), audioLedMat);
+  audioLed.rotation.x = Math.PI / 2;
+  audioLed.position.set(frameW * 0.5 - 0.008, frameY - frameH * 0.5 + 0.0042, frameZ + frameD * 0.5 + 0.0005);
+  group.add(audioLed);
 
-  return { group, screenMesh };
+  function setAudioState(active) {
+    audioLedMat.color.setHex(active ? 0x45c47a : 0x6e7684);
+    audioLedMat.emissive.setHex(active ? 0x269956 : 0x252a33);
+    audioLedMat.emissiveIntensity = active ? 0.95 : 0.15;
+  }
+
+  return { group, screenMesh, setAudioState };
 }
 
 function createChinaPagesLiveScreen() {
-  const w = 1024;
-  const h = 768;
+  const w = 1536;
+  const h = 1152;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -359,103 +467,162 @@ function createChinaPagesLiveScreen() {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.minFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 16;
 
   let lastFrame = -1;
   function update(timeSec) {
-    const frame = Math.floor(timeSec * 4);
+    const frame = Math.floor(timeSec * 3);
     if (frame === lastFrame) return;
     lastFrame = frame;
 
-    g.fillStyle = '#c4c4c4';
+    // Classic Win 3.1 / Netscape 1.1 crisp light-gray window chrome
+    g.fillStyle = '#cfcfcf';
     g.fillRect(0, 0, w, h);
 
-    g.fillStyle = '#0c2d73';
-    g.fillRect(10, 10, w - 20, 48);
+    // Title bar
+    g.fillStyle = '#0e327a';
+    g.fillRect(14, 14, w - 28, 72);
     g.fillStyle = '#ffffff';
-    g.font = `700 24px ${FONT_SANS}`;
-    g.textBaseline = 'middle';
-    g.fillText('Netscape 1.1 — 中国黄页 China Pages (1995)', 26, 35);
-
-    g.fillStyle = '#e8e8e8';
-    g.fillRect(10, 66, w - 20, 46);
-    g.fillStyle = '#ffffff';
-    g.fillRect(138, 73, w - 166, 32);
-    g.strokeStyle = '#686868';
-    g.lineWidth = 2;
-    g.strokeRect(138, 73, w - 166, 32);
-
-    g.fillStyle = '#222222';
-    g.font = `600 20px ${FONT_MONO}`;
-    g.fillText('Location:', 24, 90);
-    g.fillText('http://www.chinapages.com/index.html', 152, 90);
-
-    g.fillStyle = '#f4f2eb';
-    g.fillRect(14, 120, w - 28, h - 178);
-    g.strokeStyle = '#7c7c7c';
-    g.strokeRect(14, 120, w - 28, h - 178);
-
-    g.fillStyle = '#9e2a1c';
-    g.fillRect(42, 146, w - 84, 96);
-    g.fillStyle = '#fdf8ec';
-    g.font = `700 46px ${FONT_SANS}`;
-    g.textAlign = 'center';
-    g.fillText('中 国 黄 页  ·  CHINA PAGES', w * 0.5, 184);
-    g.font = `500 22px ${FONT_MONO}`;
-    g.fillStyle = '#f5d999';
-    g.fillText('1995  ·  中国第一家互联网商业信息发布站（信息高速公路）', w * 0.5, 224);
-
+    g.font = `700 36px ${FONT_SANS}`;
     g.textAlign = 'left';
-    g.fillStyle = '#222222';
-    g.font = `700 26px ${FONT_SANS}`;
-    g.fillText('企业名录索引  /  Business Directory', 52, 286);
+    g.textBaseline = 'middle';
+    g.fillText('Netscape 1.1  —  中国黄页 China Pages (1995)', 36, 51);
 
-    g.strokeStyle = '#8e8e8e';
+    // Window buttons (right of title bar)
+    for (let i = 0; i < 3; i++) {
+      const bx = w - 74 - i * 54;
+      g.fillStyle = '#d6d6d6';
+      g.fillRect(bx, 28, 42, 42);
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(bx, 70);
+      g.lineTo(bx, 28);
+      g.lineTo(bx + 42, 28);
+      g.stroke();
+      g.strokeStyle = '#555555';
+      g.beginPath();
+      g.moveTo(bx + 42, 28);
+      g.lineTo(bx + 42, 70);
+      g.lineTo(bx, 70);
+      g.stroke();
+    }
+
+    // Location toolbar
+    g.fillStyle = '#e5e5e5';
+    g.fillRect(14, 96, w - 28, 72);
+    g.fillStyle = '#ffffff';
+    g.fillRect(216, 108, w - 252, 48);
+    g.strokeStyle = '#5f5f5f';
+    g.lineWidth = 3;
+    g.strokeRect(216, 108, w - 252, 48);
+
+    g.fillStyle = '#1f1f1f';
+    g.font = `700 30px ${FONT_MONO}`;
+    g.fillText('Location:', 34, 133);
+    g.font = `600 30px ${FONT_MONO}`;
+    g.fillText('http://www.chinapages.com/index.html', 238, 133);
+
+    // Main viewport paper canvas + classic scrollbar on right
+    const vpX = 20;
+    const vpY = 180;
+    const vpW = w - 82;
+    const vpH = h - 266;
+    g.fillStyle = '#ffffff';
+    g.fillRect(vpX, vpY, vpW, vpH);
+    g.strokeStyle = '#525252';
+    g.lineWidth = 3;
+    g.strokeRect(vpX, vpY, vpW, vpH);
+
+    // Right classic scrollbar track + thumb
+    const sbX = vpX + vpW + 6;
+    g.fillStyle = '#dcdcdc';
+    g.fillRect(sbX, vpY, 36, vpH);
+    g.strokeStyle = '#888888';
+    g.strokeRect(sbX, vpY, 36, vpH);
+    g.fillStyle = '#b4b4b4';
+    g.fillRect(sbX + 4, vpY + 46, 28, 170);
+
+    // Classic crimson China Pages banner header
+    g.fillStyle = '#8f1f14';
+    g.fillRect(vpX + 42, vpY + 34, vpW - 84, 152);
+    g.strokeStyle = '#e2b562';
+    g.lineWidth = 4;
+    g.strokeRect(vpX + 52, vpY + 44, vpW - 104, 132);
+
+    g.fillStyle = '#fff9ee';
+    g.font = `800 72px ${FONT_SANS}`;
+    g.textAlign = 'center';
+    g.fillText('中 国 黄 页  ·  CHINA PAGES', vpX + vpW * 0.5, vpY + 92);
+    g.font = `600 32px ${FONT_SANS}`;
+    g.fillStyle = '#f8dea4';
+    g.fillText('1995  ·  中国第一家互联网商业信息发布站', vpX + vpW * 0.5, vpY + 150);
+
+    // Section heading
+    g.textAlign = 'left';
+    g.fillStyle = '#0e1116';
+    g.font = `800 44px ${FONT_SANS}`;
+    g.fillText('企业名录索引  /  Business Directory', vpX + 52, vpY + 244);
+
+    g.strokeStyle = '#6f7480';
+    g.lineWidth = 3;
     g.beginPath();
-    g.moveTo(52, 310);
-    g.lineTo(w - 52, 310);
+    g.moveTo(vpX + 52, vpY + 278);
+    g.lineTo(vpX + vpW - 52, vpY + 278);
     g.stroke();
 
+    // High-legibility directory links (deep ink contrast so every word reads sharply through CRT glass)
     const links = [
-      '▶  杭州望湖宾馆  —  Hangzhou Wanghu Hotel (首批上网企业)',
-      '▶  中国外贸进出口企业黄页  —  China Trade Directory',
-      '▶  旅游 · 制造 · 商业名录  —  14.4K 拨号直连世界',
-      '▶  海博网络 · 企业主页建站服务  —  把中国企业送上信息高速公路'
+      '▶  杭州望湖宾馆  —  首批上网企业主页',
+      '▶  中国外贸进出口企业名录  —  Trade Directory',
+      '▶  旅游 · 制造 · 商业黄页  —  14.4K 拨号直连',
+      '▶  海博网络 · 企业建站服务  —  信息高速公路'
     ];
-    const activeIdx = Math.floor(timeSec * 0.65) % links.length;
+    const activeIdx = Math.floor(timeSec * 0.55) % links.length;
     links.forEach((txt, i) => {
-      const ly = 362 + i * 64;
+      const ly = vpY + 350 + i * 114;
       if (i === activeIdx) {
-        g.fillStyle = 'rgba(12, 45, 115, 0.10)';
-        g.fillRect(46, ly - 24, w - 92, 46);
+        g.fillStyle = 'rgba(14, 50, 122, 0.14)';
+        g.fillRect(vpX + 44, ly - 40, vpW - 88, 80);
       }
-      g.fillStyle = i === activeIdx ? '#8c1d18' : '#0000cc';
-      g.font = `600 26px ${FONT_SANS}`;
-      g.fillText(txt, 60, ly);
-      const tw = Math.min(g.measureText(txt).width, w - 120);
-      g.strokeStyle = i === activeIdx ? '#8c1d18' : '#0000cc';
-      g.lineWidth = 2;
+      g.fillStyle = i === activeIdx ? '#7a100c' : '#051d8a';
+      g.font = `800 44px ${FONT_SANS}`;
+      g.fillText(txt, vpX + 64, ly);
+      const tw = Math.min(g.measureText(txt).width, vpW - 140);
+      g.strokeStyle = i === activeIdx ? '#7a100c' : '#051d8a';
+      g.lineWidth = 4;
       g.beginPath();
-      g.moveTo(60, ly + 15);
-      g.lineTo(60 + tw, ly + 15);
+      g.moveTo(vpX + 64, ly + 26);
+      g.lineTo(vpX + 64 + tw, ly + 26);
       g.stroke();
     });
 
-    g.fillStyle = '#d4d4d4';
-    g.fillRect(14, h - 50, w - 28, 38);
-    g.strokeStyle = '#888888';
-    g.strokeRect(14, h - 50, w - 28, 38);
+    // Subtle CRT phosphor scanlines & gentle glass corner vignette
+    g.fillStyle = 'rgba(12, 18, 28, 0.028)';
+    for (let sy = vpY; sy < vpY + vpH; sy += 8) {
+      g.fillRect(vpX, sy, vpW, 2);
+    }
 
-    const prog = (timeSec * 0.25) % 1;
-    g.fillStyle = '#0c2d73';
-    g.fillRect(28, h - 41, 200 * prog, 20);
-    g.strokeRect(28, h - 41, 200, 20);
+    // Status bar
+    g.fillStyle = '#d6d6d6';
+    g.fillRect(14, h - 72, w - 28, 56);
+    g.strokeStyle = '#7e7e7e';
+    g.lineWidth = 2.5;
+    g.strokeRect(14, h - 72, w - 28, 56);
 
-    g.fillStyle = '#222222';
-    g.font = `500 20px ${FONT_MONO}`;
+    const prog = (timeSec * 0.22) % 1;
+    g.fillStyle = '#0e327a';
+    g.fillRect(32, h - 58, 260 * prog, 28);
+    g.strokeStyle = '#555555';
+    g.strokeRect(32, h - 58, 260, 28);
+
+    g.fillStyle = '#1b1f26';
+    g.font = `600 30px ${FONT_MONO}`;
     const blink = frame % 2 === 0 ? '█' : '';
-    g.fillText(`1995.05  ·  MODEM 14.4K CONNECTED  ·  解决「信息不通」 ${blink}`, 250, h - 30);
+    g.fillText(`1995.05 · 14.4K MODEM · 解决「信息不通」 ${blink}`, 320, h - 43);
 
     tex.needsUpdate = true;
   }
@@ -465,120 +632,284 @@ function createChinaPagesLiveScreen() {
 }
 
 /**
- * 1B. 1995 Retro CRT Monitor + Desktop PC + Mechanical Keyboard
+ * 1B. Museum-Grade 1995 Retro CRT Monitor + Desktop PC + Sculpted Model-M Mechanical Keyboard
+ * Matched precisely to the Documentary Vitrine plinth baseline and height.
  */
 export function buildRetroChinaPagesTerminal(mats) {
   const group = new THREE.Group();
-  const liveScreen = createChinaPagesLiveScreen();
-  const s = 1.18; // Proud museum showcase scale
+  const { plinthGroup, deckY } = buildMuseumExhibitPlinth(
+    mats,
+    '1995 · 中国黄页演示终端',
+    'CHINA PAGES  ·  WEB 1.0'
+  );
+  group.add(plinthGroup);
 
-  const inner = new THREE.Group();
-  inner.scale.setScalar(s);
-  group.add(inner);
+  const liveScreen = createChinaPagesLiveScreen();
+  const pcGroup = new THREE.Group();
+  pcGroup.position.set(0, deckY, 0);
+  group.add(pcGroup);
+
+  // 1. Classic 1995 IBM/Compaq Horizontal Desktop PC Chassis (seated cleanly on rear half of plinth)
+  const caseZ = -0.014;
+  const caseW = 0.114;
+  const caseH = 0.021;
+  const caseD = 0.062;
+
+  // Rubber chassis feet
+  for (const fx of [-0.046, 0.046]) {
+    for (const fz of [-0.022, 0.022]) {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.0045, 0.0022, 16), mats.darkAnodized);
+      foot.position.set(fx, 0.0011, caseZ + fz);
+      pcGroup.add(foot);
+    }
+  }
 
   const pcCase = new THREE.Mesh(
-    new RoundedBoxGeometry(0.088, 0.017, 0.066, 3, 0.0018),
+    new RoundedBoxGeometry(caseW, caseH, caseD, 4, 0.0020),
     mats.retroBeige
   );
-  pcCase.position.set(0, 0.0085, -0.008);
+  pcCase.position.set(0, 0.0022 + caseH * 0.5, caseZ);
   pcCase.castShadow = true;
   pcCase.receiveShadow = true;
-  inner.add(pcCase);
+  pcGroup.add(pcCase);
 
-  const floppy = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.0045, 0.002), mats.retroBeigeDark);
-  floppy.position.set(0.024, 0.0095, 0.0252);
-  inner.add(floppy);
+  // Recessed front drive bay fascia
+  const frontFaceZ = caseZ + caseD * 0.5;
+  const driveRecess = new THREE.Mesh(
+    new RoundedBoxGeometry(0.056, 0.015, 0.0024, 2, 0.0005),
+    mats.retroBeigeDark
+  );
+  driveRecess.position.set(0.022, 0.013, frontFaceZ - 0.0002);
+  pcGroup.add(driveRecess);
 
-  const floppySlit = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.0012, 0.0025), mats.darkAnodized);
-  floppySlit.position.set(0.024, 0.0098, 0.0256);
-  inner.add(floppySlit);
+  // 3.5" Floppy drive slot + eject button + activity LED
+  const floppySlit = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.0014, 0.0022), mats.darkAnodized);
+  floppySlit.position.set(0.032, 0.0152, frontFaceZ + 0.0008);
+  pcGroup.add(floppySlit);
+
+  const floppyNotch = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.0030, 0.0022), mats.darkAnodized);
+  floppyNotch.position.set(0.032, 0.0144, frontFaceZ + 0.0008);
+  pcGroup.add(floppyNotch);
+
+  const ejectBtn = new THREE.Mesh(new THREE.BoxGeometry(0.0042, 0.0022, 0.0026), mats.retroBeige);
+  ejectBtn.position.set(0.041, 0.0112, frontFaceZ + 0.0010);
+  pcGroup.add(ejectBtn);
+
+  // 5.25" expansion bay bezel seam
+  const bay525 = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.0085, 0.0020), mats.retroBeige);
+  bay525.position.set(0.005, 0.013, frontFaceZ + 0.0006);
+  pcGroup.add(bay525);
+
+  // Left-side intake ventilation louver slots
+  for (let i = 0; i < 6; i++) {
+    const louver = new THREE.Mesh(new THREE.BoxGeometry(0.0014, 0.010, 0.0016), mats.retroBeigeDark);
+    louver.position.set(-0.048 + i * 0.0036, 0.013, frontFaceZ + 0.0004);
+    pcGroup.add(louver);
+  }
+
+  // Tactile Power switch + Green Power LED + Amber HDD LED
+  const pwrSwitch = new THREE.Mesh(new RoundedBoxGeometry(0.0062, 0.0052, 0.0030, 2, 0.0006), mats.retroBeigeDark);
+  pwrSwitch.position.set(-0.022, 0.0125, frontFaceZ + 0.0010);
+  pcGroup.add(pwrSwitch);
 
   const powerLed = new THREE.Mesh(
-    new THREE.BoxGeometry(0.003, 0.0022, 0.0015),
-    new THREE.MeshStandardMaterial({ color: 0x4ca662, emissive: 0x388e4e, emissiveIntensity: 0.9 })
+    new THREE.BoxGeometry(0.0032, 0.0022, 0.0016),
+    new THREE.MeshStandardMaterial({ color: 0x45c47a, emissive: 0x2ea05d, emissiveIntensity: 1.1 })
   );
-  powerLed.position.set(-0.032, 0.009, 0.0253);
-  inner.add(powerLed);
+  powerLed.position.set(-0.014, 0.0145, frontFaceZ + 0.0008);
+  pcGroup.add(powerLed);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.009, 32), mats.retroBeigeDark);
-  neck.position.set(0, 0.021, -0.006);
-  inner.add(neck);
+  const hddLed = new THREE.Mesh(
+    new THREE.BoxGeometry(0.0032, 0.0022, 0.0016),
+    new THREE.MeshStandardMaterial({ color: 0xe8a440, emissive: 0xc27616, emissiveIntensity: 0.7 })
+  );
+  hddLed.position.set(-0.014, 0.0105, frontFaceZ + 0.0008);
+  pcGroup.add(hddLed);
+
+  // 2. Sculpted Tilt-Swivel CRT Stand + Monitor (matches Documentary Vitrine crown height!)
+  const caseTopY = 0.0022 + caseH;
+  const swivelPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.032, 0.0032, 36), mats.retroBeigeDark);
+  swivelPlate.position.set(0, caseTopY + 0.0016, caseZ);
+  pcGroup.add(swivelPlate);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.025, 0.009, 36), mats.retroBeigeDark);
+  neck.position.set(0, caseTopY + 0.0072, caseZ);
+  pcGroup.add(neck);
 
   const crt = new THREE.Group();
-  crt.position.set(0, 0.056, -0.006);
-  inner.add(crt);
+  crt.position.set(0, caseTopY + 0.050, caseZ + 0.002);
+  pcGroup.add(crt);
 
+  // Main stepped beige CRT front housing
+  const crtW = 0.098;
+  const crtH = 0.080;
   const frontShell = new THREE.Mesh(
-    new RoundedBoxGeometry(0.078, 0.064, 0.030, 5, 0.0045),
+    new RoundedBoxGeometry(crtW, crtH, 0.032, 5, 0.0052),
     mats.retroBeige
   );
-  frontShell.position.z = 0.008;
+  frontShell.position.z = 0.006;
   frontShell.castShadow = true;
   frontShell.receiveShadow = true;
   crt.add(frontShell);
 
+  // Tapered cathode-ray rear tube housing
   const rearTube = new THREE.Mesh(
-    new RoundedBoxGeometry(0.056, 0.048, 0.036, 4, 0.0055),
+    new RoundedBoxGeometry(0.072, 0.060, 0.040, 4, 0.0065),
     mats.retroBeigeDark
   );
-  rearTube.position.set(0, 0.001, -0.018);
+  rearTube.position.set(0, 0.001, -0.022);
   rearTube.castShadow = true;
   crt.add(rearTube);
 
+  // Top cooling ventilation slots along CRT crown
+  for (let i = 0; i < 8; i++) {
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.0032, 0.0012, 0.016), mats.retroBeigeDark);
+    slot.position.set(-0.026 + i * 0.0074, crtH * 0.5 + 0.0002, -0.004);
+    crt.add(slot);
+  }
+
+  // Stepped dark recessed CRT inner bezel surround
+  const outerBezelStep = new THREE.Mesh(
+    new RoundedBoxGeometry(0.086, 0.066, 0.0048, 4, 0.0022),
+    mats.retroBeigeDark
+  );
+  outerBezelStep.position.set(0, 0.003, 0.0212);
+  crt.add(outerBezelStep);
+
   const innerRecess = new THREE.Mesh(
-    new RoundedBoxGeometry(0.066, 0.051, 0.004, 3, 0.0012),
+    new RoundedBoxGeometry(0.082, 0.062, 0.0040, 3, 0.0016),
     mats.darkAnodized
   );
-  innerRecess.position.set(0, 0.002, 0.0222);
+  innerRecess.position.set(0, 0.003, 0.0225);
   crt.add(innerRecess);
 
+  // Crisp High-Resolution Live China Pages CRT Display (toneMapped: false for luminous clarity!)
+  const scrW = 0.0768;
+  const scrH = 0.0576; // Exact 4:3 (1536×1152)
   const crtScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.062, 0.0465),
-    new THREE.MeshBasicMaterial({ map: liveScreen.texture })
+    new THREE.PlaneGeometry(scrW, scrH),
+    new THREE.MeshBasicMaterial({
+      map: liveScreen.texture,
+      color: new THREE.Color(1.20, 1.20, 1.18),
+      toneMapped: false
+    })
   );
-  crtScreen.position.set(0, 0.002, 0.0245);
+  crtScreen.position.set(0, 0.003, 0.0247);
   crt.add(crtScreen);
 
-  const crtGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.062, 0.0465), mats.vitrineGlass);
-  crtGlass.position.set(0, 0.002, 0.0250);
+  const crtGlass = new THREE.Mesh(new THREE.PlaneGeometry(scrW, scrH), mats.vitrineGlass);
+  crtGlass.position.set(0, 0.003, 0.0252);
   crt.add(crtGlass);
 
-  const kbGroup = new THREE.Group();
-  kbGroup.position.set(0, 0.0042, 0.044);
-  kbGroup.rotation.x = 0.14;
-  inner.add(kbGroup);
+  // Lower CRT front bezel hardware: brand nameplate + brightness/contrast micro dials + power button/LED
+  const crtBadge = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.0036, 0.0012), mats.champagneBronze);
+  crtBadge.position.set(-0.028, -crtH * 0.5 + 0.0052, 0.0224);
+  crt.add(crtBadge);
 
+  for (const kx of [0.016, 0.024]) {
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0024, 0.0024, 18), mats.retroBeigeDark);
+    knob.rotation.x = Math.PI / 2;
+    knob.position.set(kx, -crtH * 0.5 + 0.0052, 0.0226);
+    crt.add(knob);
+  }
+  const crtPwrBtn = new THREE.Mesh(new RoundedBoxGeometry(0.0054, 0.0040, 0.0026, 2, 0.0005), mats.retroBeigeDark);
+  crtPwrBtn.position.set(0.036, -crtH * 0.5 + 0.0052, 0.0226);
+  crt.add(crtPwrBtn);
+
+  const crtLed = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.0011, 0.0011, 0.0015, 12),
+    new THREE.MeshStandardMaterial({ color: 0x45c47a, emissive: 0x2ea05d, emissiveIntensity: 1.0 })
+  );
+  crtLed.rotation.x = Math.PI / 2;
+  crtLed.position.set(0.030, -crtH * 0.5 + 0.0052, 0.0226);
+  crt.add(crtLed);
+
+  // 3. Sculpted IBM Model-M Mechanical Keyboard (cleanly positioned on front half of plinth, ZERO plaque clip!)
+  const kbGroup = new THREE.Group();
+  kbGroup.position.set(0, 0.0044, 0.028);
+  kbGroup.rotation.x = 0.12;
+  pcGroup.add(kbGroup);
+
+  const kbW = 0.104;
+  const kbD = 0.028;
   const kbBody = new THREE.Mesh(
-    new RoundedBoxGeometry(0.082, 0.0068, 0.026, 3, 0.0014),
+    new RoundedBoxGeometry(kbW, 0.0066, kbD, 3, 0.0014),
     mats.retroBeige
   );
   kbBody.castShadow = true;
   kbBody.receiveShadow = true;
   kbGroup.add(kbBody);
 
-  const keyGeo = new THREE.BoxGeometry(0.0048, 0.0024, 0.0042);
-  const keys = new THREE.InstancedMesh(keyGeo, mats.retroBeigeDark, 48);
-  const kd = new THREE.Object3D();
-  let ki = 0;
-  for (let r = 0; r < 4; r++) {
-    for (let c = 0; c < 12; c++) {
-      kd.position.set(-0.033 + c * 0.0060, 0.0042, -0.0075 + r * 0.0052);
-      kd.updateMatrix();
-      keys.setMatrixAt(ki++, kd.matrix);
-    }
-  }
-  keys.instanceMatrix.needsUpdate = true;
-  kbGroup.add(keys);
-
-  const plaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.104, 0.0145),
-    new THREE.MeshBasicMaterial({
-      map: createPlaqueTexture('1995 · 中国黄页演示终端', 'CHINA PAGES · WEB 1.0')
-    })
+  // Dark inset key well
+  const keyWell = new THREE.Mesh(
+    new THREE.BoxGeometry(kbW - 0.007, 0.0012, kbD - 0.007),
+    mats.darkAnodized
   );
-  plaque.position.set(0, 0.0085, 0.080);
-  plaque.rotation.x = -0.38;
-  group.add(plaque);
+  keyWell.position.set(0, 0.0031, 0.0008);
+  kbGroup.add(keyWell);
+
+  // Authentic multi-zone keycaps (F-row + staggered alphas + wide Spacebar/Enter/Shift + arrows!)
+  const keySpecs = [];
+  const addKey = (x, z, w, d = 0.0036, dark = false) => keySpecs.push({ x, z, w, d, dark });
+  // Function row
+  for (let i = 0; i < 12; i++) {
+    const gap = i >= 8 ? 0.0030 : i >= 4 ? 0.0015 : 0;
+    addKey(-0.044 + i * 0.0064 + gap, -0.0088, 0.0050, 0.0028, i === 0);
+  }
+  // Number & QWERTY & Home rows
+  const rowZ = [-0.0042, 0.0002, 0.0046];
+  const rowShift = [0, 0.0016, 0.0028];
+  rowZ.forEach((rz, r) => {
+    for (let c = 0; c < 12; c++) {
+      const isEdge = c === 0 || c === 11;
+      const kw = c === 11 ? 0.0078 : 0.0048;
+      addKey(-0.044 + rowShift[r] + c * 0.0060, rz, kw, 0.0034, isEdge);
+    }
+  });
+  // Bottom modifier row + wide ergonomic Spacebar
+  addKey(-0.042, 0.0090, 0.0085, 0.0035, true); // Ctrl/Alt
+  addKey(-0.032, 0.0090, 0.0065, 0.0035, true);
+  addKey(-0.011, 0.0090, 0.0300, 0.0036, false); // Wide Spacebar!
+  addKey(0.010, 0.0090, 0.0065, 0.0035, true);
+  addKey(0.019, 0.0090, 0.0075, 0.0035, true);
+  // Inverted-T arrow cluster on right
+  addKey(0.037, 0.0046, 0.0046, 0.0032, true);
+  addKey(0.031, 0.0090, 0.0046, 0.0032, true);
+  addKey(0.037, 0.0090, 0.0046, 0.0032, true);
+  addKey(0.043, 0.0090, 0.0046, 0.0032, true);
+
+  const capGeo = new THREE.BoxGeometry(1, 0.0024, 1);
+  const lightKeys = keySpecs.filter((k) => !k.dark);
+  const darkKeys = keySpecs.filter((k) => k.dark);
+  const kd = new THREE.Object3D();
+
+  const lightInst = new THREE.InstancedMesh(capGeo, mats.retroBeige, lightKeys.length);
+  lightKeys.forEach((k, idx) => {
+    kd.position.set(k.x, 0.0042, k.z);
+    kd.scale.set(k.w, 1, k.d);
+    kd.updateMatrix();
+    lightInst.setMatrixAt(idx, kd.matrix);
+  });
+  lightInst.instanceMatrix.needsUpdate = true;
+  kbGroup.add(lightInst);
+
+  const darkInst = new THREE.InstancedMesh(capGeo, mats.retroBeigeDark, darkKeys.length);
+  darkKeys.forEach((k, idx) => {
+    kd.position.set(k.x, 0.0042, k.z);
+    kd.scale.set(k.w, 1, k.d);
+    kd.updateMatrix();
+    darkInst.setMatrixAt(idx, kd.matrix);
+  });
+  darkInst.instanceMatrix.needsUpdate = true;
+  kbGroup.add(darkInst);
+
+  // Subtle green status indicator dot at upper-right of keyboard
+  const kbLed = new THREE.Mesh(
+    new THREE.BoxGeometry(0.0022, 0.0008, 0.0014),
+    new THREE.MeshStandardMaterial({ color: 0x45c47a, emissive: 0x2ea05d, emissiveIntensity: 0.9 })
+  );
+  kbLed.position.set(0.042, 0.0036, -0.0092);
+  kbGroup.add(kbLed);
 
   return { group, updateScreen: liveScreen.update };
 }
@@ -951,19 +1282,19 @@ export function buildWalledGardenPlaza(mats) {
   root.add(bypassGroup);
 
   const openTrackCurves = [
-    // Left sweeping open corridor gliding cleanly through the wide front gap (zero wall contact!)
+    // Left sweeping open corridor gliding cleanly through the wide front gap between Meituan & LinkedIn (ZERO wall contact!)
     new THREE.CubicBezierCurve3(
-      new THREE.Vector3(-0.012, 0.022, 0.022),
-      new THREE.Vector3(-0.022, 0.026, 0.115),
-      new THREE.Vector3(-0.088, 0.020, 0.198),
-      new THREE.Vector3(-0.340, 0.008, 0.255)
+      new THREE.Vector3(-0.008, 0.026, 0.024),
+      new THREE.Vector3(-0.012, 0.026, 0.145),
+      new THREE.Vector3(-0.024, 0.022, 0.232),
+      new THREE.Vector3(-0.220, 0.014, 0.270)
     ),
-    // Right sweeping open corridor gliding cleanly through the wide front gap (zero wall contact!)
+    // Right sweeping open corridor gliding cleanly through the wide front gap between Meituan & LinkedIn (ZERO wall contact!)
     new THREE.CubicBezierCurve3(
-      new THREE.Vector3(0.012, 0.022, 0.022),
-      new THREE.Vector3(0.022, 0.026, 0.115),
-      new THREE.Vector3(0.088, 0.020, 0.198),
-      new THREE.Vector3(0.340, 0.008, 0.255)
+      new THREE.Vector3(0.008, 0.026, 0.024),
+      new THREE.Vector3(0.012, 0.026, 0.145),
+      new THREE.Vector3(0.024, 0.022, 0.232),
+      new THREE.Vector3(0.220, 0.014, 0.270)
     )
   ];
 
@@ -981,20 +1312,50 @@ export function buildWalledGardenPlaza(mats) {
     mats.champagneBronze
   );
   aiHaloRing.rotation.x = Math.PI / 2;
-  aiHaloRing.position.y = 0.022;
+  aiHaloRing.position.y = 0.026;
   bypassGroup.add(aiHaloRing);
 
-  // Subtle golden bridge connecting Yelp's paid-license doorway cleanly into the central AI Core
+  // Subtle golden bridge connecting Yelp's paid-license doorway cleanly into the central AI Core,
+  // accompanied by an explicit floating pill ("付费数据授权") so audiences immediately see WHY Yelp connects!
   const yelpEntry = appEntries.find((e) => e.app.paidGap);
   const yelpCurve = new THREE.CubicBezierCurve3(
-    new THREE.Vector3(yelpEntry.ax - 0.026, 0.016, yelpEntry.az),
+    new THREE.Vector3(yelpEntry.ax - 0.028, 0.018, yelpEntry.az - 0.004),
     new THREE.Vector3(yelpEntry.ax * 0.62, 0.030, yelpEntry.az * 0.62),
     new THREE.Vector3(yelpEntry.ax * 0.28, 0.028, yelpEntry.az * 0.28),
-    new THREE.Vector3(0.024, 0.022, 0.004)
+    new THREE.Vector3(0.024, 0.026, 0.004)
   );
   const yelpBeamGeo = new THREE.TubeGeometry(yelpCurve, 40, 0.0012, 10, false);
   const yelpPaidBeam = new THREE.Mesh(yelpBeamGeo, mats.amberBeam);
   root.add(yelpPaidBeam);
+
+  // Crisp small badge right on the Yelp paid-data bridge
+  const yelpBadgeCanvas = document.createElement('canvas');
+  yelpBadgeCanvas.width = 512;
+  yelpBadgeCanvas.height = 112;
+  const ybg = yelpBadgeCanvas.getContext('2d');
+  ybg.fillStyle = '#1b2029';
+  ybg.beginPath();
+  ybg.roundRect(6, 6, 500, 100, 50);
+  ybg.fill();
+  ybg.strokeStyle = '#dfa85b';
+  ybg.lineWidth = 6;
+  ybg.stroke();
+  ybg.fillStyle = '#f8dea4';
+  ybg.font = `700 44px ${FONT_SANS}`;
+  ybg.textAlign = 'center';
+  ybg.textBaseline = 'middle';
+  ybg.fillText('付费数据授权', 256, 57);
+  const yelpBadgeTex = new THREE.CanvasTexture(yelpBadgeCanvas);
+  yelpBadgeTex.colorSpace = THREE.SRGBColorSpace;
+  yelpBadgeTex.anisotropy = 8;
+  const yelpBadge = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.068, 0.015),
+    new THREE.MeshBasicMaterial({ map: yelpBadgeTex, transparent: true, toneMapped: false, depthWrite: false })
+  );
+  yelpBadge.position.set(yelpEntry.ax * 0.56, 0.042, yelpEntry.az * 0.56 + 0.012);
+  yelpBadge.rotation.x = -0.82;
+  yelpBadge.renderOrder = 10;
+  root.add(yelpBadge);
 
   // Quiet pinpoint warm-amber optical pulses gliding along the unobstructed open bypass corridors
   const beadGeo = new THREE.SphereGeometry(0.0024, 14, 10);
@@ -1064,6 +1425,8 @@ export function buildWalledGardenPlaza(mats) {
       const yelpP = THREE.MathUtils.clamp((beat2P - 0.25) / 0.55, 0, 1);
       yelpPaidBeam.visible = yelpP > 0.01;
       yelpPaidBeam.geometry.setDrawRange(0, Math.floor(yelpBeamGeo.index.count * yelpP));
+      yelpBadge.visible = yelpP > 0.45;
+      yelpBadge.material.opacity = THREE.MathUtils.clamp((yelpP - 0.45) / 0.45, 0, 1);
 
       for (let i = 0; i < 6; i++) {
         const track = openTrackMeshes[i % 2];

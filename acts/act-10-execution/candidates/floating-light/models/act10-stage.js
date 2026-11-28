@@ -26,12 +26,12 @@ const CARD_SLOT = [0.075, 0.0, -0.075].flatMap((y) => [new THREE.Vector3(-0.03, 
 const SWEEP_FROM = -0.48;
 const SWEEP_TO = -0.12;
 const HUB_B0 = new THREE.Vector3(0.3, -0.015, 0);
-const HUB_B0_END = new THREE.Vector3(0.15, -0.015, 0);
+const HUB_B0_END = new THREE.Vector3(0.0, -0.015, 0);
 const HUB_SCALE = 0.72;
 
 // 第 2 拍：一库两用
 const HUB_B1 = new THREE.Vector3(0, -0.005, 0);
-const SIDE_Y = [0.088, -0.004, -0.096];
+const SIDE_Y = [0.108, 0.0, -0.108];
 const AGENT_X = -0.36;
 const TOOL_X = 0.36;
 const TOOL_W = 0.12;
@@ -274,7 +274,7 @@ export function buildAct10Stage(mats, cards) {
     g.visible = false;
     root.add(g);
     const tag = uiPlane(cards.makeTags[i], 0.07, 0.02, 1.16, 23);
-    const evalTag = uiPlane(cards.evalTag, 0.07, 0.0183, 1.2, 24);
+    const evalTag = uiPlane(cards.evalTags[i], 0.076, 0.019, 1.2, 24);
     root.add(tag.mesh, evalTag.mesh);
     return { group: g, tag, evalTag };
   });
@@ -349,7 +349,7 @@ export function buildAct10Stage(mats, cards) {
   );
   supLinks.concat(cliLinks).forEach((m) => root.add(m));
   const submits = supPos.map(() => {
-    const p = uiPlane(cards.submitCard, 0.056, 0.0364, 1.14, 24);
+    const p = uiPlane(cards.submitCard, 0.048, 0.0312, 1.14, 24);
     root.add(p.mesh);
     return p;
   });
@@ -376,6 +376,18 @@ export function buildAct10Stage(mats, cards) {
   const loopMat = lineMat(0xd59a3f, 0.9);
   const loopTube = makeTube(loopCurve, 0.0017, loopMat, 240, 8);
   root.add(loopTube);
+  // 顺时针方向箭头（明确标示飞轮流向）
+  const arrowGeo = new THREE.ConeGeometry(0.0052, 0.013, 12);
+  const arrowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 0.85, 0.35), toneMapped: false, transparent: true, opacity: 0.95 });
+  const loopArrows = [0.125, 0.375, 0.625, 0.875].map((u) => {
+    const mesh = new THREE.Mesh(arrowGeo, arrowMat);
+    mesh.position.copy(loopCurve.getPointAt(u));
+    const tan = loopCurve.getTangentAt(u).normalize();
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+    mesh.visible = false;
+    root.add(mesh);
+    return { mesh, u };
+  });
   const stationU = ST_POS.map((p) => {
     let best = 1e9;
     let bu = 0;
@@ -464,12 +476,12 @@ export function buildAct10Stage(mats, cards) {
     let hubScale = 0;
     const hubPos = HUB_B0.clone();
     if (beat === 0) {
-      hubScale = HUB_SCALE * easeOutBack((s0 - 0.5) / 0.9);
-      hubPos.lerp(HUB_B0_END, easeInOutCubic((s0 - 7.9) / 1.1));
+      hubScale = HUB_SCALE * easeOutBack((s0 - 0.35) / 0.8);
+      hubPos.lerp(HUB_B0_END, easeInOutCubic((s0 - 4.4) / 0.9));
     }
     else if (beat === 1) {
       hubScale = HUB_SCALE;
-      hubPos.copy(HUB_B0_END).lerp(HUB_B1, easeInOutCubic(s1 / 1.2));
+      hubPos.copy(HUB_B0_END).lerp(HUB_B1, easeInOutCubic(s1 / 0.9));
     } else if (beat === 2) {
       hubScale = HUB_SCALE * (1 - out(s2));
       hubPos.copy(HUB_B1);
@@ -478,7 +490,7 @@ export function buildAct10Stage(mats, cards) {
       hubPos.copy(HUB_B4);
     } else if (beat === 5) {
       // 第 6 拍：MCP 移到循环的第二站「行业知识底座」
-      const u = easeInOutCubic((s5 - 0.2) / 1.2);
+      const u = easeInOutCubic((s5 - 0.15) / 0.95);
       hubScale = THREE.MathUtils.lerp(0.6, 0.4, u);
       hubPos.copy(HUB_B4).lerp(ST_POS[1].clone().add(new THREE.Vector3(0, 0.004, 0.01)), u);
     }
@@ -486,19 +498,19 @@ export function buildAct10Stage(mats, cards) {
     setGroup(hub.root, hubScale, hubPos);
     hub.halo.rotation.z = t * 0.48;
     let hubFlash = 0;
-    if (beat === 0) for (let i = 0; i < 6; i++) hubFlash += flash(s0, 6.6 + i * 0.18 + 0.55, 0.12);
-    if (beat === 4 && s4 > 6.0) hubFlash += 0.4 + 0.3 * Math.sin(t * 4);
+    if (beat === 0) for (let i = 0; i < 6; i++) hubFlash += flash(s0, 3.6 + i * 0.12 + 0.45, 0.12);
+    if (beat === 4 && s4 > 3.8) hubFlash += 0.4 + 0.3 * Math.sin(t * 4);
     hub.waistMat.emissiveIntensity = 0.55 + 1.4 * Math.min(1.5, hubFlash);
-    const absorbU = beat === 0 ? clamp01((s0 - 7.6) / 0.9) : 0;
+    const absorbU = beat === 0 ? clamp01((s0 - 4.2) / 0.7) : 0;
     hub.pulseMat.opacity = absorbU > 0 && absorbU < 1 ? (1 - absorbU) * 0.9 : 0;
     hub.pulseRing.scale.setScalar(0.6 + absorbU * 1.2);
-    const mcpTagVis = beat === 0 ? clamp01((s0 - 1.0) / 0.5) : beat === 1 ? 1 : beat === 2 ? 1 - out(s2) : 0;
+    const mcpTagVis = beat === 0 ? clamp01((s0 - 0.8) / 0.45) : beat === 1 ? 1 : beat === 2 ? 1 - out(s2) : 0;
     fadePlane(mcpTag, mcpTagVis, hubPos.clone().addScaledVector(camUp, -0.075).add(new THREE.Vector3(0, 0, 0.05)), camera);
 
     // ---------------- 第 1 拍：苦活封装成 MCP ----------------
-    const sweepU = beat === 0 ? easeInOutCubic((s0 - 2.4) / 2.8) : 0;
+    const sweepU = beat === 0 ? easeInOutCubic((s0 - 1.4) / 1.8) : 0;
     const sweepX = THREE.MathUtils.lerp(SWEEP_FROM, SWEEP_TO, sweepU);
-    const sweepVis = beat === 0 ? window01(s0, 2.2, 2.6, 5.2, 5.8) : 0;
+    const sweepVis = beat === 0 ? window01(s0, 1.2, 1.5, 3.2, 3.6) : 0;
     sweep.group.visible = sweepVis > 0.01;
     if (sweep.group.visible) {
       const len = 0.27;
@@ -512,11 +524,11 @@ export function buildAct10Stage(mats, cards) {
     }
     fadePlane(governTag, sweepVis, new THREE.Vector3(sweepX, -0.165, 0.05), camera);
     docs.forEach((d, i) => {
-      const appear = beat === 0 ? easeOutBack((s0 - 0.6 - i * 0.18) / 0.6) : 0;
+      const appear = beat === 0 ? easeOutBack((s0 - 0.35 - i * 0.12) / 0.5) : 0;
       // 光幕扫过这份资料时开始治理
-      const passT = 2.4 + 2.8 * clamp01((RAW_POS[i].x - SWEEP_FROM + 0.02) / (SWEEP_TO - SWEEP_FROM));
-      const fix = beat === 0 ? easeInOutCubic((s0 - passT) / 0.9) : 0;
-      const absorb = beat === 0 ? easeInOutCubic((s0 - 6.6 - i * 0.18) / 0.6) : 0;
+      const passT = 1.4 + 1.8 * clamp01((RAW_POS[i].x - SWEEP_FROM + 0.02) / (SWEEP_TO - SWEEP_FROM));
+      const fix = beat === 0 ? easeInOutCubic((s0 - passT) / 0.65) : 0;
+      const absorb = beat === 0 ? easeInOutCubic((s0 - 3.6 - i * 0.12) / 0.55) : 0;
       const pos = RAW_POS[i].clone().lerp(CARD_SLOT[i], fix);
       pos.y += Math.sin(t * 1.1 + i) * 0.002 * (1 - fix);
       if (absorb > 0) pos.lerp(HUB_B0.clone().add(new THREE.Vector3(0, 0.01, 0.03)), absorb);
@@ -530,55 +542,55 @@ export function buildAct10Stage(mats, cards) {
     // ---------------- 第 2 拍：一库两用 ----------------
     const b1Out = beat === 2 ? out(s2) : 0;
     agents.forEach((a, k) => {
-      const u = beat === 1 ? easeOutBack((s1 - 1.0 - k * 0.15) / 0.6) : beat === 2 ? 1 - b1Out : 0;
+      const u = beat === 1 ? easeOutBack((s1 - 0.7 - k * 0.12) / 0.55) : beat === 2 ? 1 - b1Out : 0;
       const pos = new THREE.Vector3(AGENT_X, SIDE_Y[k] + Math.sin(t * 1.0 + k) * 0.002, 0.02);
       setGroup(a.group, u, pos);
       a.group.rotation.y = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z) * 0.6;
-      const hit = beat === 1 ? flash(s1, 2.9 + k * 0.4, 0.2) : 0;
+      const hit = beat === 1 ? flash(s1, 2.0 + k * 0.35, 0.2) : 0;
       a.ringMat.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * 2.4 + k) + 1.2 * hit;
-      setTubeGrow(agentLinks[k], beat === 1 ? easeOutCubic((s1 - 1.6 - k * 0.1) / 0.5) * 1 : beat === 2 ? 1 - b1Out : 0);
-      if (beat === 1 && s1 > 2.2) pulseAt(agentLinks[k].userData.curve, 1 - (((s1 - 2.2) * 0.6 + k * 0.33) % 1), 'gold', 1.0);
+      setTubeGrow(agentLinks[k], beat === 1 ? easeOutCubic((s1 - 1.1 - k * 0.1) / 0.45) : beat === 2 ? 1 - b1Out : 0);
+      if (beat === 1 && s1 > 1.6) pulseAt(agentLinks[k].userData.curve, 1 - (((s1 - 1.6) * 0.6 + k * 0.33) % 1), 'gold', 1.0);
     });
     tools.forEach((w, k) => {
-      const u = beat === 1 ? easeOutBack((s1 - 1.2 - k * 0.15) / 0.6) : beat === 2 ? 1 - b1Out : 0;
+      const u = beat === 1 ? easeOutBack((s1 - 0.9 - k * 0.12) / 0.55) : beat === 2 ? 1 - b1Out : 0;
       const pos = new THREE.Vector3(TOOL_X, SIDE_Y[k] + Math.sin(t * 1.0 + k + 2) * 0.002, 0.02);
       setGroup(w.group, u, pos);
       w.group.quaternion.copy(camera.quaternion);
-      const linkU = beat === 1 ? easeOutCubic((s1 - 1.8 - k * 0.1) / 0.5) : beat === 2 ? 1 - b1Out : 0;
+      const linkU = beat === 1 ? easeOutCubic((s1 - 1.3 - k * 0.1) / 0.45) : beat === 2 ? 1 - b1Out : 0;
       setTubeGrow(toolLinks[k], linkU);
-      const sendT = 3.2 + k * 0.7;
-      const travel = beat === 1 ? (s1 - sendT) / 0.8 : -1;
+      const sendT = 2.0 + k * 0.45;
+      const travel = beat === 1 ? (s1 - sendT) / 0.75 : -1;
       if (travel > 0 && travel < 1) pulseAt(toolLinks[k].userData.curve, easeInOutCubic(travel), 'gold', 1.5);
       const done = beat === 1 ? clamp01((travel - 1) * 4) : beat === 2 ? 1 : 0;
       w.bMat.opacity = done;
       w.glowMat.emissiveIntensity = done * (0.8 + 0.3 * Math.sin(t * 3 + k));
       if (beat === 1 && travel > 1.3) pulseAt(toolLinks[k].userData.curve, (((s1 - sendT - 1.0) * 0.5 + k * 0.3) % 1), 'gold', 0.9);
     });
-    const sideTagVis = beat === 1 ? clamp01((s1 - 1.8) / 0.5) : beat === 2 ? 1 - b1Out : 0;
-    fadePlane(deepTag, sideTagVis, new THREE.Vector3(AGENT_X, -0.172, 0.04), camera);
-    fadePlane(wideTag, sideTagVis, new THREE.Vector3(TOOL_X, -0.172, 0.04), camera);
+    const sideTagVis = beat === 1 ? clamp01((s1 - 1.3) / 0.45) : beat === 2 ? 1 - b1Out : 0;
+    fadePlane(deepTag, sideTagVis, new THREE.Vector3(AGENT_X, -0.188, 0.04), camera);
+    fadePlane(wideTag, sideTagVis, new THREE.Vector3(TOOL_X, -0.188, 0.04), camera);
 
     // ---------------- 第 3 拍：先攻制造基础 ----------------
     const b2Out = beat === 3 ? out(s3) : 0;
-    const scanU = beat === 2 ? easeInOutCubic((s2 - 3.8) / 3.0) : 0;
+    const scanU = beat === 2 ? easeInOutCubic((s2 - 2.2) / 2.2) : 0;
     const scanX = THREE.MathUtils.lerp(itemX(0) - 0.05, itemX(7) + 0.05, scanU);
     items.forEach((it, i) => {
-      const u = beat === 2 ? easeOutBack((s2 - 0.4 - i * 0.22) / 0.6) : beat === 3 ? 1 - b2Out : 0;
+      const u = beat === 2 ? easeOutBack((s2 - 0.25 - i * 0.14) / 0.5) : beat === 3 ? 1 - b2Out : 0;
       const pos = new THREE.Vector3(itemX(i), ITEM_Y + Math.sin(t * 1.1 + i) * 0.002, 0.02);
       setGroup(it.group, u, pos);
       it.group.rotation.y = 0.5 + Math.sin(t * 0.4 + i) * 0.25;
-      const tagVis = beat === 2 ? clamp01((s2 - 0.7 - i * 0.22) / 0.4) : beat === 3 ? 1 - b2Out : 0;
+      const tagVis = beat === 2 ? clamp01((s2 - 0.45 - i * 0.14) / 0.35) : beat === 3 ? 1 - b2Out : 0;
       fadePlane(it.tag, tagVis, new THREE.Vector3(itemX(i), ITEM_Y - 0.062, 0.04), camera);
       const evalU = beat === 2 ? (scanU > 0 && scanX > itemX(i) ? easeOutBack(clamp01((scanX - itemX(i)) / 0.06)) : 0) : beat === 3 ? 1 - b2Out : 0;
-      fadePlane(it.evalTag, clamp01(evalU * 2), new THREE.Vector3(itemX(i), ITEM_Y + 0.06, 0.04), camera, 0.8 + 0.2 * Math.min(1, evalU));
+      fadePlane(it.evalTag, clamp01(evalU * 2), new THREE.Vector3(itemX(i), ITEM_Y + 0.06, 0.04), camera, 0.82 + 0.18 * Math.min(1, evalU));
     });
-    const rulerU = beat === 2 ? easeOutCubic((s2 - 2.6) / 0.9) : beat === 3 ? 1 - b2Out : 0;
+    const rulerU = beat === 2 ? easeOutCubic((s2 - 1.6) / 0.7) : beat === 3 ? 1 - b2Out : 0;
     ruler.visible = rulerU > 0.002;
     if (ruler.visible) {
       ruler.scale.set(Math.max(0.001, rulerU), 1, 1);
       ruler.position.set(0, RULER_Y + Math.sin(t * 0.9) * 0.002, 0.0);
     }
-    const scanVis = beat === 2 ? window01(s2, 3.7, 3.9, 6.7, 7.0) : 0;
+    const scanVis = beat === 2 ? window01(s2, 2.1, 2.3, 4.35, 4.65) : 0;
     scanMat.opacity = scanVis * 0.9;
     scan.visible = scanVis > 0.01;
     if (scan.visible) {
@@ -591,24 +603,26 @@ export function buildAct10Stage(mats, cards) {
 
     // ---------------- 第 4 拍：AI 时代的曝光渠道 ----------------
     const b3Out = beat === 4 ? out(s4) : 0;
-    const magIn = beat === 3 ? easeOutBack((s3 - 0.5) / 0.7) : 0;
-    const magFade = beat === 3 ? easeInOutCubic((s3 - 3.0) / 1.0) : 0;
-    setGroup(magazine, magIn * (1 - 0.15 * magFade), MAG_POS.clone().add(new THREE.Vector3(0, Math.sin(t * 0.9) * 0.002, 0)));
+    const magIn = beat === 3 ? easeOutBack((s3 - 0.35) / 0.65) : 0;
+    const magFade = beat === 3 ? easeInOutCubic((s3 - 2.2) / 0.9) : 0;
+    setGroup(magazine, magIn * (1 - 0.08 * magFade), MAG_POS.clone().add(new THREE.Vector3(0, Math.sin(t * 0.9) * 0.002, 0)));
     magazine.rotation.y = 0.28;
-    magPageMat.opacity = 1 - 0.65 * magFade;
-    magPageMat.color.setScalar(1 - 0.35 * magFade);
-    fadePlane(pastTag, beat === 3 ? window01(s3, 1.0, 1.4, 3.4, 3.9) : 0, MAG_POS.clone().add(new THREE.Vector3(0, -MAG_H / 2 - 0.022, 0.05)), camera);
-    const askIn = beat === 3 ? easeOutBack((s3 - 1.6) / 0.7) : beat === 4 ? 1 - b3Out : 0;
+    // 保留旧渠道期刊可读对比度，不再虚化近消失
+    magPageMat.opacity = 1 - 0.32 * magFade;
+    magPageMat.color.setScalar(1 - 0.16 * magFade);
+    const pastVis = beat === 3 ? clamp01((s3 - 0.7) / 0.4) * THREE.MathUtils.lerp(1, 0.65, magFade) : 0;
+    fadePlane(pastTag, pastVis, MAG_POS.clone().add(new THREE.Vector3(0, -MAG_H / 2 - 0.022, 0.05)), camera);
+    const askIn = beat === 3 ? easeOutBack((s3 - 1.1) / 0.65) : beat === 4 ? 1 - b3Out : 0;
     setGroup(ask.group, askIn, ASK_POS.clone().add(new THREE.Vector3(0, Math.sin(t * 1.0) * 0.002, 0)));
     ask.group.quaternion.copy(camera.quaternion);
-    const fly = beat === 3 ? easeInOutCubic((s3 - 3.4) / 1.3) : 0;
-    const evalVis = beat === 3 ? clamp01((s3 - 3.0) / 0.4) * (1 - clamp01((fly - 0.85) / 0.15)) : 0;
+    const fly = beat === 3 ? easeInOutCubic((s3 - 2.4) / 1.1) : 0;
+    const evalVis = beat === 3 ? clamp01((s3 - 2.1) / 0.35) * (1 - clamp01((fly - 0.85) / 0.15)) : 0;
     evalFlight.getPointAt(fly, tmp);
-    fadePlane(evalCard, evalVis, tmp, camera, THREE.MathUtils.lerp(0.35, 1, easeOutCubic((s3 - 3.0) / 0.6)) * THREE.MathUtils.lerp(1, 0.4, clamp01((fly - 0.7) / 0.3)));
-    const answered = beat === 3 ? clamp01((s3 - 4.7) / 0.4) : beat === 4 ? 1 : 0;
+    fadePlane(evalCard, evalVis, tmp, camera, THREE.MathUtils.lerp(0.35, 1, easeOutCubic((s3 - 2.1) / 0.5)) * THREE.MathUtils.lerp(1, 0.4, clamp01((fly - 0.7) / 0.3)));
+    const answered = beat === 3 ? clamp01((s3 - 3.5) / 0.35) : beat === 4 ? 1 : 0;
     ask.bMat.opacity = answered;
     ask.glowMat.emissiveIntensity = answered * (0.8 + 0.3 * Math.sin(t * 3));
-    fadePlane(nowTag, beat === 3 ? clamp01((s3 - 5.1) / 0.5) : 0, ASK_POS.clone().add(new THREE.Vector3(0, -ASK_H / 2 - 0.022, 0.05)), camera);
+    fadePlane(nowTag, beat === 3 ? clamp01((s3 - 3.8) / 0.45) : 0, ASK_POS.clone().add(new THREE.Vector3(0, -ASK_H / 2 - 0.022, 0.05)), camera);
 
     // ---------------- 第 5 拍：供给势能反转 ----------------
     const b4 = beat === 4 || beat === 5;
@@ -616,52 +630,59 @@ export function buildAct10Stage(mats, cards) {
     // 退场时连线整体淡出（不倒着收回，避免留下断线）
     supMat.opacity = 0.7 * f5;
     cliMat.opacity = 0.75 * f5;
-    const pullU = b4 ? clamp01((s4 - 6.0) / 0.8) : 0;
+    const pullU = b4 ? clamp01((s4 - 3.8) / 0.7) : 0;
     suppliers.forEach((g, k) => {
-      const u = b4 ? easeOutBack((s4 - 0.5 - k * 0.12) / 0.6) : 0;
+      const u = b4 ? easeOutBack((s4 - 0.35 - k * 0.1) / 0.55) : 0;
       setGroup(g, u * 0.62 * f5, supPos[k].clone().add(new THREE.Vector3(0, Math.sin(t * 1.0 + k) * 0.002 - 0.012, 0)));
       g.rotation.y = 0.4 + Math.sin(t * 0.3 + k) * 0.15;
-      setTubeGrow(supLinks[k], f5 > 0.02 && b4 ? easeOutCubic((s4 - 0.9 - k * 0.08) / 0.5) : 0);
+      setTubeGrow(supLinks[k], f5 > 0.02 && b4 ? easeOutCubic((s4 - 0.7 - k * 0.07) / 0.45) : 0);
       // 早期：金色光点由 MCP 流向工厂（我们主动推进）
-      if (beat === 4 && s4 > 1.4 && s4 < 6.4) {
+      if (beat === 4 && s4 > 1.1 && s4 < 4.2) {
         const fade = 1 - pullU;
-        if (fade > 0.05) pulseAt(supLinks[k].userData.curve, ((s4 - 1.4) * 0.55 + k * 0.17) % 1, 'gold', 0.9 * fade + 0.1);
+        if (fade > 0.05) pulseAt(supLinks[k].userData.curve, ((s4 - 1.1) * 0.55 + k * 0.17) % 1, 'gold', 0.9 * fade + 0.1);
       }
-      // 反转：工厂主动把资料卡送进 MCP
-      const cycle = beat === 4 && s4 > 6.2 ? ((s4 - 6.2) * 0.42 + k * 0.19) % 1 : -1;
+      // 反转：工厂主动把资料卡错峰沿各自支路送进 MCP，接近中枢前自然汇入不堆叠
+      const cycle = beat === 4 && s4 > 4.0 ? ((s4 - 4.0) * 0.32 + k / SUPPLIER_COUNT) % 1 : -1;
       if (cycle >= 0) {
-        supLinks[k].userData.curve.getPointAt(1 - easeInOutCubic(cycle), tmp);
-        fadePlane(submits[k], clamp01(pullU * 2) * (1 - clamp01((cycle - 0.85) / 0.15)) * clamp01(cycle * 6), tmp.clone().add(new THREE.Vector3(0, 0.014, 0.02)), camera);
+        const travelU = 1 - easeInOutCubic(cycle) * 0.72;
+        supLinks[k].userData.curve.getPointAt(travelU, tmp);
+        const vis = clamp01(pullU * 2) * clamp01(cycle * 5) * (1 - clamp01((cycle - 0.72) / 0.25));
+        fadePlane(submits[k], vis, tmp.clone().add(new THREE.Vector3(0, 0.014, 0.02)), camera);
       } else fadePlane(submits[k], 0, tmp, camera);
     });
     // 客户入口从 1 扇增加到 6 扇，问询越来越密
     CLIENT_ORDER.forEach((idx, order) => {
       const c = clients[idx];
-      const appearT = order === 0 ? 0.7 : 2.8 + order * 0.6;
-      const u = b4 ? easeOutBack((s4 - appearT) / 0.6) : 0;
+      const appearT = order === 0 ? 0.5 : 1.5 + order * 0.35;
+      const u = b4 ? easeOutBack((s4 - appearT) / 0.55) : 0;
       const pos = cliPos[idx].clone().add(new THREE.Vector3(0, Math.sin(t * 1.1 + idx) * 0.002, 0.02));
       setGroup(c.group, u * f5, pos);
       c.group.rotation.y = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z) * 0.6;
-      setTubeGrow(cliLinks[idx], f5 > 0.02 && b4 ? easeOutCubic((s4 - appearT - 0.3) / 0.5) : 0);
-      if (beat === 4 && s4 > appearT + 0.8) {
-        const rate = 0.5 + 0.5 * clamp01((s4 - 3) / 4);
+      setTubeGrow(cliLinks[idx], f5 > 0.02 && b4 ? easeOutCubic((s4 - appearT - 0.25) / 0.45) : 0);
+      if (beat === 4 && s4 > appearT + 0.6) {
+        const rate = 0.5 + 0.5 * clamp01((s4 - 2.0) / 3.0);
         pulseAt(cliLinks[idx].userData.curve, ((s4 - appearT) * rate + idx * 0.21) % 1, 'blue', 0.9);
       }
     });
-    fadePlane(pushTag, beat === 4 ? window01(s4, 1.4, 1.9, 5.8, 6.3) : 0, HUB_B4.clone().add(new THREE.Vector3(0, -0.085, 0.06)), camera);
-    fadePlane(pullTag, (b4 ? clamp01((s4 - 6.3) / 0.5) : 0) * f5, HUB_B4.clone().add(new THREE.Vector3(0, -0.085, 0.06)), camera);
+    fadePlane(pushTag, beat === 4 ? window01(s4, 1.1, 1.5, 3.6, 4.0) : 0, HUB_B4.clone().add(new THREE.Vector3(0, -0.085, 0.06)), camera);
+    fadePlane(pullTag, (b4 ? clamp01((s4 - 4.0) / 0.45) : 0) * f5, HUB_B4.clone().add(new THREE.Vector3(0, -0.085, 0.06)), camera);
 
 
     // ---------------- 第 6 拍：一个循环 ----------------
     const b5 = beat === 5;
-    const appearT = stationU.map((u, k) => (k === 0 ? 0.6 : 1.3 + 3.3 * u));
-    const growU = b5 ? clamp01((s5 - 1.3) / 3.3) : 0;
+    const appearT = stationU.map((u, k) => (k === 0 ? 0.35 : 0.8 + 2.2 * u));
+    const growU = b5 ? clamp01((s5 - 0.8) / 2.2) : 0;
     setTubeGrow(loopTube, growU);
-    const stIn = appearT.map((a0) => (b5 ? easeOutBack((s5 - a0) / 0.6) : 0));
+    loopArrows.forEach((a) => {
+      const av = b5 && growU > a.u ? clamp01((growU - a.u) / 0.06) : 0;
+      a.mesh.visible = av > 0.01;
+      a.mesh.scale.setScalar(av);
+    });
+    const stIn = appearT.map((a0) => (b5 ? easeOutBack((s5 - a0) / 0.55) : 0));
     // ① 数据治理 × 工作链条连通：一摞标准数据卡，环路闭合后卡片变多
     loopCards.forEach((p, k) => {
-      const a0 = k < 3 ? appearT[0] + k * 0.15 : 5.0 + (k - 3) * 0.3;
-      const u = b5 ? easeOutBack((s5 - a0) / 0.5) : 0;
+      const a0 = k < 3 ? appearT[0] + k * 0.12 : 3.2 + (k - 3) * 0.22;
+      const u = b5 ? easeOutBack((s5 - a0) / 0.45) : 0;
       const pos = ST_POS[0].clone().add(new THREE.Vector3(-0.024 + k * 0.009, -0.008 + k * 0.005, 0.01 + k * 0.002));
       pos.y += Math.sin(t * 1.0 + k) * 0.0015;
       fadePlane(p, clamp01(u * 2), pos, camera, Math.max(0.001, u), -0.16 + k * 0.06);
@@ -678,20 +699,20 @@ export function buildAct10Stage(mats, cards) {
       const u = stIn[3];
       setGroup(l.group, u, ST_POS[3].clone().add(new THREE.Vector3(l.dx, -0.022 + Math.sin(t * 1.0 + k) * 0.0015, 0.0)));
       l.group.rotation.y = 0.4 + Math.sin(t * 0.3 + k) * 0.15;
-      l.ringMat.opacity = b5 ? clamp01((s5 - appearT[3] - 0.3 - k * 0.3) / 0.3) : 0;
+      l.ringMat.opacity = b5 ? clamp01((s5 - appearT[3] - 0.25 - k * 0.22) / 0.25) : 0;
     });
     stationTags.forEach((p, k) => {
       const top = k < 2;
       const pos = ST_POS[k].clone().add(new THREE.Vector3(0, top ? 0.064 : -0.06, 0.05));
-      fadePlane(p, b5 ? clamp01((s5 - appearT[k] - 0.2) / 0.4) : 0, pos, camera);
+      fadePlane(p, b5 ? clamp01((s5 - appearT[k] - 0.15) / 0.35) : 0, pos, camera);
     });
-    const closed = b5 ? clamp01((s5 - 4.6) / 0.4) : 0;
+    const closed = b5 ? clamp01((s5 - 3.1) / 0.35) : 0;
     fadePlane(returnTag, closed, new THREE.Vector3(-0.4, -0.06, 0.05), camera);
-    fadePlane(coreTag, b5 ? clamp01((s5 - 5.4) / 0.5) : 0, LOOP_C.clone().add(new THREE.Vector3(0, Math.sin(t * 0.8) * 0.002, 0.04)), camera);
+    fadePlane(coreTag, b5 ? clamp01((s5 - 3.5) / 0.45) : 0, LOOP_C.clone().add(new THREE.Vector3(0, Math.sin(t * 0.8) * 0.002, 0.04)), camera);
     if (b5 && growU > 0 && growU < 1) pulseAt(loopCurve, growU, 'gold', 1.5);
-    if (b5 && s5 > 4.6) {
-      const tt = s5 - 4.6;
-      const phase = 0.1 * tt + 0.03 * tt * tt;
+    if (b5 && s5 > 3.1) {
+      const tt = s5 - 3.1;
+      const phase = 0.12 * tt;
       for (let k = 0; k < 8; k++) pulseAt(loopCurve, (phase + k / 8) % 1, k % 2 ? 'green' : 'gold', 1.1);
     }
 

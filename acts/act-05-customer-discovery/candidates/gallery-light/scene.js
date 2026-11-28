@@ -14,6 +14,7 @@ import {
 } from './textures/discovery-cards.js';
 import { createExpoBoothTextures } from './textures/expo-booth-canvas.js';
 import { createAct5EditorialOverlay } from './textures/editorial-overlay.js';
+import { GALLERY_POST, GALLERY_COLORS, buildSeamlessGalleryDome } from '../../../../core/style/gallery-theme.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -31,30 +32,21 @@ function easeInOutCubic(t) {
 
 export default {
   id: 'act-05-customer-discovery',
-  title: 'Act 05 · 客户如何找到我（视角反转 → 供应地迷雾 → MCP 精准回答 → 旗舰双面展会舞台）',
+  title: '海外买方视角：让好厂被 AI 精准找到',
   enterWith: 'fade',
   transitionDur: 0.85,
-  post: {
-    bloom: 0.022,
-    threshold: 1.38,
-    exposure: 1.04,
-    chromatic: 0.00022,
-    halation: 0.0,
-    vignette: 0.042,
-    grain: 0.0024,
-    tonemap: 'agx'
-  },
+  post: GALLERY_POST,
   beats: [
-    { dur: 1.35, hold: 5.5, page: 'M06-A' },
-    { dur: 1.40, hold: 6.0, page: 'M06-B' },
-    { dur: 1.65, hold: 11.5, page: 'M06-C' },
-    { dur: 1.60, hold: 10.0, page: 'M06-D' }
+    { dur: 1.35, hold: 5.5, page: 'A05-A' },
+    { dur: 1.40, hold: 6.0, page: 'A05-B' },
+    { dur: 1.65, hold: 11.5, page: 'A05-C' },
+    { dur: 1.60, hold: 10.0, page: 'A05-D' }
   ],
   notes: [
-    '【第 1 拍 · 视角反转：不是我怎么找客户，而是客户如何找到我】所有商家每天都在问同一个问题：怎么找到客户？但在 AI 时代，我们应该把视角彻底反过来——不是你去茫茫人海找客户，而是海外客户如何穿过重重迷雾找到你。',
-    '【第 2 拍 · 从海外看供应地：真真假假，几千家名单无从下手】站在欧美、中东、东南亚买家的视角回望深圳供应地：品牌多、工厂多、材料多、真真假假。传统搜索与黄页只会丢出一份 3,842 家企业名单——全都在喊自己是源头工厂，没有实测参数、无法评估、无法对比，海外买家根本无从下手。',
-    '【第 3 拍 · 数据库 MCP 的价值：拒绝名单，直出精准回答】这就是行业数据库 MCP 的核心价值：它给客户的从来不是几千家企业的名单，而是可以直接做决策的精准回答——瞬间收敛出 TOP 3 真实认证工厂同维对比，精准到具体产品型号、核心参数与实测规格、合规资质，以及商家的真实产线、产能、MOQ、交期与报价。',
-    '【第 4 拍 · 落地全球电子烟展会：AI 渠道库双面旗舰展馆】电子烟行业每年有大量全球展会，我们直接把这套逻辑做成一座极具国际辨识度的双面旗舰展台：A 面面向供应商——「扫码加入 AI 渠道库，马上连接全球客户」；B 面面向海外买家——「扫码加入 AI 渠道库，马上连接真实工厂」。一个入口，双向精准直连。（支持按住鼠标左右微旋检视建筑空间）'
+    '所有商家每天都在问同一个问题：怎么找到客户？但在 AI 时代，我们应该把视角彻底反过来——不是你去茫茫人海找客户，而是海外客户如何穿过重重迷雾找到你。',
+    '站在欧美、中东、东南亚买家的视角回望深圳供应地：品牌多、工厂多、材料多、真真假假。传统搜索与黄页只会丢出一份 3,842 家企业名单——全都在喊自己是源头工厂，没有实测参数、无法评估、无法对比，海外买家根本无从下手。',
+    '这就是行业数据库 MCP 的核心价值：它给客户的从来不是几千家企业的名单，而是可以直接做决策的精准回答——瞬间收敛出 TOP 3 真实认证工厂同维对比，精准到具体产品型号、核心参数与实测规格、合规资质，以及商家的真实产线、产能、MOQ、交期与阶梯档位。',
+    '电子烟行业每年有大量全球展会，我们直接把这套逻辑做成一座极具国际辨识度的双面旗舰展台：A 面面向供应商——「扫码加入行业知识 MCP，马上连接全球客户」；B 面面向海外买家——「扫码加入行业知识 MCP，马上连接真实工厂」。一个入口，双向精准直连。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -102,9 +94,10 @@ export default {
       async init() {
         await ctx.text.loadFonts();
 
-        // Pure seamless museum cyclorama background (ShadowMaterial floor blends 100% seamlessly -> ZERO horizon split!)
-        scene.background = new THREE.Color(0xf5f3ee);
-        scene.fog = new THREE.Fog(0xf5f3ee, 3.2, 7.0);
+        // Pure seamless warm-alabaster gallery cyclorama (calibrated to Luma ~224)
+        scene.background = GALLERY_COLORS.backdropFogColor.clone();
+        scene.fog = new THREE.Fog(GALLERY_COLORS.backdropFogColor, 3.6, 8.5);
+        scene.add(buildSeamlessGalleryDome(16).mesh);
 
         envTex = createWhiteGalleryEnv(ctx.gfx.renderer);
         scene.environment = envTex;
@@ -221,7 +214,7 @@ export default {
             dragStartY = ny;
             baseYaw = targetYaw;
             basePitch = targetPitch;
-            return true;
+            return 'drag';
           }
           return false;
         }
@@ -236,9 +229,10 @@ export default {
           return true;
         }
         if (type === 'up') {
+          const wasMoved = moved;
           dragging = false;
           moved = false;
-          return true;
+          return wasMoved;
         }
         return false;
       },
@@ -395,7 +389,7 @@ export default {
         overlay.redraw(beat, beatReveal, dossierTab);
       },
 
-      render(outTarget) {
+      render(outTarget, st, info) {
         const renderer = ctx.gfx.renderer;
         camera.aspect = outTarget.width / Math.max(1, outTarget.height);
         camera.updateProjectionMatrix();
@@ -406,12 +400,13 @@ export default {
         renderer.clear(true, true, false);
         renderer.render(scene, camera);
 
-        // Composite crisp 2D Swiss editorial overlay on top
-        const prevAuto = renderer.autoClear;
-        renderer.autoClear = false;
-        renderer.clearDepth();
-        renderer.render(overlay.scene, overlay.cam);
-        renderer.autoClear = prevAuto;
+        if (!info?.overlayAfterPost) {
+          overlay?.drawTo(renderer, outTarget, false);
+        }
+      },
+
+      renderOverlay(gradedTarget) {
+        overlay?.drawTo(ctx.gfx.renderer, gradedTarget, true);
       },
 
       resize() {}

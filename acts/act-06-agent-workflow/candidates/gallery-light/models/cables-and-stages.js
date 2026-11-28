@@ -42,16 +42,15 @@ function mulberry32(seed) {
 export function buildFloatingCables(mats, heroCore, plugLabelTextures) {
   const root = new THREE.Group();
 
-  // Outer 3D spatial anchor points radiating freely off-frame in 3D space (up, down, left, right, deep back)
-  // Index order matches heroCore.socketDefs:
-  // 0 Enterprise (Left), 1 ChatGPT (Back-Left), 2 Claude (Right-Center HERO!), 3 WorkBuddy (Back-Right), 4 AWS Quick (Right-Up), 5 豆包工作 (Right-Down)
+  // Outer 3D spatial anchor points radiating freely off-frame BELOW the top header band (zero headline crossing!)
+  // 0 Enterprise (Left), 1 ChatGPT (Upper-Back-Left), 2 Claude (Right-Center), 3 WorkBuddy (Upper-Back-Right), 4 QoderWork (Right-Mid), 5 豆包工作 (Right-Down)
   const outerAnchors = [
-    new THREE.Vector3(-0.78, -0.06, 0.14), // 0 Enterprise thicker dark cable sweeping left-down
-    new THREE.Vector3(-0.42, 0.34, -0.68), // 1 ChatGPT arching upper-back-left
+    new THREE.Vector3(-0.78, -0.08, 0.14), // 0 Enterprise thicker dark cable sweeping left-down
+    new THREE.Vector3(-0.68, 0.06, -0.48), // 1 ChatGPT arching back-left cleanly below headline
     new THREE.Vector3(0.76, -0.05, 0.22), // 2 Claude sweeping heroically out to right-front
-    new THREE.Vector3(0.46, 0.36, -0.64), // 3 WorkBuddy arching upper-back-right
-    new THREE.Vector3(0.74, 0.26, -0.34), // 4 AWS Quick arching upper-right
-    new THREE.Vector3(0.72, -0.24, 0.34) // 5 豆包工作 sweeping lower-right
+    new THREE.Vector3(0.68, 0.06, -0.48), // 3 WorkBuddy arching back-right cleanly below headline
+    new THREE.Vector3(0.76, 0.04, -0.22), // 4 QoderWork arching right-mid below headline
+    new THREE.Vector3(0.72, -0.22, 0.30) // 5 豆包工作 sweeping lower-right
   ];
 
   // Foreground out-of-focus bokeh cable sweeping across lower foreground during Beat 0 macro shot (0..1.6s)
@@ -221,9 +220,9 @@ export function buildFloatingCables(mats, heroCore, plugLabelTextures) {
       if (qKey !== c.lastKey) {
         c.lastKey = qKey;
         const targetAnchor = c.anchor.clone();
-        // During Beat 3 backlit up-shot, lift outer cables slightly upward so they radiate dramatically upward out of silhouette!
-        if (isBacklitUp) targetAnchor.y += 0.22;
-        else if (beat === 3) targetAnchor.y += topY * 0.55;
+        // During Beat 3 exploded view, sweep outer cables cleanly outward/horizontally so ZERO cable crosses the headline!
+        if (isBacklitUp) targetAnchor.y = Math.min(targetAnchor.y + 0.04, 0.06);
+        else if (beat === 3) targetAnchor.y = Math.min(targetAnchor.y + topY * 0.22, 0.06);
 
         tmpMid1.set(
           tmpTail.x + c.sd.dir.x * 0.11,
@@ -231,7 +230,7 @@ export function buildFloatingCables(mats, heroCore, plugLabelTextures) {
           tmpTail.z + c.sd.dir.z * 0.11
         );
         tmpMid2.lerpVectors(tmpMid1, targetAnchor, 0.55);
-        tmpMid2.y += 0.04;
+        tmpMid2.y += beat === 3 ? -0.01 : 0.015;
 
         c.curve = new THREE.CatmullRomCurve3([tmpTail.clone(), tmpMid1.clone(), tmpMid2.clone(), targetAnchor]);
         c.cableMesh.geometry.dispose();
@@ -448,35 +447,35 @@ export function buildVolumetricFilterStage(mats, cards) {
     return c;
   });
 
-  // --- Shot 4 Finale: SOLE FLOATING WINNER PAIR (Zero ground!) at z = 1.62 + 3-Line White Card ---
-  const winnerWorldPos = new THREE.Vector3(-0.075, -0.012, 1.62);
+  // --- Shot 4 Finale: SOLE FLOATING WINNER PAIR (Zero ground, cleanly separated!) at z = 1.62 + 3-Line White Card ---
+  const winnerWorldPos = new THREE.Vector3(-0.118, -0.012, 1.62);
   const winnerGroup = new THREE.Group();
   winnerGroup.position.copy(winnerWorldPos);
   winnerGroup.visible = false;
   root.add(winnerGroup);
 
-  // Delicate levitating pale-gold halo ring cradling the floating pair (NO heavy table!)
-  const cradleRing = new THREE.Mesh(new THREE.TorusGeometry(0.080, 0.0020, 12, 64), mats.champagneBright);
+  // Delicate levitating pale-gold halo ring cradling the floating pair (sized cleanly clear of Answer Card!)
+  const cradleRing = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.0020, 12, 64), mats.champagneBright);
   cradleRing.rotation.x = Math.PI / 2;
-  cradleRing.position.y = -0.042;
+  cradleRing.position.y = -0.044;
   winnerGroup.add(cradleRing);
 
-  const cradleOuter = new THREE.Mesh(new THREE.TorusGeometry(0.094, 0.0009, 10, 64), mats.champagne);
+  const cradleOuter = new THREE.Mesh(new THREE.TorusGeometry(0.100, 0.0009, 10, 64), mats.champagne);
   cradleOuter.rotation.x = Math.PI / 2;
-  cradleOuter.position.y = -0.046;
+  cradleOuter.position.y = -0.048;
   winnerGroup.add(cradleOuter);
 
-  const heroBottle = buildWatermelonDropperBottle(mats, 0.96);
-  heroBottle.position.set(-0.034, -0.038, 0.006);
+  const heroBottle = buildWatermelonDropperBottle(mats, 0.90);
+  heroBottle.position.set(-0.056, -0.036, 0.010);
   winnerGroup.add(heroBottle);
 
-  const heroFactory = buildSourceFactoryMiniature(mats, 0.90);
-  heroFactory.position.set(0.036, -0.034, -0.006);
+  const heroFactory = buildSourceFactoryMiniature(mats, 0.86);
+  heroFactory.position.set(0.044, -0.034, -0.008);
   winnerGroup.add(heroFactory);
 
   // THE ONLY WHITE ANSWER CARD hovering cleanly on the right of Winner Pair
-  const answerCard = makeHdrPlane(cards.answerCardTexture, 0.31, 0.145, 1.24, 0);
-  answerCard.mesh.position.set(0.145, 0.008, 1.60);
+  const answerCard = makeHdrPlane(cards.answerCardTexture, 0.30, 0.140, 1.24, 0);
+  answerCard.mesh.position.set(0.142, 0.006, 1.60);
   answerCard.mesh.renderOrder = 14;
   root.add(answerCard.mesh);
 
@@ -504,15 +503,15 @@ export function buildVolumetricFilterStage(mats, cards) {
 
     heroCore.traceMats.forEach((m) => (m.opacity = 0));
 
-    // --- SHOT 1 (0.0 – 2.5s): Prompt Capsule glides smoothly in from upper-right -> centered cleanly below header ---
-    const flyU = easeOutCubic(clamp01(since1 / 1.9));
+    // --- SHOT 1 (0.0 – 1.0s): Prompt Capsule glides smoothly in from upper-right ---
+    const flyU = easeOutCubic(clamp01(since1 / 0.80));
     const promptPos = new THREE.Vector3(
       THREE.MathUtils.lerp(0.24, 0.0, flyU),
       THREE.MathUtils.lerp(0.11, 0.072, flyU),
       THREE.MathUtils.lerp(-0.14, 0.02, flyU)
     );
-    const capFadeOut = clamp01((since1 - 2.35) / 0.25);
-    const capAlpha = easeOutCubic(clamp01(since1 / 0.4)) * (1 - capFadeOut) * beatVis;
+    const capFadeOut = clamp01((since1 - 0.92) / 0.18);
+    const capAlpha = easeOutCubic(clamp01(since1 / 0.25)) * (1 - capFadeOut) * beatVis;
     promptCapsules.forEach((c, i) => {
       const show = i === activeAgentIdx && capAlpha > 0.01;
       c.mesh.visible = show;
@@ -523,11 +522,11 @@ export function buildVolumetricFilterStage(mats, cards) {
       }
     });
 
-    // --- SHOT 2 (2.4 – 4.5s): 4 Metal Tokens split cleanly below header & plunge into Chip Top + Circuit Dive Tunnel ---
+    // --- SHOT 2 (0.95 – 1.85s): 4 Metal Tokens split & plunge into Chip Top + Circuit Dive Tunnel ---
     tokens.forEach((tk, idx) => {
-      const tStart = 2.45 + idx * 0.26;
-      const tDrop = clamp01((since1 - tStart) / 0.85);
-      const show = since1 >= tStart && since1 <= 4.4 && beatVis > 0.1;
+      const tStart = 0.95 + idx * 0.11;
+      const tDrop = clamp01((since1 - tStart) / 0.48);
+      const show = since1 >= tStart && since1 <= 1.85 && beatVis > 0.1;
       tk.group.visible = show;
       if (show) {
         if (tDrop < 0.45) {
@@ -544,33 +543,32 @@ export function buildVolumetricFilterStage(mats, cards) {
           tk.group.scale.setScalar(Math.max(0.01, (1 - u * 0.85) * 0.9));
         }
       }
-      const lit = clamp01((since1 - (tStart + 0.65)) / 0.22);
+      const lit = clamp01((since1 - (tStart + 0.35)) / 0.15);
       heroCore.traceMats[idx].opacity = lit * beatVis * 0.95;
     });
 
-    // Golden Circuit Dive Tunnel flash as camera plunges through chip (3.65s .. 4.75s)
-    const divePhase = clamp01((since1 - 3.65) / 1.05);
-    const tunnelAlpha = since1 > 3.65 && since1 < 4.80 ? Math.sin(divePhase * Math.PI) * 0.72 * beatVis : 0;
+    // Golden Circuit Dive Tunnel flash as camera plunges through chip (1.45s .. 2.0s)
+    const divePhase = clamp01((since1 - 1.45) / 0.55);
+    const tunnelAlpha = since1 > 1.45 && since1 < 2.02 ? Math.sin(divePhase * Math.PI) * 0.72 * beatVis : 0;
     circuitTunnel.visible = tunnelAlpha > 0.01;
     tunnelMats.forEach((tm, idx) => {
       tm.opacity = tunnelAlpha * (0.45 + 0.55 * Math.sin(divePhase * Math.PI + idx * 0.5));
     });
 
-    // --- SHOT 3 (4.3 – 9.6s): 3D Volumetric Floating Cloud + 4 Optical Sweeps ---
-    const cloudIn = easeOutCubic(clamp01((since1 - 4.1) / 0.65));
-    const cloudOut = clamp01((since1 - 9.4) / 0.65);
+    // --- SHOT 3 (1.75 – 3.70s): 3D Volumetric Floating Cloud + 4 Optical Sweeps ---
+    const cloudIn = easeOutCubic(clamp01((since1 - 1.65) / 0.35));
+    const cloudOut = clamp01((since1 - 3.55) / 0.35);
     const cloudVis = cloudIn * (1 - cloudOut) * beatVis;
     cloudGroup.visible = cloudVis > 0.01;
 
     let activePass = 0;
     let sweepZ = 0.30;
     let sweepAlpha = 0;
-    if (since1 >= 4.5 && since1 < 9.5) {
-      const rel = since1 - 4.5;
-      const passDur = 1.25;
+    if (since1 >= 1.85 && since1 < 3.65) {
+      const rel = since1 - 1.85;
+      const passDur = 0.45;
       activePass = Math.min(4, Math.floor(rel / passDur) + 1);
       const localU = clamp01((rel - (activePass - 1) * passDur) / (passDur * 0.90));
-      // Curtain sweeps from deep ahead toward camera & through the cloud corridor!
       const passBaseZ = 0.42 + (activePass - 1) * 0.20;
       sweepZ = THREE.MathUtils.lerp(passBaseZ, passBaseZ + 0.58, localU);
       sweepAlpha = Math.sin(localU * Math.PI) * 0.36 * beatVis;
@@ -590,7 +588,7 @@ export function buildVolumetricFilterStage(mats, cards) {
       }
     });
 
-    const completedPasses = since1 >= 9.5 ? 4 : Math.max(0, activePass - 1);
+    const completedPasses = since1 >= 3.65 ? 4 : Math.max(0, activePass - 1);
 
     if (cloudGroup.visible) {
       for (let i = 0; i < vialCount; i++) {
@@ -654,8 +652,8 @@ export function buildVolumetricFilterStage(mats, cards) {
       });
     }
 
-    // --- SHOT 4 (9.2 – 13.0s): Empty Quiet Space -> Floating Sole Winner Pair + 3-Line White Card ---
-    const winT = easeOutCubic(clamp01((since1 - 9.0) / 0.85));
+    // --- SHOT 4 (3.45s+): Empty Quiet Space -> Floating Sole Winner Pair + 3-Line White Card ---
+    const winT = easeOutCubic(clamp01((since1 - 3.45) / 0.55));
     winnerGroup.visible = winT > 0.01;
     if (winnerGroup.visible) {
       winnerGroup.scale.setScalar(0.70 + 0.30 * winT);
@@ -665,18 +663,18 @@ export function buildVolumetricFilterStage(mats, cards) {
       heroFactory.rotation.y = Math.cos(t * 0.38) * 0.22;
     }
 
-    const ansT = easeOutCubic(clamp01((since1 - 9.45) / 0.70));
+    const ansT = easeOutCubic(clamp01((since1 - 3.65) / 0.50));
     answerCard.mesh.visible = ansT > 0.01;
     if (answerCard.mesh.visible) {
       answerCard.mat.opacity = ansT * beatVis;
-      answerCard.mesh.position.y = 0.008 - (1 - ansT) * 0.015;
+      answerCard.mesh.position.y = 0.006 - (1 - ansT) * 0.015;
       answerCard.mesh.quaternion.copy(camera.quaternion);
     }
 
-    // Return beam shooting back from Winner Pair to MCP Chip (10.2s .. 11.4s), then pulsing along Agent cable!
+    // Return beam shooting back from Winner Pair to MCP Chip (4.1s+), then pulsing along Agent cable!
     let returnPulseU = 0;
-    if (since1 >= 10.1) {
-      const cyc = ((since1 - 10.1) * 0.52) % 1;
+    if (since1 >= 4.1) {
+      const cyc = ((since1 - 4.1) * 0.52) % 1;
       if (cyc < 0.45) {
         returnBeamDot.visible = true;
         const u = cyc / 0.45;
@@ -709,26 +707,32 @@ export function buildVolumetricFilterStage(mats, cards) {
 export function buildGalaxyRingStage(mats, cards) {
   const root = new THREE.Group();
 
-  // Tilted Saturn-like Champagne-Gold Global Compliance Ring sweeping gracefully from lower-left to upper-right!
-  // Keeps a gentle ~18 deg slant off horizontal so it NEVER cuts vertically through the center of the lens!
+  // Graceful wide horizontal champagne-gold Global Compliance Ring encircling all 5 planets (never edge-on to camera!)
   const tiltedComplianceGroup = new THREE.Group();
-  tiltedComplianceGroup.rotation.set(Math.PI * 0.5 - 0.22, 0.28, 0.0);
+  tiltedComplianceGroup.position.set(0, -0.042, -0.02);
+  tiltedComplianceGroup.rotation.set(Math.PI * 0.5 + 0.08, 0.0, 0.0);
   root.add(tiltedComplianceGroup);
 
-  const goldOrbit = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.0028, 16, 112), mats.champagneBright);
+  const goldOrbit = new THREE.Mesh(new THREE.TorusGeometry(0.415, 0.0026, 16, 112), mats.champagneBright);
   tiltedComplianceGroup.add(goldOrbit);
 
-  const fineOrbit = new THREE.Mesh(new THREE.TorusGeometry(0.426, 0.0009, 10, 112), mats.titanium);
+  const fineOrbit = new THREE.Mesh(new THREE.TorusGeometry(0.432, 0.0009, 10, 112), mats.titanium);
   tiltedComplianceGroup.add(fineOrbit);
 
-  // 5 Large High-Precision Sculptures floating at distinct 3D heights & depths (Zero floor, zero flat disk!)
+  // 5 Large High-Precision Sculptures arranged symmetrically around MCP (ZERO occlusion of MCP, ZERO bottom cutoff!)
   const planetCoords = [
-    new THREE.Vector3(-0.27, 0.088, -0.05), // 01 Materials (Upper-Left, cleanly below top Q&A box)
-    new THREE.Vector3(0.285, 0.108, 0.14), // 02 Manufacturing (Upper-Right, generous vertical clearance above 03)
-    new THREE.Vector3(0.245, -0.122, 0.03), // 03 Brand (Lower-Right foreground, zero overlap with 02 label)
-    new THREE.Vector3(-0.28, -0.100, -0.15), // 04 Logistics (Lower-Left deeper)
-    new THREE.Vector3(0.0, 0.028, -0.32) // 05 Channels (Rear center)
+    new THREE.Vector3(-0.34, 0.058, -0.06), // 01 Materials (Upper-Left)
+    new THREE.Vector3(0.34, 0.058, -0.06), // 02 Manufacturing (Upper-Right)
+    new THREE.Vector3(0.28, -0.095, 0.08), // 03 Brand (Lower-Right, cleanly above pill bar)
+    new THREE.Vector3(-0.28, -0.095, 0.08), // 04 Logistics (Lower-Left, cleanly above pill bar)
+    new THREE.Vector3(0.0, 0.098, -0.26) // 05 Channels (Rear top-center, cleanly below Q&A strip)
   ];
+
+  // Mount the 6th Ring ("外圈：全球合规 · 贯穿全链六环") tag directly on the golden outer halo!
+  const complianceTag = makeHdrPlane(cards.outerComplianceTexture, 0.24, 0.028, 1.24, 1);
+  complianceTag.mesh.position.set(0.0, -0.118, 0.34);
+  complianceTag.mesh.renderOrder = 16;
+  root.add(complianceTag.mesh);
 
   const planetItems = RING_LINKS.map((lk, idx) => {
     const pos = planetCoords[idx];
@@ -785,6 +789,8 @@ export function buildGalaxyRingStage(mats, cards) {
     root.scale.setScalar(0.86 + 0.14 * beatVis);
     // Spin the gold ring softly around its OWN tilted ring axis (local Z) so its graceful diagonal slant never flips upright!
     goldOrbit.rotation.z = t * 0.18;
+    complianceTag.mat.opacity = beatVis;
+    complianceTag.mesh.quaternion.copy(camera.quaternion);
 
     planetItems.forEach((item, idx) => {
       const active = idx === activeIdx;

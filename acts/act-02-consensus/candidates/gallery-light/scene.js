@@ -8,33 +8,25 @@ import {
   buildWalledGardenPlaza
 } from './models/walled-garden.js';
 import { createAct2FullStageOverlay } from './textures/editorial-overlay.js';
+import { GALLERY_POST, GALLERY_COLORS, buildSeamlessGalleryDome } from '../../../../core/style/gallery-theme.js';
 import videoUrl from './textures/jackma-1995.mp4';
 import posterUrl from './textures/jackma-1995-poster.jpg';
 
 export default {
   id: 'act-02-consensus',
-  title: 'Act 02 · 建立共识（1995 黄页 → App 围墙 → AI 破局）',
+  title: '从 1995 黄页到 AI 破局',
   enterWith: 'fade',
   transitionDur: 0.85,
-  post: {
-    bloom: 0.025,
-    threshold: 1.25,
-    exposure: 1.03,
-    chromatic: 0.0003,
-    halation: 0.0,
-    vignette: 0.05,
-    grain: 0.003,
-    tonemap: 'agx'
-  },
+  post: GALLERY_POST,
   beats: [
     { dur: 1.15, hold: 10.5, page: 'M02-A' },
     { dur: 3.00, hold: 6.5, page: 'M02-B' }, // Cinematic 3-phase: Open Apps -> AI Core arrives & links -> Walls erupt!
     { dur: 1.35, hold: 6.5, page: 'M03' }
   ],
   notes: [
-    '【M02-A 1995 历史起点】31 年前，马云推广「中国黄页」，试图把中国企业送上信息高速公路，解决的是「信息不通」。31 年过去，信息高速公路早已建成，现在反而是信息爆炸的时代，痛点变为从海量信息中辨别有效信息。（点击纪录片画框可随时开关 38s–48s 原声）',
-    '【M02-B 2026 App 集体筑墙】今天我们习惯了淘宝、京东、美团、小红书、亚马逊、eBay、Yelp、LinkedIn 这些超级 App 入口。但当 AI 来到中央试图帮用户打通服务时，旧互联网高速公路却在每个 App 周围迅速筑起了高墙——国内 155 款 App 集体拒绝豆包手机助手，欧美各大巨头全面封堵未授权 Agent，仅 Yelp 等走向付费数据授权。',
-    '【M03 封闭是暂时的 · 展示经济将被推翻】为什么集体筑墙？因为过去 30 年互联网经济建立在「展示、入口与消费者心智影响」之上。但封闭注定是暂时的——豆包正在自建体系、Meta 计划自建商城，消费者的 AI Bot 正跃升到围墙之上，成为第二大脑。'
+    '31 年前，马云推广「中国黄页」，试图把中国企业送上信息高速公路，解决的是「信息不通」。31 年过去，信息高速公路早已建成，现在反而是信息爆炸的时代，痛点变为从海量信息中辨别有效信息。（点击纪录片画框可随时开关原声）',
+    '今天我们习惯了淘宝、京东、美团、小红书、亚马逊、eBay、Yelp、LinkedIn 这些超级 App 入口。但当 AI 来到中央试图帮用户打通服务时，旧互联网高速公路却在每个 App 周围迅速筑起了高墙——国内 155 款 App 集体拒绝豆包手机助手，欧美各大巨头全面封堵未授权 Agent，仅 Yelp 等走向付费数据授权。',
+    '为什么集体筑墙？因为过去 30 年互联网经济建立在「展示、入口与消费者心智影响」之上。但封闭注定是暂时的——豆包正在自建体系、Meta 计划自建商城，消费者的 AI Bot 正跃升到围墙之上，成为第二大脑。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -92,7 +84,7 @@ export default {
       if (!videoEl || ctx.headless) return;
       videoEl.loop = true;
       videoEl.volume = 1.0;
-      const wantMuted = userMutedVideo || Boolean(ctx.audio?.isMuted?.());
+      const wantMuted = userMutedVideo || Boolean(ctx.audio?.muted);
       videoEl.muted = wantMuted;
       videoMuted = wantMuted;
       const p = videoEl.play();
@@ -109,7 +101,7 @@ export default {
 
     function unlockAudioOnGesture() {
       if (!videoEl || ctx.headless || !inBeat0 || userMutedVideo) return;
-      if (ctx.audio?.isMuted?.()) return;
+      if (ctx.audio?.muted) return;
       if (videoEl.muted || videoEl.paused) {
         videoEl.muted = false;
         videoMuted = false;
@@ -132,8 +124,9 @@ export default {
       async init() {
         await ctx.text.loadFonts();
 
-        scene.background = new THREE.Color(0xf1efe9);
-        scene.fog = new THREE.Fog(0xf1efe9, 1.45, 3.3);
+        scene.background = GALLERY_COLORS.backdropFogColor.clone();
+        scene.fog = new THREE.Fog(GALLERY_COLORS.backdropFogColor, 1.65, 3.6);
+        scene.add(buildSeamlessGalleryDome(12).mesh);
 
         envTex = createWhiteGalleryEnv(ctx.gfx.renderer);
         scene.environment = envTex;
@@ -176,11 +169,12 @@ export default {
 
         const mats = createAct2Materials();
 
-        // Load poster + looping HTML5 VideoTexture for 1995 documentary clip
+        // Load poster + looping HTML5 VideoTexture for 1995 documentary clip (toneMapped: false preserves crisp contrast)
         posterTex = await loadPosterTexture();
         videoScreenMat = new THREE.MeshBasicMaterial({
           map: posterTex || null,
-          color: 0xffffff
+          color: new THREE.Color(1.18, 1.18, 1.18),
+          toneMapped: false
         });
 
         if (!ctx.headless) {
@@ -208,19 +202,19 @@ export default {
           window.addEventListener('keydown', unlockAudioOnGesture, { passive: true });
         }
 
-        // Stage 1 (Centered at X = -0.95): 1995 Archival Cinema Pair (Video Vitrine + Retro China Pages CRT)
+        // Stage 1 (Centered at X = -0.95): Symmetrically aligned 1995 Archival Cinema Pair (Documentary Vitrine + Retro China Pages CRT)
         archive1995Group = new THREE.Group();
         archive1995Group.position.set(-0.95, 0, 0);
         scene.add(archive1995Group);
 
         videoVitrine = buildVideoVitrine(mats, videoScreenMat);
-        videoVitrine.group.position.set(-0.088, 0, 0.005);
-        videoVitrine.group.rotation.y = 0.14;
+        videoVitrine.group.position.set(-0.094, 0, 0.0);
+        videoVitrine.group.rotation.y = 0.11;
         archive1995Group.add(videoVitrine.group);
 
         retroTerminal = buildRetroChinaPagesTerminal(mats);
-        retroTerminal.group.position.set(0.088, 0, -0.008);
-        retroTerminal.group.rotation.y = -0.18;
+        retroTerminal.group.position.set(0.094, 0, 0.0);
+        retroTerminal.group.rotation.y = -0.11;
         archive1995Group.add(retroTerminal.group);
 
         // Stage 2 (Centered at X = 0.0): Full-Stage Walled-Garden App Plaza + AI Core + Rising Fortress Walls!
@@ -237,6 +231,15 @@ export default {
         orbitYaw = targetYaw = 0;
         orbitPitch = targetPitch = 0;
         hoveredAppIdx = -1;
+        selectedAppIdx = -1;
+      },
+
+      leave() {
+        inBeat0 = false;
+        clearTimeout(activeWatchdog);
+        if (videoEl && !videoEl.paused) {
+          videoEl.pause();
+        }
       },
 
       pointer(type, nx, ny, s) {
@@ -252,7 +255,7 @@ export default {
         }
 
         if (type === 'down') {
-          // Capture drag in central 3D exhibition band (leaving top header & outer edges for click-to-advance!)
+          // Capture drag in central 3D exhibition band (pure tap on empty space still advances slide!)
           if (nx > -0.78 && nx < 0.78 && ny > -0.68 && ny < 0.48) {
             dragging = true;
             moved = false;
@@ -260,31 +263,41 @@ export default {
             dragStartY = ny;
             baseYaw = targetYaw;
             basePitch = targetPitch;
-            return true;
+            return 'drag';
           }
           return false;
         }
 
         if (type === 'move' && dragging) {
           if (Math.hypot(nx - dragStartX, ny - dragStartY) > 0.014) moved = true;
-          targetYaw = THREE.MathUtils.clamp(baseYaw + (nx - dragStartX) * 1.15, -0.92, 0.92);
+          targetYaw = THREE.MathUtils.clamp(baseYaw - (nx - dragStartX) * 1.15, -0.92, 0.92);
           targetPitch = THREE.MathUtils.clamp(basePitch + (ny - dragStartY) * 0.36, -0.14, 0.32);
           return true;
         }
 
         if (type === 'up') {
+          let handled = moved;
           if (dragging && !moved) {
             raycaster.setFromCamera(new THREE.Vector2(nx, ny), camera);
             if (videoVitrine && s.beat === 0) {
               const vHits = raycaster.intersectObject(videoVitrine.screenMesh, false);
-              if (vHits.length > 0) toggleVideoAudio();
+              if (vHits.length > 0) {
+                toggleVideoAudio();
+                handled = true;
+              }
             }
             if (plaza && s.beat >= 1) {
               const aHits = raycaster.intersectObjects(plaza.raycastTargets, false);
-              if (aHits.length > 0) selectedAppIdx = aHits[0].object.userData.appIndex;
+              if (aHits.length > 0) {
+                const hitIdx = aHits[0].object.userData.appIndex;
+                selectedAppIdx = selectedAppIdx === hitIdx ? -1 : hitIdx;
+                handled = true;
+              }
             }
           }
           dragging = false;
+          moved = false;
+          return handled;
         }
         return false;
       },
@@ -296,7 +309,7 @@ export default {
         if (videoEl && !ctx.headless && s.dt > 0) {
           inBeat0 = s.beat === 0;
           if (inBeat0) {
-            const globalMuted = Boolean(ctx.audio?.isMuted?.());
+            const globalMuted = Boolean(ctx.audio?.muted);
             if (videoEl.paused) {
               ensureVideoPlayback();
             } else if (globalMuted && !videoEl.muted) {
@@ -325,6 +338,7 @@ export default {
         const k2 = s.k(2, 0, 1.05, ctx.ease.inOutCubic);
 
         retroTerminal.updateScreen(s.sceneTime);
+        videoVitrine?.setAudioState?.(!videoMuted && videoReady);
 
         const beat1Elapsed = s._since[1] >= 0 ? s._since[1] : 0;
         const activeApp = hoveredAppIdx >= 0 ? hoveredAppIdx : selectedAppIdx;
@@ -372,7 +386,7 @@ export default {
         overlay.update(s.beat, activeReveal, shownApp, videoMuted || !videoReady, phaseTag);
       },
 
-      render(target) {
+      render(target, st, info) {
         camera.aspect = target.width / Math.max(1, target.height);
         camera.updateProjectionMatrix();
 
@@ -383,7 +397,13 @@ export default {
         renderer.clear(true, true, false);
         renderer.render(scene, camera);
 
-        overlay?.render(renderer, target);
+        if (!info?.overlayAfterPost) {
+          overlay?.drawTo(renderer, target, false);
+        }
+      },
+
+      renderOverlay(gradedTarget) {
+        overlay?.drawTo(ctx.gfx.renderer, gradedTarget, true);
       },
 
       resize() {}

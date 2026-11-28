@@ -172,7 +172,7 @@ function createSchemeCard(scheme, idx) {
   g.fillText(scheme.focus, pad + 330, pad + 92);
   g.fillStyle = 'rgba(200, 210, 224, 0.75)';
   g.font = `600 28px ${FONT_SANS}`;
-  g.fillText(`组合 ${idx + 1} / 3 · 示例数据`, pad + 54, pad + 162);
+  g.fillText(`组合 ${idx + 1} / 3`, pad + 54, pad + 162);
 
   // 组合：四条线各选一家
   const comboY = pad + 270;

@@ -20,27 +20,27 @@ export const OLD_LISTINGS = [
 ];
 
 export const DATA_CARDS = [
-  { code: 'WM-0418', title: '清新西瓜香精', rows: ['甜瓜醛 未检出', 'GC-MS 指纹', '陶瓷芯实测'] },
-  { code: 'SH-2207', title: 'PCTG 壳料', rows: ['耐柑橘烯', '色板与打样', '模具周期'] },
+  { code: 'WM-0418', title: '清新西瓜香精', rows: ['甜瓜醛 未检出', 'GC-MS 特征峰', '陶瓷芯实测'] },
+  { code: 'SH-2207', title: 'PCTG 壳料', rows: ['耐柑橘萜烯', '色板与打样', '模具周期'] },
   { code: 'BT-0400', title: '400 mAh 电池', rows: ['UN38.3', '放电曲线', '安全数据表'] },
-  { code: 'CC-0800', title: '0.8Ω 陶瓷芯', rows: ['还原度', '口数寿命', '漏液测试'] },
+  { code: 'CC-1200', title: '1.2Ω 陶瓷芯', rows: ['还原度', '口数寿命', '漏液测试'] },
   { code: 'PB-1103', title: '方案板 PCB', rows: ['输出功率', '防干烧', '认证'] },
   { code: 'OEM-B', title: '代工厂产线', rows: ['日产能', '起订量', '交期'] }
 ];
 export const MATCH_CARD = 0; // 客户 Agent 这次问的是西瓜香精
 
-// 三步走（第 2–5 拍角落的「阶段收入 / 衡量」与第 5 拍的三层平台共用）
+// 商业演进三阶段（与第 10–11 幕执行路线区隔命名）
 export const STAGES = [
   {
     name: 'AI 时代的黄页',
     sub: '被 AI 找到、读懂',
-    income: '查询 / 订阅（示例 0.1 元/次）',
+    income: '查询 / 订阅 · 0.1 元/次',
     metric: '查询次数'
   },
   {
     name: 'AI 时代的商城',
     sub: '降低对话成本 · 提高协同效率',
-    income: '通用 Agent / AI 平台付费授权 · 企业 AI 部署 · 曝光评估',
+    income: 'AI 平台付费数据授权 · 企业 AI 部署',
     metric: '谈成的协作'
   },
   {

@@ -22,14 +22,14 @@ export const STD_CARD = {
   rows: ['来源：企业主动登记', '依据：公开法规与标准', '检测：公开检测报告']
 };
 
-// 第 3 拍：借用第七幕的一个示例问题
-export const QUESTION = '2 万支，15 天能交吗？';
-export const ANSWER = '可以 · 第 15 天交付';
+// 第 3 拍：与第七幕一致的交付核验案例
+export const QUESTION = '10 万支，42 天能交吗？';
+export const ANSWER = '可以 · 第 42 天交付';
 
 export const RULES = [
   { no: '01', name: '明确开放', line: '只提供明确开放、法律允许的信息' },
   { no: '02', name: '零触碰机密', line: '绝不涉及商业机密与研发技术' },
-  { no: '03', name: '治理壁垒', line: '专注整理难度极大的公开与挖掘信息' }
+  { no: '03', name: '治理壁垒', line: '专注整理难度极大的公开标准信息' }
 ];
 
-export const CORE_LINE = '数据安全，是我们发展的核心与必要性';
+export const CORE_LINE = '数据安全，是全行业放心接入的根本前提';

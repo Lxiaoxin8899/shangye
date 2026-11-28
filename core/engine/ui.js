@@ -5,10 +5,10 @@ export function createUI(rootEl) {
     style.id = styleId;
     style.textContent = `
       #ui { position: fixed; inset: 0; pointer-events: none; z-index: 20; font-family: "Noto Sans SC", "Inter", system-ui, sans-serif; color: #eaf1fb; }
-      #ui .ui-loader { position: fixed; inset: 0; background: #05070c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; pointer-events: auto; transition: opacity 0.35s ease; }
-      #ui .ui-loader-bar { width: 260px; height: 2px; background: rgba(255,255,255,0.14); overflow: hidden; }
-      #ui .ui-loader-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #94acbf, #c5d1dc); transition: width 0.14s linear; }
-      #ui .ui-loader-label { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(234,241,251,0.68); }
+      #ui .ui-loader { position: fixed; inset: 0; background: #f1efe9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; pointer-events: auto; transition: opacity 0.35s ease; }
+      #ui .ui-loader-bar { width: 280px; height: 3px; background: rgba(24,28,36,0.12); border-radius: 2px; overflow: hidden; }
+      #ui .ui-loader-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #9a6d38, #c89d58); transition: width 0.14s linear; }
+      #ui .ui-loader-label { font-size: 13px; letter-spacing: 0.08em; color: rgba(24,28,36,0.72); font-weight: 500; }
       #ui .ui-notes { position: fixed; left: 24px; right: 24px; bottom: 20px; max-width: 840px; margin: 0 auto; background: rgba(8,12,20,0.88); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(14px); border-radius: 10px; padding: 14px 18px; pointer-events: auto; font-size: 14px; line-height: 1.65; }
       #ui .ui-notes-head { font-size: 11px; letter-spacing: 0.12em; color: #c9d3de; margin-bottom: 6px; display: flex; justify-content: space-between; }
       #ui .ui-overlay { position: fixed; inset: 0; background: rgba(5,7,12,0.92); backdrop-filter: blur(18px); padding: 36px; overflow-y: auto; pointer-events: auto; }
@@ -36,7 +36,7 @@ export function createUI(rootEl) {
   let popupWin = null;
   const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(`webgl-deck-notes/${location.pathname}`) : null;
 
-  function showLoader(label = 'Compiling WebGL2 Shaders') {
+  function showLoader(label = '正在初始化三维场景…') {
     if (loaderEl) return;
     loaderEl = document.createElement('div');
     loaderEl.className = 'ui-loader';
@@ -81,7 +81,7 @@ export function createUI(rootEl) {
       notesEl.innerHTML = `
         <div class="ui-notes-head">
           <span>${info.index + 1} / ${info.total} · ${info.title}</span>
-          <span>Beat ${info.beat + 1} / ${info.beats}</span>
+          <span>第 ${info.beat + 1} / ${info.beats} 拍</span>
         </div>
         <div>${info.note || '（本拍暂无演讲者备注）'}</div>
       `;
@@ -90,7 +90,7 @@ export function createUI(rootEl) {
     if (popupWin && !popupWin.closed) {
       const box = popupWin.document.getElementById('note-body');
       if (box) {
-        box.innerHTML = `<h3 style="margin:0 0 8px;color:#c9d3de">${info.index + 1}/${info.total} · ${info.title} (Beat ${info.beat + 1}/${info.beats})</h3><p style="font-size:20px;line-height:1.7">${info.note || '（暂无备注）'}</p>`;
+        box.innerHTML = `<h3 style="margin:0 0 8px;color:#c9d3de">${info.index + 1}/${info.total} · ${info.title}（第 ${info.beat + 1}/${info.beats} 拍）</h3><p style="font-size:20px;line-height:1.7">${info.note || '（暂无备注）'}</p>`;
       }
     }
   }
@@ -115,7 +115,7 @@ export function createUI(rootEl) {
       return;
     }
     popupWin.document.write(
-      `<!doctype html><meta charset="utf-8"><title>Speaker Notes</title><body style="margin:0;padding:28px;background:#080c14;color:#eaf1fb;font-family:system-ui,sans-serif"><div id="note-body"></div></body>`
+      `<!doctype html><meta charset="utf-8"><title>演讲者备注</title><body style="margin:0;padding:28px;background:#080c14;color:#eaf1fb;font-family:system-ui,sans-serif"><div id="note-body"></div></body>`
     );
     popupWin.document.close();
     syncNotes(info);
@@ -127,9 +127,13 @@ export function createUI(rootEl) {
       overviewEl = null;
       return false;
     }
+    if (helpEl) {
+      helpEl.remove();
+      helpEl = null;
+    }
     overviewEl = document.createElement('div');
     overviewEl.className = 'ui-overlay';
-    overviewEl.innerHTML = `<div style="max-width:1320px;margin:0 auto;display:flex;justify-content:space-between;align-items:center"><strong>全片总览（O 关闭 · 点击任意幕跳转）</strong><span style="opacity:.65;font-size:12px">${scenes.length} 幕</span></div>`;
+    overviewEl.innerHTML = `<div style="max-width:1320px;margin:0 auto;display:flex;justify-content:space-between;align-items:center"><strong>全片总览（O 或 Esc 关闭 · 点击任意幕跳转）</strong><span style="opacity:.65;font-size:12px">${scenes.length} 幕</span></div>`;
     const grid = document.createElement('div');
     grid.className = 'ui-grid';
     overviewEl.appendChild(grid);
@@ -159,7 +163,8 @@ export function createUI(rootEl) {
       }
       const meta = document.createElement('div');
       meta.className = 'ui-card-meta';
-      meta.innerHTML = `<span>${String(idx + 1).padStart(2, '0')} · ${sc.title}</span><span style="opacity:.55">${sc.beats.length}p</span>`;
+      const cleanTitle = String(sc.title || sc.id).replace(/^Act\s*\d+\s*[·•:\-]\s*/i, '');
+      meta.innerHTML = `<span>${String(idx + 1).padStart(2, '0')} · ${cleanTitle}</span><span style="opacity:.55">${sc.beats.length} 拍</span>`;
       card.appendChild(c);
       card.appendChild(meta);
       card.addEventListener('click', () => {
@@ -180,6 +185,10 @@ export function createUI(rootEl) {
       helpEl = null;
       return false;
     }
+    if (overviewEl) {
+      overviewEl.remove();
+      overviewEl = null;
+    }
     helpEl = document.createElement('div');
     helpEl.className = 'ui-overlay';
     const rows = [
@@ -192,7 +201,8 @@ export function createUI(rootEl) {
       ['N / P', '演讲者备注栏 / 独立副屏窗口'],
       ['O', '全片缩略图总览'],
       ['. / B', '黑屏遮罩'],
-      ['? / H', '打开 / 关闭本帮助']
+      ['? / H', '打开 / 关闭本帮助'],
+      ['Esc', '关闭总览 / 帮助 / 黑屏']
     ];
     helpEl.innerHTML = `<div class="ui-help-box"><h3 style="margin:0 0 14px">快捷键与交互指南</h3>${rows
       .map(([k, d]) => `<div class="ui-help-row"><kbd>${k}</kbd><span>${d}</span></div>`)
@@ -203,6 +213,30 @@ export function createUI(rootEl) {
     });
     rootEl.appendChild(helpEl);
     return true;
+  }
+
+  function isModalOpen() {
+    return Boolean(overviewEl || helpEl);
+  }
+
+  function closeModals() {
+    let closed = false;
+    if (overviewEl) {
+      overviewEl.remove();
+      overviewEl = null;
+      closed = true;
+    }
+    if (helpEl) {
+      helpEl.remove();
+      helpEl = null;
+      closed = true;
+    }
+    if (blackoutEl) {
+      blackoutEl.remove();
+      blackoutEl = null;
+      closed = true;
+    }
+    return closed;
   }
 
   function toggleBlackout() {
@@ -227,6 +261,8 @@ export function createUI(rootEl) {
     openNotesPopup,
     toggleOverview,
     toggleHelp,
-    toggleBlackout
+    toggleBlackout,
+    isModalOpen,
+    closeModals
   };
 }

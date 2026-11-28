@@ -13,31 +13,23 @@ import {
 } from './models/industry-assets.js';
 import { buildPrecisionGlobe } from './models/precision-globe.js';
 import { createEditorialOverlay } from './textures/editorial-overlay.js';
+import { GALLERY_POST, GALLERY_COLORS, buildSeamlessGalleryDome } from '../../../../core/style/gallery-theme.js';
 
 export default {
   id: 'act-01-mcp-global',
-  title: 'Act 01 · 精准与连接（全行业 → MCP → 全球）',
+  title: '雾化产业的全球 AI 基础设施',
   enterWith: 'fade',
   transitionDur: 0.85,
-  post: {
-    bloom: 0.025,
-    threshold: 1.25,
-    exposure: 1.03,
-    chromatic: 0.0003,
-    halation: 0.0,
-    vignette: 0.05,
-    grain: 0.003,
-    tonemap: 'agx'
-  },
+  post: GALLERY_POST,
   beats: [
     { dur: 1.1, hold: 4.5, page: 'M00' },
     { dur: 1.35, hold: 5.5, page: 'M01-A' },
     { dur: 1.4, hold: 6.0, page: 'M01-B' }
   ],
   notes: [
-    '【M00 封面定调】各位好。今天我们直奔主题——分享深圳新智微科技如何建立连接全球的行业底层 AI 知识库，而其中的咽喉中枢，正是我们的「行业知识 MCP」。',
-    '【M01-A 全行业先汇入 MCP】全行业极度分散的底层实体——香精、化学单体、电芯电池、主控方案板（PCB）、烟油与电子烟整机——首先全部汇聚并精准接入 MCP 核心，完成专业治理与统一标准校准。',
-    '【M01-B 经由 MCP 直连全球】一切必须经过 MCP 这一统一中枢，再由 MCP 面向全球稳定输出，连接世界各地的客户、产业链与通用 AI，最终成为雾化领域的全球行业基础设施。'
+    '各位好。今天我们直奔主题——分享深圳新智微科技如何建立连接全球的行业底层 AI 知识库。其中的核心中枢是「行业知识 MCP」（Model Context Protocol，即模型上下文协议，可理解为 AI 时代的通用标准接口，类似 AI 世界的 USB-C）。',
+    '全行业极度分散的底层实体——香精、化学单体、电芯电池、主控方案板（PCB）、烟油与电子烟整机——首先全部汇聚并精准接入 MCP 核心，完成专业治理与统一标准校准。',
+    '一切必须经过 MCP 这一统一中枢，再由 MCP 面向全球稳定输出，连接世界各地的客户、产业链与通用 AI，最终成为雾化领域的全球行业基础设施。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -57,6 +49,7 @@ export default {
 
     // Restrained orbit interaction on right-side 3D exhibition stage
     let dragging = false;
+    let moved = false;
     let dragStartX = 0;
     let dragStartY = 0;
     let orbitYaw = 0;
@@ -72,8 +65,9 @@ export default {
       async init() {
         await ctx.text.loadFonts();
 
-        scene.background = new THREE.Color(0xf1efe9);
-        scene.fog = new THREE.Fog(0xf1efe9, 1.20, 2.85);
+        scene.background = GALLERY_COLORS.backdropFogColor.clone();
+        scene.fog = new THREE.Fog(GALLERY_COLORS.backdropFogColor, 1.35, 3.2);
+        scene.add(buildSeamlessGalleryDome(10).mesh);
 
         envTex = createWhiteGalleryStudioEnv(ctx.gfx.renderer);
         scene.environment = envTex;
@@ -212,14 +206,15 @@ export default {
           entityItems.push({ spec, pad, activeRingMat });
 
           // Stage A: Entity Pad Right Edge -> MCP Left Input Coaxial Port
-          const startA = spec.pos.clone().add(new THREE.Vector3(0.0205, 0.0022, 0));
+          const startA = spec.pos.clone().add(new THREE.Vector3(0.0205, 0.0022, idx === 0 ? -0.012 : 0));
           const endA = mcpPos.clone().add(mcpRef.inputPorts[portOrder[idx]]);
           const spanX = endA.x - startA.x;
-          const archY = idx < 3 ? 0.0125 : 0.0068;
+          const archY = idx < 3 ? 0.0115 : 0.0068;
+          const midZ1 = idx === 0 ? startA.z - 0.030 : startA.z;
           const curveA = new THREE.CubicBezierCurve3(
             startA,
-            new THREE.Vector3(startA.x + spanX * 0.36, archY, startA.z),
-            new THREE.Vector3(endA.x - spanX * 0.38, 0.0072, endA.z),
+            new THREE.Vector3(startA.x + spanX * 0.36, archY, midZ1),
+            new THREE.Vector3(endA.x - spanX * 0.34, 0.0072, idx === 0 ? endA.z - 0.024 : endA.z),
             endA
           );
           const geoA = new THREE.TubeGeometry(curveA, 56, 0.00062, 10, false);
@@ -286,6 +281,7 @@ export default {
 
       enter() {
         dragging = false;
+        moved = false;
         orbitYaw = targetYaw = 0;
         orbitPitch = targetPitch = 0;
       },
@@ -294,21 +290,26 @@ export default {
         if (type === 'down') {
           if (nx > -0.18 && ny > -0.82 && ny < 0.82) {
             dragging = true;
+            moved = false;
             dragStartX = nx;
             dragStartY = ny;
             baseYaw = targetYaw;
             basePitch = targetPitch;
-            return true;
+            return 'drag';
           }
           return false;
         }
         if (type === 'move' && dragging) {
-          targetYaw = THREE.MathUtils.clamp(baseYaw + (nx - dragStartX) * 1.25, -0.95, 0.95);
+          if (Math.hypot(nx - dragStartX, ny - dragStartY) > 0.014) moved = true;
+          targetYaw = THREE.MathUtils.clamp(baseYaw - (nx - dragStartX) * 1.15, -0.95, 0.95);
           targetPitch = THREE.MathUtils.clamp(basePitch + (ny - dragStartY) * 0.42, -0.18, 0.36);
           return true;
         }
         if (type === 'up') {
+          const wasMoved = moved;
           dragging = false;
+          moved = false;
+          return wasMoved;
         }
         return false;
       },
@@ -378,17 +379,17 @@ export default {
         const globeArcP = s.k(2, 0.32, 1.05, ctx.ease.inOutCubic);
         globe.update(globeArcP, s.sceneTime);
 
-        // 4. Camera Choreography (keeps entire 3D topology cleanly inside right 62% of viewport)
-        // Beat 0: Focused on the MCP + Globe gateway pair with the 6 entities cleanly framing the left
-        // Beat 1: Focused on the 6 High-Precision Industry Entities converging INTO MCP
+        // 4. Camera Choreography (keeps entire 3D topology cleanly inside right 62% of viewport — zero text/edge clipping!)
+        // Beat 0: Panoramic establishing view with all 6 entities, MCP hub & globe framed cleanly on the right
+        // Beat 1: Focused on the 6 High-Precision Industry Entities converging INTO MCP (globe kept cleanly out of frame)
         // Beat 2: Full panoramic view: 6 Entities -> MCP Chokepoint -> Master Bus -> Precision Globe
-        const lookX = THREE.MathUtils.lerp(0.025, -0.095, k1) + k2 * 0.040;
+        const lookX = THREE.MathUtils.lerp(-0.032, -0.102, k1) + k2 * 0.068;
         const lookY = THREE.MathUtils.lerp(0.042, 0.030, k1) + k2 * 0.012;
-        const lookZ = THREE.MathUtils.lerp(0.004, 0.008, k1) - k2 * 0.006;
+        const lookZ = THREE.MathUtils.lerp(0.002, 0.008, k1) - k2 * 0.006;
 
-        const baseDist = THREE.MathUtils.lerp(0.48, 0.60, k1) + k2 * 0.19;
-        const baseAz = THREE.MathUtils.lerp(0.16, 0.08, k1) - k2 * 0.04;
-        const baseEl = THREE.MathUtils.lerp(0.42, 0.54, k1) - k2 * 0.04;
+        const baseDist = THREE.MathUtils.lerp(0.79, 0.59, k1) + k2 * 0.21;
+        const baseAz = THREE.MathUtils.lerp(0.06, 0.05, k1) - k2 * 0.02;
+        const baseEl = THREE.MathUtils.lerp(0.46, 0.54, k1) - k2 * 0.04;
 
         const az = baseAz + orbitYaw + s.mouse.x * 0.045;
         const el = THREE.MathUtils.clamp(baseEl + orbitPitch + s.mouse.y * 0.025, 0.12, 0.85);
@@ -410,7 +411,7 @@ export default {
         overlay.update(s.beat, activeReveal, connectedCount, globeArcP > 0.6);
       },
 
-      render(target) {
+      render(target, st, info) {
         camera.aspect = target.width / Math.max(1, target.height);
         camera.updateProjectionMatrix();
 
@@ -421,7 +422,13 @@ export default {
         renderer.clear(true, true, false);
         renderer.render(scene, camera);
 
-        overlay?.render(renderer, target);
+        if (!info?.overlayAfterPost) {
+          overlay?.drawTo(renderer, target, false);
+        }
+      },
+
+      renderOverlay(gradedTarget) {
+        overlay?.drawTo(ctx.gfx.renderer, gradedTarget, true);
       },
 
       resize() {}

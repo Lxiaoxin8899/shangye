@@ -4,6 +4,7 @@ import { buildFloatingSpaceBackdrop, createCinematicDofPass } from './shaders/fl
 import { buildAct10Stage } from './models/act10-stage.js';
 import { createAct10Cards } from './textures/act10-cards.js';
 import { createAct10EditorialOverlay } from './textures/editorial-overlay.js';
+import { GALLERY_POST, GALLERY_COLORS } from '../../../../core/style/gallery-theme.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -23,26 +24,17 @@ function v3(x, y, z) {
 // 各拍机位
 const SHOT = {
   b0: { pos: v3(-0.04, 0.01, 1.0), look: v3(-0.04, -0.012, 0) },
-  b1: { pos: v3(0, 0.02, 1.1), look: v3(0, -0.012, 0), fov: 30 },
+  b1: { pos: v3(0, 0.015, 1.18), look: v3(0, -0.018, 0), fov: 30 },
   b2: { pos: v3(0, 0.045, 1.05), look: v3(0, 0.018, 0), fov: 30 },
   b3: { pos: v3(-0.02, 0.02, 0.95), look: v3(-0.02, -0.008, 0), fov: 30 }
 };
 
 export default {
   id: 'act-10-execution',
-  title: 'Act 10 · 执行路径：冷启动怎么做',
+  title: '执行路径：冷启动与壁垒闭环',
   enterWith: 'fade',
   transitionDur: 0.85,
-  post: {
-    bloom: 0.028,
-    threshold: 1.28,
-    exposure: 1.09,
-    chromatic: 0.00022,
-    halation: 0.0,
-    vignette: 0.022,
-    grain: 0.0016,
-    tonemap: 'agx'
-  },
+  post: GALLERY_POST,
   beats: [
     { dur: 2.0, hold: 8.5, page: 'M10-A' },
     { dur: 1.4, hold: 8.5, page: 'M10-B' },
@@ -52,12 +44,12 @@ export default {
     { dur: 1.6, hold: 10.0, page: 'M10-F' }
   ],
   notes: [
-    '【第 1 拍 · 第一步】宏大蓝图怎么落地？第一步非常扎实：把垂直行业数据整理、封装成标准化的行业知识 MCP。这首先是我们自己的刚需，市面上也没有现成的高质量服务。扫描件、多语言法规、单位不统一的参数表——这些苦活累活没人愿意干，而它本身就是最扎实的壁垒。',
-    '【第 2 拍 · 一库两用】建起来之后立刻一库两用：一方面深度支撑我们开发的企业定制 Agent——调香、采购、研发；另一方面即插即用，补齐通用 AI 工作工具在垂直行业的数据断层。',
-    '【第 3 拍 · 第二步】第二步，先攻制造基础。垂直越深，数据越难采、价值越大，所以我们先覆盖制造上游与配套：香精、单体、发热体、电池、塑胶、方案板，以及包装瓶盒、打样与组装。早期我们发现香精厂愿意配合，却卡在做不了复杂的烟弹表现力评估——现在由我们建立统一评价标准，协助他们完成评估。',
-    '【第 4 拍 · AI 时代的曝光渠道】还记得第三幕的 B 产品吗？用料扎实，却在旧入口里隐身。过去，它要把预算烧在行业期刊和商业媒体的版面上；现在，它凭真实性能进入 AI 时代的曝光渠道，被全球的研发和采购通过 AI 直接调用。',
-    '【第 5 拍 · 供给势能反转】早期由我们主动推进，一家一家去谈；随着客户端比例提升，供给势能会自然反转——供应商会主动把最新的资料提交上来，因为客户在这里。',
-    '【第 6 拍 · 一个循环】回头看这条路径：AI 在企业里落地，最难的是数据治理和工作链条的连通，而这恰恰是我们每天在做的事。治理好的数据，沉淀为行业知识底座；底座支撑起 AI B2B 平台，让企业之间真正连起来；接入平台的企业，又是我们企业 AI 部署的潜在客户，他们带来更多的数据和链条，回到起点。这个循环一旦转起来，就是很难被复制的壁垒，也是行业不可或缺的底层工具。'
+    '宏大蓝图怎么落地？第一步非常扎实：把垂直行业数据整理、封装成标准化的行业知识 MCP。这首先是我们自己的刚需，市面上也没有现成的高质量服务。扫描件、多语言法规、单位不统一的参数表——这些苦活累活没人愿意干，而它本身就是最扎实的壁垒。',
+    '建起来之后立刻一库两用：一方面深度支撑我们开发的企业定制 Agent——调香、采购、研发；另一方面即插即用，补齐通用 AI 工作工具在垂直行业的数据断层。',
+    '第二步，先攻制造基础。垂直越深，数据越难采、价值越大，所以我们先覆盖制造上游与配套：香精、单体、发热体、电池、塑胶、方案板，以及包装瓶盒、打样与组装。早期我们发现香精厂愿意配合，却卡在做不了复杂的烟弹表现力评估——现在由我们建立统一评价标准，协助他们完成评估。',
+    '还记得第三幕的 B 产品吗？用料扎实，却在旧入口里隐身。过去，它要把预算烧在行业期刊和商业媒体的版面上；现在，它凭真实性能进入 AI 时代的曝光渠道，被全球的研发和采购通过 AI 直接调用。',
+    '早期由我们主动推进，一家一家去谈；随着客户端比例提升，供给势能会自然反转——供应商会主动把最新的资料提交上来，因为客户在这里。',
+    '回头看这条路径：AI 在企业里落地，最难的是数据治理和工作链条的连通，而这恰恰是我们每天在做的事。治理好的数据，沉淀为行业知识底座；底座支撑起 AI B2B 平台，让企业之间真正连起来；接入平台的企业，又是我们企业 AI 部署的潜在客户，他们带来更多的数据和链条，回到起点。这个循环一旦转起来，就是很难被复制的壁垒，也是行业不可或缺的底层工具。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -73,8 +65,8 @@ export default {
     return {
       async init() {
         await ctx.text.loadFonts();
-        scene.background = new THREE.Color(0xf8f6f0);
-        scene.fog = new THREE.FogExp2(0xf8f6f0, 0.12);
+        scene.background = GALLERY_COLORS.backdropFogColor.clone();
+        scene.fog = new THREE.FogExp2(GALLERY_COLORS.backdropFogColor, 0.12);
         scene.environment = createBrightGalleryEnv(ctx.gfx.renderer);
         backdrop = buildFloatingSpaceBackdrop();
         scene.add(backdrop.group);
@@ -117,10 +109,10 @@ export default {
 
         backdrop.motes.rotation.y = t * 0.025;
 
-        // ---------- 第 1 拍：缓慢右移，跟着资料流向 MCP ----------
+        // ---------- 第 1 拍：缓慢居中，收束到居中的行业知识 MCP ----------
         const camPos = SHOT.b0.pos.clone();
         const camLook = SHOT.b0.look.clone();
-        const drift0 = easeInOutCubic((s0 - 5.0) / 4.0) * 0.12;
+        const drift0 = easeInOutCubic((s0 - 3.6) / 1.4) * 0.04;
         camPos.x += drift0;
         camLook.x += drift0;
         let fov = 30;

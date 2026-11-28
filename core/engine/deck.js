@@ -48,6 +48,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
   let curIdx = 0;
   let curBeat = 0;
   let autoplay = false;
+  let isWarming = !headless;
   let rafId = 0;
   let lastNow = performance.now();
   let globalTime = 0;
@@ -148,14 +149,16 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     renderEntry(entry, rtA, snapState);
     gfx.post(rtA.texture, rtSnapTemp, { ...postDefaults, ...(entry.def.post || {}) });
     gfx.blit(rtSnapTemp.texture, snap);
+    entry.inst.leave?.();
   }
 
   async function warmAll() {
-    if (!headless && ui) ui.showLoader('Precompiling WebGL2 Shaders & Hero Models');
+    isWarming = !headless;
+    if (!headless && ui) ui.showLoader('正在初始化三维场景与着色器…');
     for (let i = 0; i < entries.length; i++) {
       const entry = entries[i];
       if (!headless && ui) {
-        ui.updateLoader(i / Math.max(1, entries.length), `Warming ${entry.def.title || entry.def.id} (${i + 1}/${entries.length})`);
+        ui.updateLoader(i / Math.max(1, entries.length), `正在加载：${entry.def.title || entry.def.id} (${i + 1}/${entries.length})`);
       }
       gfx.park(entry.def.id, false);
       if (!entry.ready) {
@@ -168,9 +171,10 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
       if (!headless) await new Promise((r) => setTimeout(r, 0));
     }
     if (!headless && ui) {
-      ui.updateLoader(1, 'Ready');
+      ui.updateLoader(1, '准备就绪');
       ui.hideLoader();
     }
+    isWarming = false;
     parseHashAndJump(false);
     syncParking();
   }
@@ -190,15 +194,22 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     return st;
   }
 
-  function setDeterministicState(sceneIdx, beatIdx = 0, beatSeconds = 0) {
-    curIdx = Math.max(0, Math.min(entries.length - 1, sceneIdx));
+  function setDeterministicState(sceneIdx, beatIdx = 0, beatSeconds = 0, { skipEnter = false } = {}) {
+    const prevIdx = curIdx;
+    const nextIdx = Math.max(0, Math.min(entries.length - 1, sceneIdx));
+    if (prevIdx !== nextIdx) {
+      entries[prevIdx]?.inst.leave?.();
+    }
+    curIdx = nextIdx;
     state = stateAt(curIdx, beatIdx, beatSeconds);
     curBeat = state.beat;
     activeTransition = null;
     globalTime = state.sceneTime;
     gfx.time = state.time = globalTime;
     syncParking();
-    entries[curIdx].inst.enter?.();
+    if (!skipEnter || prevIdx !== curIdx) {
+      entries[curIdx].inst.enter?.();
+    }
     if (ui) ui.syncNotes(getNotesPayload());
     updateHash();
   }
@@ -217,6 +228,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
         ? entries[nextIdx].def.enterWith || 'fade'
         : entries[fromIdx].def.enterWith || 'fade';
 
+    entries[fromIdx].inst.leave?.();
     curIdx = nextIdx;
     state = stateAt(nextIdx, targetBeat);
     state.time = globalTime;
@@ -262,7 +274,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
 
   function prev() {
     if (curBeat > 0) {
-      setDeterministicState(curIdx, curBeat - 1);
+      setDeterministicState(curIdx, curBeat - 1, 0, { skipEnter: true });
       audio?.play('click', { volume: 0.18 });
       return true;
     }
@@ -397,26 +409,28 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     const canvas = gfx.canvas;
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (isWarming) return;
       audio?.unlock();
       if (e.button !== 0) return;
       const { nx, ny } = normPointer(e);
       mouse.tx = nx;
       mouse.ty = ny;
 
-      // Layer 1: Exclusive scene drag
+      // Layer 1: Exclusive scene interaction ('drag' allows tap-to-advance if not dragged/consumed on up)
       const consumed = entries[curIdx].inst.pointer?.('down', nx, ny, state);
       if (consumed) {
         capturedPointerId = e.pointerId;
         try {
           canvas.setPointerCapture(e.pointerId);
         } catch {}
-        downInfo = null;
+        downInfo = consumed === 'drag' ? { x: e.clientX, y: e.clientY, t: performance.now(), mode: 'drag' } : null;
         return;
       }
-      downInfo = { x: e.clientX, y: e.clientY, t: performance.now() };
+      downInfo = { x: e.clientX, y: e.clientY, t: performance.now(), mode: 'nav' };
     });
 
     canvas.addEventListener('pointermove', (e) => {
+      if (isWarming) return;
       const { nx, ny } = normPointer(e);
       // Layer 2: Global smooth parallax
       mouse.tx = nx;
@@ -428,14 +442,26 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
       }
     });
 
-    canvas.addEventListener('pointerup', (e) => {
+    function releaseCaptured(e, isCancel) {
       const { nx, ny } = normPointer(e);
+      const upHandled = entries[curIdx].inst.pointer?.('up', nx, ny, state);
+      capturedPointerId = null;
+      try {
+        canvas.releasePointerCapture(e.pointerId);
+      } catch {}
+      const info = downInfo;
+      downInfo = null;
+      if (!isCancel && info?.mode === 'drag' && !upHandled) {
+        const dist = Math.hypot(e.clientX - info.x, e.clientY - info.y);
+        const elapsed = performance.now() - info.t;
+        if (dist < 12 && elapsed < 600) next();
+      }
+    }
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (isWarming) return;
       if (capturedPointerId === e.pointerId) {
-        entries[curIdx].inst.pointer?.('up', nx, ny, state);
-        capturedPointerId = null;
-        try {
-          canvas.releasePointerCapture(e.pointerId);
-        } catch {}
+        releaseCaptured(e, false);
         return;
       }
       if (!downInfo) return;
@@ -454,15 +480,47 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
       }
     });
 
+    canvas.addEventListener('pointercancel', (e) => {
+      if (capturedPointerId === e.pointerId) {
+        releaseCaptured(e, true);
+      } else {
+        downInfo = null;
+      }
+    });
+
     canvas.addEventListener('contextmenu', (e) => {
       e.preventDefault();
+      if (isWarming) return;
       audio?.unlock();
       prev();
     });
 
     window.addEventListener('keydown', (e) => {
+      if (isWarming) return;
       audio?.unlock();
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Escape') {
+        if (ui?.closeModals?.()) {
+          e.preventDefault();
+        }
+        return;
+      }
+      if (ui?.isModalOpen?.()) {
+        if (e.key === 'o' || e.key === 'O') {
+          e.preventDefault();
+          ui.toggleOverview(
+            entries.map((x) => x.def),
+            curIdx,
+            snapshots,
+            gfx,
+            (idx) => transitionTo(idx, idx >= curIdx ? 1 : -1, 0)
+          );
+        } else if (e.key === '?' || e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          ui.toggleHelp();
+        }
+        return;
+      }
       switch (e.key) {
         case 'ArrowRight':
         case 'ArrowDown':

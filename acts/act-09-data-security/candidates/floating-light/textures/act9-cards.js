@@ -28,7 +28,7 @@ function makeCanvas(w, h) {
 function makeTex(canvas) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   return tex;
@@ -287,11 +287,12 @@ function createStdCard() {
   return makeTex(c);
 }
 
-// MES 屏：核对前 / 已核对（数字为示例）
+// MES 屏：核对前 / 已核对（2x 高清矢量绘制 + 16x 各向异性抗锯齿）
 function createMesScreen(checked) {
   const W = 800;
   const H = 500;
-  const { c, g } = makeCanvas(W, H);
+  const { c, g } = makeCanvas(W * 2, H * 2);
+  g.scale(2, 2);
   g.fillStyle = '#10161f';
   g.fillRect(0, 0, W, H);
   g.fillStyle = '#1a2330';
@@ -303,12 +304,12 @@ function createMesScreen(checked) {
   g.fillStyle = 'rgba(255, 255, 255, 0.55)';
   g.font = `700 24px ${FONT_SANS}`;
   g.textAlign = 'right';
-  g.fillText('企业内部系统（示例）', W - 34, 45);
+  g.fillText('企业内部系统', W - 34, 45);
   g.textAlign = 'left';
   const rows = [
-    ['产线 B', '第 3 天起空闲'],
+    ['产线 2', '第 3 周起空闲'],
     ['物料齐套', '已齐套'],
-    ['预计完工', '第 15 天']
+    ['预计完工', '第 42 天']
   ];
   rows.forEach(([k, v], i) => {
     const y = 140 + i * 96;
@@ -381,7 +382,7 @@ export function createAct9Cards() {
     rejectTag: createTag('✕ 拒收 · 来源不明', { dark: true, accent: COLOR_RED, color: '#ff9a90', W: 600, H: 120, size: 48 }),
     sealedTag: createTag('封存 · 不接入平台', { dark: true, accent: COLOR_RED, color: '#ff9a90', W: 600, H: 120, size: 48 }),
     agentTag: createTag('工厂 Agent', { accent: COLOR_FACTORY, color: '#ffffff', W: 640, H: 170, size: 52, sub: '部署在企业内部', subColor: '#9fe0bc' }),
-    questionTag: createTag(QUESTION, { dark: true, accent: COLOR_CLIENT, color: '#ffffff', W: 720, H: 170, size: 54, sub: '客户需求（示例）', subColor: '#a9c4ff' }),
+    questionTag: createTag(QUESTION, { dark: true, accent: COLOR_CLIENT, color: '#ffffff', W: 720, H: 170, size: 54, sub: '客户需求', subColor: '#a9c4ff' }),
     answerTag: createTag(`✓ ${ANSWER}`, { dark: true, accent: COLOR_FACTORY, color: '#ffffff', W: 720, H: 170, size: 54, sub: '越过红线的只有答案', subColor: '#9fe0bc' })
   };
 }

@@ -20,22 +20,14 @@ import {
   createFloatingDemandCardTextures
 } from './textures/need-hub-canvas.js';
 import { createAct4EditorialOverlay } from './textures/editorial-overlay.js';
+import { GALLERY_POST, GALLERY_COLORS, buildSeamlessGalleryDome } from '../../../../core/style/gallery-theme.js';
 
 export default {
   id: 'act-04-watermelon',
-  title: 'Act 04 · 行业深水区实证（1,000 选 1 西瓜香精 → 十一维痛点汇聚「我需要……」)',
+  title: '行业深水区：从一支香精到十一大维度',
   enterWith: 'fade',
   transitionDur: 0.85,
-  post: {
-    bloom: 0.025,
-    threshold: 1.25,
-    exposure: 1.03,
-    chromatic: 0.0003,
-    halation: 0.0,
-    vignette: 0.05,
-    grain: 0.003,
-    tonemap: 'agx'
-  },
+  post: GALLERY_POST,
   beats: [
     { dur: 1.15, hold: 5.0, page: 'M05-A' },
     { dur: 1.85, hold: 5.5, page: 'M05-B' },
@@ -45,12 +37,12 @@ export default {
     { dur: 1.40, hold: 13.5, page: 'M05-F' }
   ],
   notes: [
-    '【第 1 拍 · 1,000 种西瓜香精盲测困境】把注意力拉回电子烟研发与供应链一线。消费端是 2 选 1，而在一线研发每天面对的是 1,000 选 1——旧展示模式下，供应商只会丢出一本目录：“我有 1,000 种西瓜香精，你可以挨个拿回去盲测。”',
-    '【第 2 拍 · AI 约束穿透，只要解决问题的那 1 个材料】但研发和采购要的从来不是 1,000 个目录，而是能直接解决当前问题的那 1 个材料——例如「清新的西瓜香精，绝对不要含有甜瓜醛」。接入我们的行业底层 AI 知识库后，AI 瞬间穿透 1,000 个模糊编号，精准锁定唯一适配的标本 WM-0418。',
-    '【第 3 拍 · 空中悬浮材料标准数据流】光学细丝穿透液面，将精确有效的数据投射为悬浮空中的无边框透明卡片流——依次自动升腾展示半定量组成清单、统一气味与 GC-MS 指纹、棉芯/陶瓷芯实测，以及认证商家名称、供货周期与含税阶梯价格。',
-    '【第 4 拍 · 从单点香精拉通十一维产业空间】然而，能精准解决一支西瓜香精，还只是冰山一角。镜头拉远，整个电子烟全链条在空中同时交织悬浮着香精、烟油、发热丝、雾化器、PCB 方案板、塑胶壳体、精密模具、方案设计、电子烟整机、运输物流与海外渠道等十余个专业维度。',
-    '【第 5 拍 · 维度越多，问题越碎】每一个维度背后都有一连串棘手追问：高 VG 会否析出？网芯会否积碳？PCTG 壳料会否应力开裂？一模十六腔公差与交期多久？敏感货走哪条专线？海外选哪个合规渠道？传统模式下要跑遍十几个断层圈子。',
-    '【第 6 拍 · 万千问题，空中汇聚成同一句：「我需要……」】当底层 AI 知识库把全链维度彻底打通，十余个维度的光丝在空中直接汇聚至同一个悬浮入口——「我需要……」。全球任何客户与需求方，通过这一个通道即可问询所需的一切。'
+    '把注意力拉回电子烟研发与供应链一线。消费端是 2 选 1，而在一线研发每天面对的是 1,000 选 1——旧展示模式下，供应商只会丢出一本目录：“我有 1,000 种西瓜香精，你可以挨个拿回去盲测。”',
+    '但研发和采购要的从来不是 1,000 个目录，而是能直接解决当前问题的那 1 个材料——例如「清新的西瓜香精，绝对不要含有甜瓜醛」。接入我们的行业底层 AI 知识库后，AI 瞬间穿透 1,000 个模糊编号，精准锁定唯一适配的标本 WM-0418。',
+    '光学细丝穿透液面，将精确有效的数据投射为悬浮空中的无边框透明卡片流——依次展示合规特征检测摘要（不涉及任何私有配方）、统一气味与 GC-MS 特征峰、棉芯 0.8Ω 与陶瓷芯 1.2Ω 实测，以及认证商家、供货周期与阶梯档位。',
+    '然而，能精准解决一支西瓜香精，还只是冰山一角。镜头拉远，整个电子烟全链条在空中同时交织悬浮着香精、烟油、发热丝、雾化器、PCB 方案板、塑胶壳体、精密模具、方案设计、电子烟整机、运输物流与海外渠道等十余个专业维度。',
+    '每一个维度背后都有一连串棘手追问：高 VG 会否析出？网芯会否积碳？PCTG 壳料会否应力开裂？一模十六腔公差与交期多久？敏感货走哪条专线？海外选哪个合规渠道？传统模式下要跑遍十几个断层圈子。',
+    '当底层 AI 知识库把全链维度彻底打通，十余个维度的光丝在空中直接汇聚至同一个悬浮入口——「我需要……」。全球任何客户与需求方，通过这一个通道即可问询所需的一切。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -69,8 +61,9 @@ export default {
       async init() {
         await ctx.text.loadFonts();
 
-        scene.background = new THREE.Color(0xf1efe9);
-        scene.fog = new THREE.Fog(0xf1efe9, 1.15, 2.70);
+        scene.background = GALLERY_COLORS.backdropFogColor.clone();
+        scene.fog = new THREE.Fog(GALLERY_COLORS.backdropFogColor, 1.45, 3.20);
+        scene.add(buildSeamlessGalleryDome(14).mesh);
 
         envTex = createWhiteGalleryEnv(ctx.gfx.renderer);
         scene.environment = envTex;
@@ -173,7 +166,7 @@ export default {
         const p1LookX = THREE.MathUtils.lerp(0.0, 0.0, kSweep) + k2 * 0.004;
         const p1LookY = THREE.MathUtils.lerp(0.044, 0.058, kHeroRise) + k2 * 0.048;
         const p1LookZ = THREE.MathUtils.lerp(0.004, 0.002, kSweep) - k2 * 0.002;
-        const p1Dist = THREE.MathUtils.lerp(0.68, 0.50, kHeroRise) + k2 * 0.115;
+        const p1Dist = THREE.MathUtils.lerp(0.74, 0.50, kHeroRise) + k2 * 0.115;
         const p1Az = THREE.MathUtils.lerp(0.20, 0.06, kHeroRise) - k2 * 0.06;
         const p1El = THREE.MathUtils.lerp(0.54, 0.25, kHeroRise) - k2 * 0.14;
 
@@ -287,7 +280,7 @@ export default {
         );
       },
 
-      render(target) {
+      render(target, st, info) {
         camera.aspect = target.width / Math.max(1, target.height);
         camera.updateProjectionMatrix();
 
@@ -298,7 +291,13 @@ export default {
         renderer.clear(true, true, false);
         renderer.render(scene, camera);
 
-        overlay?.render(renderer, target);
+        if (!info?.overlayAfterPost) {
+          overlay?.drawTo(renderer, target, false);
+        }
+      },
+
+      renderOverlay(gradedTarget) {
+        overlay?.drawTo(ctx.gfx.renderer, gradedTarget, true);
       },
 
       resize() {}
