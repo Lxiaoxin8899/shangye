@@ -17,6 +17,10 @@ import {
 import { createMinimalCards } from './textures/minimal-cards.js';
 import { createAct6EditorialOverlay } from './textures/editorial-overlay.js';
 import { GALLERY_POST, GALLERY_COLORS, mapPointerToDesign } from '../../../../core/style/gallery-theme.js';
+import vo00 from './audio/beat-00.mp3';
+import vo01 from './audio/beat-01.mp3';
+import vo02 from './audio/beat-02.mp3';
+import vo03 from './audio/beat-03.mp3';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -43,16 +47,16 @@ export default {
   transitionDur: 0.85,
   post: GALLERY_POST,
   beats: [
-    { dur: 2.2, hold: 4.5, page: 'M06-A' },
-    { dur: 1.0, hold: 7.5, page: 'M06-B' },
-    { dur: 1.2, hold: 7.5, page: 'M06-C' },
-    { dur: 1.2, hold: 8.5, page: 'M06-D' }
+    { dur: 2.2, hold: 4.5, page: 'M06-A', audio: vo00 },
+    { dur: 1.0, hold: 7.5, page: 'M06-B', audio: vo01 },
+    { dur: 1.2, hold: 7.5, page: 'M06-C', audio: vo02 },
+    { dur: 1.2, hold: 8.5, page: 'M06-D', audio: vo03 }
   ],
   notes: [
-    '不需要企业更换日常习惯的工具——无论是企业定制工作站，还是 ChatGPT、Claude、WorkBuddy、QoderWork、豆包工作等主流通用 Agent，只需接入同一个行业知识 MCP 中枢，就能立刻获得全行业底层专业能力。',
-    '提问进入 MCP 后会被拆解为多重硬约束（无甜瓜醛、1.2Ω 陶瓷芯、欧盟 TPD 合规、源头实测工厂），逐层过滤海量不合标样品与空心贸易商，最终锁定可打样、有实测交期的唯一推荐方案并回传给 AI。',
-    '这套中枢覆盖材料与包材、制造与组装、品牌建设、运输与货代、销售与渠道五大业务环节，并由第 6 环「全球合规标准」贯穿全链——全链六环的任何问题，都走同一个中枢。',
-    '协议接口谁都可以对接，真正抄不走的是底座本身的三层壁垒：底层统一评价标尺、中层自动化调香设备与 GC-MS 一线实测校准、顶层合规结构化封装输出。'
+    '在接入方式上，企业不需要更换日常习惯的工具——无论是企业定制工作站，还是 ChatGPT、Claude、WorkBuddy、QoderWork、豆包工作等主流通用 Agent，只需接入同一个行业知识 MCP 中枢，即可按需调用垂直行业的底层专业能力。',
+    '提问进入 MCP 后，会被拆解为多项可校验的硬约束：无甜瓜醛、适配 1.2Ω陶瓷芯、符合欧盟 TPD 合规标准，以及具备实测产线的源头制造资质。系统逐层过滤不满足条件的选项，最终锁定可打样、有实测交期的推荐方案并回传给 AI。',
+    '这套中枢覆盖材料与包材、制造与组装、品牌建设、运输与货代、销售与渠道五大业务环节，并由第 6 环「全球合规标准」贯穿全链，使全链路六大环节的专业问询都能依托同一个中枢完成。',
+    'MCP 协议接口本身是开放标准，真正构成长期护城河的，是数据底座自身的三层壁垒：底层统一评价标尺、中层自动化调香设备与 GC-MS 一线实测校准，以及顶层的合规结构化封装输出。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();

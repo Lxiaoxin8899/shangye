@@ -135,7 +135,7 @@ export function createDirectoryWallTexture() {
   g.textAlign = 'center';
   g.fillStyle = '#ffb4ab';
   g.font = `700 32px ${FONT_SANS}`;
-  g.fillText('真假难辨 · 无从下手', W - pad - 229, pad + 76);
+  g.fillText('口径不一 · 难以比选', W - pad - 229, pad + 76);
 
   // Table Column Header (4 clean columns)
   const yHead = pad + 196;
@@ -144,9 +144,9 @@ export function createDirectoryWallTexture() {
   g.fillStyle = '#47505e';
   g.font = `700 28px ${FONT_SANS}`;
   g.fillText('序号 / 企业名称', colX[0], yHead);
-  g.fillText('对外宣称身份', colX[1], yHead);
+  g.fillText('公开登记定位', colX[1], yHead);
   g.fillText('实测参数与良率', colX[2], yHead);
-  g.fillText('核验风险', colX[3], yHead);
+  g.fillText('筛选难点', colX[3], yHead);
 
   g.strokeStyle = 'rgba(24, 30, 40, 0.18)';
   g.lineWidth = 2.5;
@@ -156,14 +156,14 @@ export function createDirectoryWallTexture() {
   g.stroke();
 
   const rows = [
-    ['#0001  深圳 XX 雾化科技有限公司', '自称源头工厂', '未披露 · 需寄样盲测', '⚠ 疑似贸易商'],
-    ['#0002  宝安 XX 电子实业有限公司', '工厂 / 贸易', '阻值与漏油率未标注', '⚠ 未经实勘'],
-    ['#0003  深圳 XX 国际贸易商行', '自称品牌代工', '无 GC-MS / 产线数据', '⚠ 二道贩子'],
-    ['#0004  东莞 XX 塑胶电子厂', '贴牌组装厂', '仅 PDF 目录 · 信息过时', '⚠ 难以评估'],
-    ['#0005  深圳 XX 科技创新中心', '品牌 / ODM', '样机与量产一致性未知', '⚠ 广告置顶'],
-    ['#0006  香港 XX 供应链有限公司', '外贸代理商', '真实交期与产能不透明', '⚠ 资质缺失'],
-    ['#0007  沙井 XX 电子烟方案商', '方案 / 贴牌', '参数虚标 · 缺乏实测', '⚠ 真假难辨'],
-    ['#0008  光明 XX 雾化器组装点', '自称十万级车间', '无合规认证备案编号', '⚠ 无法对比']
+    ['#0001  深圳 XX 雾化科技有限公司', '登记源头制造', '未披露 · 需寄样盲测', '⚠ 产线待核实'],
+    ['#0002  宝安 XX 电子实业有限公司', '制造 / 贸易', '阻值与漏油率未标注', '⚠ 未经实勘'],
+    ['#0003  深圳 XX 国际贸易商行', '综合品牌代工', '无 GC-MS / 产线数据', '⚠ 非制造主体'],
+    ['#0004  东莞 XX 塑胶电子厂', '贴牌组装厂', '仅 PDF 目录 · 信息待更新', '⚠ 难以评估'],
+    ['#0005  深圳 XX 科技创新中心', '品牌 / ODM', '样机与量产一致性未知', '⚠ 推广置顶'],
+    ['#0006  香港 XX 供应链有限公司', '外贸供应链', '真实交期与产能未公开', '⚠ 资质待补齐'],
+    ['#0007  沙井 XX 电子烟方案商', '方案 / 贴牌', '口径不一 · 缺乏实测', '⚠ 规格待核验'],
+    ['#0008  光明 XX 雾化器组装点', '标注洁净车间', '无合规认证备案编号', '⚠ 难以同维对比']
   ];
 
   rows.forEach((r, idx) => {
@@ -205,12 +205,12 @@ export function createDirectoryWallTexture() {
 
   g.fillStyle = '#992216';
   g.font = `800 32px ${FONT_SANS}`;
-  g.fillText('#0009  ……  其余 3,834 家雷同企业名单（共 385 页 · 重复话术，无实测对比）', pad + 64, sumY + 38);
+  g.fillText('#0009  ……  其余 3,834 家同质化企业名录（共 385 页 · 口径不一，缺少实测对比）', pad + 64, sumY + 38);
 
   g.textAlign = 'right';
   g.fillStyle = '#b52618';
   g.font = `800 32px ${FONT_SANS}`;
-  g.fillText('✕ 决策瘫痪', W - pad - 64, sumY + 38);
+  g.fillText('✕ 筛选高耗', W - pad - 64, sumY + 38);
 
   return makeTex(canvas);
 }

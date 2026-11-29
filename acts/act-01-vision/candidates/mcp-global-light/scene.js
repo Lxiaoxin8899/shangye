@@ -14,6 +14,9 @@ import {
 import { buildPrecisionGlobe } from './models/precision-globe.js';
 import { createEditorialOverlay } from './textures/editorial-overlay.js';
 import { GALLERY_POST, GALLERY_COLORS, buildSeamlessGalleryDome } from '../../../../core/style/gallery-theme.js';
+import vo00 from './audio/beat-00.mp3';
+import vo01 from './audio/beat-01.mp3';
+import vo02 from './audio/beat-02.mp3';
 
 export default {
   id: 'act-01-mcp-global',
@@ -22,14 +25,14 @@ export default {
   transitionDur: 0.85,
   post: GALLERY_POST,
   beats: [
-    { dur: 1.1, hold: 4.5, page: 'M00' },
-    { dur: 1.35, hold: 5.5, page: 'M01-A' },
-    { dur: 1.4, hold: 6.0, page: 'M01-B' }
+    { dur: 1.1, hold: 4.5, page: 'M00', audio: vo00 },
+    { dur: 1.35, hold: 5.5, page: 'M01-A', audio: vo01 },
+    { dur: 1.4, hold: 6.0, page: 'M01-B', audio: vo02 }
   ],
   notes: [
-    '各位好。今天我们直奔主题——分享深圳新智微科技如何建立连接全球的行业底层 AI 知识库。其中的核心中枢是「行业知识 MCP」（Model Context Protocol，即模型上下文协议，可理解为 AI 时代的通用标准接口，类似 AI 世界的 USB-C）。',
-    '全行业极度分散的底层实体——香精、化学单体、电芯电池、主控方案板（PCB）、烟油与电子烟整机——首先全部汇聚并精准接入 MCP 核心，完成专业治理与统一标准校准。',
-    '一切必须经过 MCP 这一统一中枢，再由 MCP 面向全球稳定输出，连接世界各地的客户、产业链与通用 AI，最终成为雾化领域的全球行业基础设施。'
+    '深圳新智微科技正在构建面向全球的雾化产业底层 AI 知识库。这一体系的核心中枢是「行业知识 MCP」，即模型上下文协议——它是主流 AI 接入垂直行业数据的统一标准接口。',
+    '在架构路径上，首先是行业数据的汇聚与校准：香精、化学单体、电芯电池、主控方案板 PCB、烟油与电子烟整机等分散的产业底层数据，统一接入 MCP 核心，完成专业治理与标准对齐。',
+    '完成标准化校准后，再由 MCP 这一统一中枢面向全球稳定输出，连接世界各地的客户、产业链企业与通用 AI 工具，逐步沉淀为雾化领域的全球行业基础设施。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();

@@ -6,6 +6,12 @@ import { SCHEMES, DEFAULT_SCHEME, CONFIRM } from './models/platform-data.js';
 import { createPlatformCards } from './textures/platform-cards.js';
 import { createAct7EditorialOverlay } from './textures/editorial-overlay.js';
 import { GALLERY_POST, GALLERY_COLORS, mapPointerToDesign } from '../../../../core/style/gallery-theme.js';
+import vo00 from './audio/beat-00.mp3';
+import vo01 from './audio/beat-01.mp3';
+import vo02 from './audio/beat-02.mp3';
+import vo03 from './audio/beat-03.mp3';
+import vo04 from './audio/beat-04.mp3';
+import vo05 from './audio/beat-05.mp3';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -47,20 +53,20 @@ export default {
   transitionDur: 0.85,
   post: GALLERY_POST,
   beats: [
-    { dur: 2.0, hold: 5.0, page: 'M07-A' },
-    { dur: 1.4, hold: 7.8, page: 'M07-B' },
-    { dur: 1.4, hold: 8.6, page: 'M07-C' },
-    { dur: 1.5, hold: 7.2, page: 'M07-D' },
-    { dur: 1.4, hold: 11.6, page: 'M07-E' },
-    { dur: 1.4, hold: 8.0, page: 'M07-F' }
+    { dur: 2.0, hold: 5.0, page: 'M07-A', audio: vo00 },
+    { dur: 1.4, hold: 7.8, page: 'M07-B', audio: vo01 },
+    { dur: 1.4, hold: 8.6, page: 'M07-C', audio: vo02 },
+    { dur: 1.5, hold: 7.2, page: 'M07-D', audio: vo03 },
+    { dur: 1.4, hold: 11.6, page: 'M07-E', audio: vo04 },
+    { dur: 1.4, hold: 8.0, page: 'M07-F', audio: vo05 }
   ],
   notes: [
-    '前面我们看到，MCP 能精准回答一支香精的问题。但真实的 B2B 需求往往很泛——比如一个欧美客户只说一句：我需要开发一款一次性电子烟，首单 10 万支，西瓜口味。',
-    'MCP 会把这句话拆开：壳料、电池、烟油、代工厂。每一条线都在全链知识里找到真实可用、能对得上的企业，而不是丢给客户一份名单。',
-    '然后直接给出三套组合方案：交期最快的、分批交付灵活的、账期和成本最优的。每套方案写清合作方式、账期、交付时间和最小起订量。（可点击底部切换方案）',
-    '选定之后直接下单。过去，客户要一家一家去对接、反复沟通；现在客户只对接一次，MCP 在中间负责查询、确认和传递任务，客户的 Agent 和四家工厂的 Agent 同时把需求、交付和条款谈下来。工厂的 Agent 通过平台的标准方式接入，我们可以协助部署。',
-    '拿代工厂这一路来看具体怎么谈：客户 Agent 把订单交给 MCP；MCP 先查询这家工厂的资质和交付记录，再把需求、交期、账期传递给工厂 Agent；工厂 Agent 读取自己 MES 里的真实排期，回复可以按期交付，如果要提前 5 天需要加价 3%；MCP 核对交期、价格、条款都在方案范围内，确认之后汇报给客户 Agent——能定的都定了，只把「要不要加价提前」留给人判断。另外三家同时在这样谈。',
-    '等这件事交到人手里的时候，大部分问题已经确认好了——18 项已确认，只剩 2 项需要您判断。Agent 去谈，人来拍板。（可点选待判断项与「确认下单」）'
+    '前面展示的是单点材料的精准检索，而在真实的 B2B 贸易场景中，客户需求往往更加宽泛——例如一位欧美客户提出：需要开发一款一次性电子烟，首单 10 万支，西瓜口味。',
+    '收到这一需求后，MCP 会将其拆解为壳料、电池、烟油与代工厂四条并行寻源线，在全链知识库中分别为每一环节匹配具备实测资质与交付能力的企业，而非简单返回一份企业清单。',
+    '随后，系统进一步编排为三套可直接比选的组合方案，分别侧重交期最快、分批交付灵活，以及账期与成本最优，并清晰列明合作方式、账期、交付周期与起订量。（可点击底部切换方案）',
+    '选定方案即可发起下单。过去，采购方需要逐家对接供应商、反复往返沟通；现在客户只需一次对接，由 MCP 居中完成资质核验、任务传递与条款确认，推动客户 Agent 与四家工厂 Agent 并行完成需求、交期与商务条款协商。工厂端 Agent 按平台标准方式接入，我们可协助完成部署。',
+    '以代工环节为例：客户 Agent 将订单提交给 MCP；MCP 核验工厂资质与历史交付记录后，将需求、交期与账期下发给工厂 Agent；工厂 Agent 读取内部 MES 真实排期，确认可按期交付，并给出「提前 5 天交付需加价 3%」的选项；MCP 核对各项条件均在方案区间内后汇总回报客户 Agent，将常规条款自动确认，仅把「是否加价提前」交由人工权衡。其余三家供应方也在同步完成协商。',
+    '当订单流转至人工确认环节时，大部分常规条款均已完成核对——18 项条件自动确认，仅剩 2 项关键差异留待人工判断。标准化协商由 Agent 完成，关键商业权衡由人来最终决策。（可点选待判断项与「确认下单」）'
   ],
   create(ctx) {
     const scene = new THREE.Scene();

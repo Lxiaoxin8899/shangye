@@ -11,6 +11,9 @@ import { createAct2FullStageOverlay } from './textures/editorial-overlay.js';
 import { GALLERY_POST, GALLERY_COLORS, buildSeamlessGalleryDome } from '../../../../core/style/gallery-theme.js';
 import videoUrl from './textures/jackma-1995.mp4';
 import posterUrl from './textures/jackma-1995-poster.jpg';
+import vo00 from './audio/beat-00.mp3';
+import vo01 from './audio/beat-01.mp3';
+import vo02 from './audio/beat-02.mp3';
 
 export default {
   id: 'act-02-consensus',
@@ -19,14 +22,14 @@ export default {
   transitionDur: 0.85,
   post: GALLERY_POST,
   beats: [
-    { dur: 1.15, hold: 10.5, page: 'M02-A' },
-    { dur: 3.00, hold: 6.5, page: 'M02-B' }, // Cinematic 3-phase: Open Apps -> AI Core arrives & links -> Walls erupt!
-    { dur: 1.35, hold: 6.5, page: 'M03' }
+    { dur: 1.15, hold: 10.5, page: 'M02-A', audio: vo00 },
+    { dur: 3.00, hold: 6.5, page: 'M02-B', audio: vo01 }, // Cinematic 3-phase: Open Apps -> AI Core arrives & links -> Walls erupt!
+    { dur: 1.35, hold: 6.5, page: 'M03', audio: vo02 }
   ],
   notes: [
-    '31 年前，马云推广「中国黄页」，试图把中国企业送上信息高速公路，解决的是「信息不通」。31 年过去，信息高速公路早已建成，现在反而是信息爆炸的时代，痛点变为从海量信息中辨别有效信息。（点击纪录片画框可随时开关原声）',
-    '今天我们习惯了淘宝、京东、美团、小红书、亚马逊、eBay、Yelp、LinkedIn 这些超级 App 入口。但当 AI 来到中央试图帮用户打通服务时，旧互联网高速公路却在每个 App 周围迅速筑起了高墙——国内 155 款 App 集体拒绝豆包手机助手，欧美各大巨头全面封堵未授权 Agent，仅 Yelp 等走向付费数据授权。',
-    '为什么集体筑墙？因为过去 30 年互联网经济建立在「展示、入口与消费者心智影响」之上。但封闭注定是暂时的——豆包正在自建体系、Meta 计划自建商城，消费者的 AI Bot 正跃升到围墙之上，成为第二大脑。'
+    '31 年前，马云推广「中国黄页」，推动中国企业接入信息高速公路，核心解决的是「信息不通」。31 年后的今天，信息连接早已高度成熟，行业面临的新课题转向了信息过载——如何在海量内容中准确辨别真实、有效的信息。（点击纪录片画框可随时开关原声）',
+    '过去十余年，商业服务高度集中在淘宝、京东、美团、小红书，以及亚马逊、eBay、Yelp、LinkedIn 等超级应用生态内。当 AI 开始尝试跨应用协同服务时，出于生态与数据资产保护，各大平台纷纷收紧外部调用权限——国内 155 款应用限制了「豆包」手机助手访问，欧美多家大型平台也限制了未授权 Agent 接入，仅 Yelp 等开启了付费数据授权模式。',
+    '这种权限收紧，源于过去 30 年互联网经济的核心建立在「展示、入口与用户心智影响」之上。与此同时，新的交互形态也在同步演进——豆包正在构建自建生态，Meta 也在规划自建商业体系，消费者的 AI Bot 正逐步跨越单一应用边界，成为辅助决策的第二大脑。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -46,8 +49,8 @@ export default {
 
     let selectedAppIdx = -1; // Keep pure minimalist view unless user explicitly hovers/clicks an island!
     let hoveredAppIdx = -1;
-    let userMutedVideo = false;
-    let videoMuted = false;
+    let userMutedVideo = true;
+    let videoMuted = true;
     let videoReady = false;
     let inBeat0 = false;
     let activeWatchdog = null;
@@ -99,21 +102,15 @@ export default {
       }
     }
 
-    function unlockAudioOnGesture() {
-      if (!videoEl || ctx.headless || !inBeat0 || userMutedVideo) return;
-      if (ctx.audio?.muted) return;
-      if (videoEl.muted || videoEl.paused) {
-        videoEl.muted = false;
-        videoMuted = false;
-        videoEl.play().catch(() => {});
-      }
-    }
-
     function toggleVideoAudio() {
       if (!videoEl || ctx.headless) return;
       userMutedVideo = !videoMuted;
       videoMuted = userMutedVideo;
       videoEl.muted = videoMuted;
+      // Opening original documentary sound yields to the documentary by pausing current voiceover
+      if (!videoMuted) {
+        ctx.audio?.stopVoice?.();
+      }
       if (videoEl.paused) {
         videoEl.currentTime = 0;
         videoEl.play().catch(() => {});
@@ -178,11 +175,16 @@ export default {
         });
 
         if (!ctx.headless) {
+          ctx.audio?.onVoiceStart?.(() => {
+            userMutedVideo = true;
+            videoMuted = true;
+            if (videoEl) videoEl.muted = true;
+          });
           videoEl = document.createElement('video');
           videoEl.src = videoUrl;
           videoEl.crossOrigin = 'anonymous';
           videoEl.loop = true;
-          videoEl.muted = false;
+          videoEl.muted = true;
           videoEl.volume = 1.0;
           videoEl.playsInline = true;
           videoEl.preload = 'auto';
@@ -197,9 +199,6 @@ export default {
               videoReady = true;
             }
           });
-          // Automatically unlock unmuted audio on the very first user gesture if opened directly by URL
-          window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
-          window.addEventListener('keydown', unlockAudioOnGesture, { passive: true });
         }
 
         // Stage 1 (Centered at X = -0.95): Symmetrically aligned 1995 Archival Cinema Pair (Documentary Vitrine + Retro China Pages CRT)
@@ -232,6 +231,9 @@ export default {
         orbitPitch = targetPitch = 0;
         hoveredAppIdx = -1;
         selectedAppIdx = -1;
+        userMutedVideo = true;
+        videoMuted = true;
+        if (videoEl) videoEl.muted = true;
       },
 
       leave() {
@@ -307,15 +309,27 @@ export default {
 
         // Autoplay & loop with sound during live Beat 0 (skip during warmAll snapshot where s.dt === 0)
         if (videoEl && !ctx.headless && s.dt > 0) {
+          const wasInBeat0 = inBeat0;
           inBeat0 = s.beat === 0;
+          if (inBeat0 && !wasInBeat0) {
+            userMutedVideo = true;
+            videoMuted = true;
+            videoEl.muted = true;
+          }
           if (inBeat0) {
             const globalMuted = Boolean(ctx.audio?.muted);
+            const voiceActive = Boolean(ctx.audio?.isVoicePlaying);
+            if (voiceActive && !userMutedVideo) {
+              userMutedVideo = true;
+              videoMuted = true;
+              videoEl.muted = true;
+            }
             if (videoEl.paused) {
               ensureVideoPlayback();
-            } else if (globalMuted && !videoEl.muted) {
+            } else if ((globalMuted || voiceActive) && !videoEl.muted) {
               videoEl.muted = true;
               videoMuted = true;
-            } else if (!globalMuted && !userMutedVideo && videoEl.muted) {
+            } else if (!globalMuted && !voiceActive && !userMutedVideo && videoEl.muted) {
               videoEl.muted = false;
               videoMuted = false;
             }

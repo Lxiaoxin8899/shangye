@@ -1,0 +1,315 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Charon",
+  "defaultStyle": "calm, poised, steady Mandarin executive narrator, clear articulation",
+  "bitrate": "48k",
+  "sampleRate": 24000,
+  "clips": [
+    {
+      "id": "act01_b00",
+      "page": "M00",
+      "out": "acts/act-01-vision/candidates/mcp-global-light/audio/beat-00.mp3",
+      "text": "深圳新智微科技正在构建面向全球的雾化产业底层 AI 知识库。这一体系的核心中枢是「行业知识 MCP」，即模型上下文协议——它是主流 AI 接入垂直行业数据的统一标准接口。"
+    },
+    {
+      "id": "act01_b01",
+      "page": "M01-A",
+      "out": "acts/act-01-vision/candidates/mcp-global-light/audio/beat-01.mp3",
+      "text": "在架构路径上，首先是行业数据的汇聚与校准：香精、化学单体、电芯电池、主控方案板 PCB、烟油与电子烟整机等分散的产业底层数据，统一接入 MCP 核心，完成专业治理与标准对齐。"
+    },
+    {
+      "id": "act01_b02",
+      "page": "M01-B",
+      "out": "acts/act-01-vision/candidates/mcp-global-light/audio/beat-02.mp3",
+      "text": "完成标准化校准后，再由 MCP 这一统一中枢面向全球稳定输出，连接世界各地的客户、产业链企业与通用 AI 工具，逐步沉淀为雾化领域的全球行业基础设施。"
+    },
+    {
+      "id": "act02_b00",
+      "page": "M02-A",
+      "out": "acts/act-02-consensus/candidates/gallery-light/audio/beat-00.mp3",
+      "text": "31 年前，马云推广「中国黄页」，推动中国企业接入信息高速公路，核心解决的是「信息不通」。31 年后的今天，信息连接早已高度成熟，行业面临的新课题转向了信息过载——如何在海量内容中准确辨别真实、有效的信息。"
+    },
+    {
+      "id": "act02_b01",
+      "page": "M02-B",
+      "out": "acts/act-02-consensus/candidates/gallery-light/audio/beat-01.mp3",
+      "text": "过去十余年，商业服务高度集中在淘宝、京东、美团、小红书，以及亚马逊、eBay、Yelp、LinkedIn 等超级应用生态内。当 AI 开始尝试跨应用协同服务时，出于生态与数据资产保护，各大平台纷纷收紧外部调用权限——国内 155 款应用限制了「豆包」手机助手访问，欧美多家大型平台也限制了未授权 Agent 接入，仅 Yelp 等开启了付费数据授权模式。"
+    },
+    {
+      "id": "act02_b02",
+      "page": "M03",
+      "out": "acts/act-02-consensus/candidates/gallery-light/audio/beat-02.mp3",
+      "text": "这种权限收紧，源于过去 30 年互联网经济的核心建立在「展示、入口与用户心智影响」之上。与此同时，新的交互形态也在同步演进——豆包正在构建自建生态，Meta 也在规划自建商业体系，消费者的 AI Bot 正逐步跨越单一应用边界，成为辅助决策的第二大脑。"
+    },
+    {
+      "id": "act03_b00",
+      "page": "M04-A",
+      "out": "acts/act-03-disruption/candidates/scale-light/audio/beat-00.mp3",
+      "text": "我们通过一个简化的成本模型，来观察 AI 决策带来的市场结构变化。假设存在 A、B 两款同类产品，终端售价均为 100 元，从外观与标价上几乎没有差异。"
+    },
+    {
+      "id": "act03_b01",
+      "page": "M04-B",
+      "out": "acts/act-03-disruption/candidates/scale-light/audio/beat-01.mp3",
+      "text": "拆解双方的成本构成：两家企业的利润空间相同，均为 50 元；差异集中在另外 50 元的投入方向。A 产品将 20 元用于产品本身、30 元投入广告营销；B 产品则将 50 元全部投入产品用料，营销预算为零。核心分水岭，在于这 30 元的配置逻辑。"
+    },
+    {
+      "id": "act03_b02",
+      "page": "M04-C",
+      "out": "acts/act-03-disruption/candidates/scale-light/audio/beat-02.mp3",
+      "text": "在传统货架与流量入口时代，消费者很难直接核验产品内部用料，购买决策很大程度依赖包装呈现、渠道位置与营销触达。因此，具备充足曝光预算的 A 产品更容易获得市场份额，而专注用料的 B 产品往往缺少被发现的渠道。"
+    },
+    {
+      "id": "act03_b03",
+      "page": "M04-D",
+      "out": "acts/act-03-disruption/candidates/scale-light/audio/beat-03.mp3",
+      "text": "当消费与采购决策引入 AI 作为第二大脑，评估权重会发生显著转移。AI 不受广告展示影响，而是直接基于成分、参数与实测表现进行横向比对。在这一逻辑下，单纯的营销投放不再构成优势，用料投入高出 2.5 倍的 B 产品将获得优先推荐。"
+    },
+    {
+      "id": "act03_b04",
+      "page": "M04-E",
+      "out": "acts/act-03-disruption/candidates/scale-light/audio/beat-04.mp3",
+      "text": "但这一机制成立有一个关键前提：由于 B 产品缺少公开营销投放，互联网上几乎没有可供 AI 检索的有效信息。它的真实用料与实测表现，必须沉淀在一套客观、透明、面向 AI 开放的底层数据中，才能被准确识别。接下来，我们回到雾化产业本身，具体来看这套数据的形态。"
+    },
+    {
+      "id": "act04_b00",
+      "page": "M05-A",
+      "out": "acts/act-04-watermelon/candidates/gallery-light/audio/beat-00.mp3",
+      "text": "回到电子烟研发与供应链一线，选型复杂度远高于消费端。消费端通常是二选一，而一线研发常常面临上千种香精型号的筛选。在传统目录选型模式下，面对上千个西瓜香精编号，研发团队往往需要耗费大量周期逐一试样盲测，供需双方的匹配成本都很高。"
+    },
+    {
+      "id": "act04_b01",
+      "page": "M05-B",
+      "out": "acts/act-04-watermelon/candidates/gallery-light/audio/beat-01.mp3",
+      "text": "实际上，研发与采购真正需要的并不是一份包含上千种型号的目录，而是能满足特定约束的那一款材料——例如「清新风格的西瓜香精，且不含甜瓜醛」。接入行业底层 AI 知识库后，系统可直接依据硬约束条件在千余个常规编号中快速筛选，精准定位符合要求的样品 W M 零四一八。"
+    },
+    {
+      "id": "act04_b02",
+      "page": "M05-C",
+      "out": "acts/act-04-watermelon/candidates/gallery-light/audio/beat-02.mp3",
+      "text": "定位到目标样品后，知识库会同步输出公开渠道难以获取的标准化数据档案：包括不涉及私有配方的合规特征检测报告摘要、统一气味描述与 GC-MS 特征峰、棉芯 0.8 欧姆与陶瓷芯 1.2 欧姆的真实雾化实测，以及认证商家、供货周期与阶梯档位。"
+    },
+    {
+      "id": "act04_b03",
+      "page": "M05-D",
+      "out": "acts/act-04-watermelon/candidates/gallery-light/audio/beat-03.mp3",
+      "text": "一支香精的精准选型，只是产业链中的一环。整个电子烟产业高度专业且彼此耦合，横跨香精、烟油、发热丝、雾化器、PCB 方案板、塑胶壳体、精密模具、方案设计、电子烟整机、运输物流与海外渠道等十余个关键维度。"
+    },
+    {
+      "id": "act04_b04",
+      "page": "M05-E",
+      "out": "acts/act-04-watermelon/candidates/gallery-light/audio/beat-04.mp3",
+      "text": "每一个维度背后都对应着具体的工程与合规课题：包括高甘油配比下的析出控制、网芯积碳表现、PCTG 壳料的抗应力开裂性能、一模十六腔模具公差与交期，以及敏感货专线物流和海外合规渠道准入。传统模式下，企业需要跨十余个相对分散的环节逐一沟通与验证。"
+    },
+    {
+      "id": "act04_b05",
+      "page": "M05-F",
+      "out": "acts/act-04-watermelon/candidates/gallery-light/audio/beat-05.mp3",
+      "text": "当底层 AI 知识库将全产业链维度贯通之后，复杂的跨环节检索即可收敛为一句清晰的「我需要……」。无论找料、开模、定方案还是海外清关，全球客户与需求方都可以通过这一统一通道获取精准响应。"
+    },
+    {
+      "id": "act05_b00",
+      "page": "A05-A",
+      "out": "acts/act-05-customer-discovery/candidates/gallery-light/audio/beat-00.mp3",
+      "text": "长期以来，供应端最关注的是如何主动寻找客户。但在 AI 辅助采购的趋势下，更值得审视的是反向视角：海外买方如何穿透海量供应信息，高效识别并找到真正匹配的优质工厂。"
+    },
+    {
+      "id": "act05_b01",
+      "page": "A05-B",
+      "out": "acts/act-05-customer-discovery/candidates/gallery-light/audio/beat-01.mp3",
+      "text": "站在欧美、中东与东南亚买家的视角回看深圳供应地：品牌、工厂与材料选择极其丰富，但公开信息高度同质化。传统搜索与黄页往往返回一份多达 3842 家的企业名录，由于缺少统一的实测数据、产线核验与横向对比口径，海外买家筛选与决策成本极高。"
+    },
+    {
+      "id": "act05_b02",
+      "page": "A05-C",
+      "out": "acts/act-05-customer-discovery/candidates/gallery-light/audio/beat-02.mp3",
+      "text": "这正是行业数据库 MCP 的核心价值：它输出的不是冗长的企业名录，而是可直接支撑决策的结构化对比——从海量候选中收敛出前三家认证工厂同维比选，清晰呈现具体产品型号、核心参数与实测规格、合规资质，以及真实产线、产能、起订量、交期与阶梯档位。"
+    },
+    {
+      "id": "act05_b03",
+      "page": "A05-D",
+      "out": "acts/act-05-customer-discovery/candidates/gallery-light/audio/beat-03.mp3",
+      "text": "结合电子烟行业高频举办国际展会的特性，我们在国际大展现场直接以双面展台形式同步承接供需两端：一面面向供应商，引导扫描二维码加入行业知识 MCP，高效连接全球客户；另一面面向海外买家，引导扫描二维码加入行业知识 MCP，直接匹配真实认证工厂。通过同一入口，实现供需双向精准直连。"
+    },
+    {
+      "id": "act06_b00",
+      "page": "M06-A",
+      "out": "acts/act-06-agent-workflow/candidates/gallery-light/audio/beat-00.mp3",
+      "text": "在接入方式上，企业不需要更换日常习惯的工具——无论是企业定制工作站，还是 ChatGPT、Claude、WorkBuddy、QoderWork、豆包工作等主流通用 Agent，只需接入同一个行业知识 MCP 中枢，即可按需调用垂直行业的底层专业能力。"
+    },
+    {
+      "id": "act06_b01",
+      "page": "M06-B",
+      "out": "acts/act-06-agent-workflow/candidates/gallery-light/audio/beat-01.mp3",
+      "text": "提问进入 MCP 后，会被拆解为多项可校验的硬约束：无甜瓜醛、适配 1.2 欧姆陶瓷芯、符合欧盟 TPD 合规标准，以及具备实测产线的源头制造资质。系统逐层过滤不满足条件的选项，最终锁定可打样、有实测交期的推荐方案并回传给 AI。"
+    },
+    {
+      "id": "act06_b02",
+      "page": "M06-C",
+      "out": "acts/act-06-agent-workflow/candidates/gallery-light/audio/beat-02.mp3",
+      "text": "这套中枢覆盖材料与包材、制造与组装、品牌建设、运输与货代、销售与渠道五大业务环节，并由第 6 环「全球合规标准」贯穿全链，使全链路六大环节的专业问询都能依托同一个中枢完成。"
+    },
+    {
+      "id": "act06_b03",
+      "page": "M06-D",
+      "out": "acts/act-06-agent-workflow/candidates/gallery-light/audio/beat-03.mp3",
+      "text": "MCP 协议接口本身是开放标准，真正构成长期护城河的，是数据底座自身的三层壁垒：底层统一评价标尺、中层自动化调香设备与 GC-MS 一线实测校准，以及顶层的合规结构化封装输出。"
+    },
+    {
+      "id": "act07_b00",
+      "page": "M07-A",
+      "out": "acts/act-07-commerce-platform/candidates/floating-light/audio/beat-00.mp3",
+      "text": "前面展示的是单点材料的精准检索，而在真实的 B2B 贸易场景中，客户需求往往更加宽泛——例如一位欧美客户提出：需要开发一款一次性电子烟，首单 10 万支，西瓜口味。"
+    },
+    {
+      "id": "act07_b01",
+      "page": "M07-B",
+      "out": "acts/act-07-commerce-platform/candidates/floating-light/audio/beat-01.mp3",
+      "text": "收到这一需求后，MCP 会将其拆解为壳料、电池、烟油与代工厂四条并行寻源线，在全链知识库中分别为每一环节匹配具备实测资质与交付能力的企业，而非简单返回一份企业清单。"
+    },
+    {
+      "id": "act07_b02",
+      "page": "M07-C",
+      "out": "acts/act-07-commerce-platform/candidates/floating-light/audio/beat-02.mp3",
+      "text": "随后，系统进一步编排为三套可直接比选的组合方案，分别侧重交期最快、分批交付灵活，以及账期与成本最优，并清晰列明合作方式、账期、交付周期与起订量。"
+    },
+    {
+      "id": "act07_b03",
+      "page": "M07-D",
+      "out": "acts/act-07-commerce-platform/candidates/floating-light/audio/beat-03.mp3",
+      "text": "选定方案即可发起下单。过去，采购方需要逐家对接供应商、反复往返沟通；现在客户只需一次对接，由 MCP 居中完成资质核验、任务传递与条款确认，推动客户 Agent 与四家工厂 Agent 并行完成需求、交期与商务条款协商。工厂端 Agent 按平台标准方式接入，我们可协助完成部署。"
+    },
+    {
+      "id": "act07_b04",
+      "page": "M07-E",
+      "out": "acts/act-07-commerce-platform/candidates/floating-light/audio/beat-04.mp3",
+      "text": "以代工环节为例：客户 Agent 将订单提交给 MCP；MCP 核验工厂资质与历史交付记录后，将需求、交期与账期下发给工厂 Agent；工厂 Agent 读取内部 MES 真实排期，确认可按期交付，并给出「提前 5 天交付需加价 3%」的选项；MCP 核对各项条件均在方案区间内后汇总回报客户 Agent，将常规条款自动确认，仅把「是否加价提前」交由人工权衡。其余三家供应方也在同步完成协商。"
+    },
+    {
+      "id": "act07_b05",
+      "page": "M07-F",
+      "out": "acts/act-07-commerce-platform/candidates/floating-light/audio/beat-05.mp3",
+      "text": "当订单流转至人工确认环节时，大部分常规条款均已完成核对——18 项条件自动确认，仅剩 2 项关键差异留待人工判断。标准化协商由 Agent 完成，关键商业权衡由人来最终决策。"
+    },
+    {
+      "id": "act08_b00",
+      "page": "M08-A",
+      "out": "acts/act-08-infrastructure/candidates/floating-light/audio/beat-00.mp3",
+      "text": "回顾过去 31 年的商业演进：1995 年，中国黄页将企业接入信息高速公路，解决信息不通；1999 年，B2B 商城降低了交易与撮合门槛。31 年后的今天，企业间的寻源与对话正逐步交由 Agent 承接——AI 时代，需要新的黄页，也需要新的商城。"
+    },
+    {
+      "id": "act08_b01",
+      "page": "M08-B",
+      "out": "acts/act-08-infrastructure/candidates/floating-light/audio/beat-01.mp3",
+      "text": "商业路径第一阶段，我们构建 AI 时代的行业黄页。企业登记的不再只是电话号码，而是可供 AI 直接解析的产品标准数据，使买方 Agent 能够准确检索与读懂。这一阶段按查询次数与订阅模式收费，例如单次 0.1 元，其战略作用是形成基础现金流，持续支撑底层数据治理投入。"
+    },
+    {
+      "id": "act08_b02",
+      "page": "M08-C",
+      "out": "acts/act-08-infrastructure/candidates/floating-light/audio/beat-02.mp3",
+      "text": "商业路径第二阶段，我们演进为 AI 时代的 B2B 商城。由 Agent 协助企业完成寻源与多方并行协商，践行「为企业降低对话成本，提高协同效率」的核心理念。同时，随着主流互联网平台收紧外部抓取权限，通用 AI 普遍缺少可信的垂直行业数据。美国 Yelp 的实践已经验证了付费数据授权模式的可行性，通用 Agent 与 AI 平台也将按授权方式付费调用这一数据底座，并同步带动企业级 AI 部署。"
+    },
+    {
+      "id": "act08_b03",
+      "page": "M08-D",
+      "out": "acts/act-08-infrastructure/candidates/floating-light/audio/beat-03.mp3",
+      "text": "商业路径第三阶段，是沉淀为行业基础设施。回到前面的成本模型：当精准数据匹配替代高额获客投放，企业只需满足准入与实测标准即可触达全球需求，供需双方的综合交易成本随之下降。我们要构建的是一套全行业认同的客观标尺——AI 评价与选择体系，让竞争更多回归产品质量与性能本身。"
+    },
+    {
+      "id": "act08_b04",
+      "page": "M08-E",
+      "out": "acts/act-08-infrastructure/candidates/floating-light/audio/beat-04.mp3",
+      "text": "因此，查询次数只是起步阶段的衡量指标；第二阶段关注促成的企业协同规模；第三阶段则关注行业内有多少决策基于这套标准完成。随着服务成本降低、用户体验提升、数据精度持续优化，平台飞轮将不断加速。我们的理念始终是：为企业降低对话成本，提高协同效率。"
+    },
+    {
+      "id": "act09_b00",
+      "page": "M09-A",
+      "out": "acts/act-09-data-security/candidates/floating-light/audio/beat-00.mp3",
+      "text": "数据安全，是全行业放心接入的根本前提。一家企业的数据通常包含两类：一类是产品规格、合规资质与检测报告；另一类是配方、工艺、客户名单与成本底价。我们在架构设计之初就确立一条清晰红线：红线之外合规使用，红线之内严格隔离。"
+    },
+    {
+      "id": "act09_b01",
+      "page": "M09-B",
+      "out": "acts/act-09-data-security/candidates/floating-light/audio/beat-01.mp3",
+      "text": "红线之外，平台仅使用明确开放、法律允许的信息：包括企业主动登记的资料、公开法规与行业标准，以及公开的第三方检测报告。每一份资料均经过来源核验后才整理为标准数据；来源不明或未经授权的数据不予收录，从源头规避非授权抓取的合规风险。"
+    },
+    {
+      "id": "act09_b02",
+      "page": "M09-C",
+      "out": "acts/act-09-data-security/candidates/floating-light/audio/beat-02.mp3",
+      "text": "红线之内，涉及企业商业机密与研发技术的配方、工艺、客户名单和成本底价，平台严格不作采集。在工厂 Agent 读取 MES 排期的协同场景中，企业 Agent 部署于企业内部网络，仅在本地读取内部系统；跨过红线输出的只有一句确认结论——「可以，第 42 天交付」。数据始终留在企业本地，平台只传递业务答案。"
+    },
+    {
+      "id": "act09_b03",
+      "page": "M09-D",
+      "out": "acts/act-09-data-security/candidates/floating-light/audio/beat-03.mp3",
+      "text": "每一家企业都在守住自身红线的前提下，接入同一个协同平台。三条核心准则从架构层面严格确立：只使用明确开放、法律允许的信息；不涉及任何商业机密与研发技术；专注于高难度的公开标准信息治理。边界清晰，全行业才能放心接入。"
+    },
+    {
+      "id": "act10_b00",
+      "page": "M10-A",
+      "out": "acts/act-10-execution/candidates/floating-light/audio/beat-00.mp3",
+      "text": "在具体落地路径上，第一步是将垂直行业的非结构化数据整理、封装为标准化的行业知识 MCP。这首先源于我们自身业务的刚需，同时市场上尚无现成的高质量服务。扫描件、多语言法规与口径不一的参数表，清洗与校准门槛高、周期长，这项基础工程本身就构成了扎实的行业壁垒。"
+    },
+    {
+      "id": "act10_b01",
+      "page": "M10-B",
+      "out": "acts/act-10-execution/candidates/floating-light/audio/beat-01.mp3",
+      "text": "底座建成后即可实现一库两用：一方面深度支撑我们开发的企业定制 Agent，覆盖调香、采购与研发；另一方面以即插即用方式，补齐通用 AI 工作工具在垂直行业的数据断层。"
+    },
+    {
+      "id": "act10_b02",
+      "page": "M10-C",
+      "out": "acts/act-10-execution/candidates/floating-light/audio/beat-02.mp3",
+      "text": "第二步，优先深耕制造基础。垂直越深，数据标准化难度越高、价值也越大，因此我们率先覆盖香精、单体、发热体、电池、塑胶、方案板，以及包装瓶盒、打样与组装在内的上游配套。前期实践中我们发现，香精厂普遍积极配合，但受限于复杂工况下的烟弹表现力评估门槛——因此由我们建立统一的评价标尺，协助上游厂家完成标准化测评。"
+    },
+    {
+      "id": "act10_b03",
+      "page": "M10-D",
+      "out": "acts/act-10-execution/candidates/floating-light/audio/beat-03.mp3",
+      "text": "对于专注产品用料的 B 类制造企业而言：过去，它们主要依靠行业期刊与商业媒体建立市场认知；进入 AI 时代，优质制造企业可以凭借可验证的实测性能，进入面向 AI 的新型曝光渠道，被全球研发与采购团队通过 AI 直接检索和调用。"
+    },
+    {
+      "id": "act10_b04",
+      "page": "M10-E",
+      "out": "acts/act-10-execution/candidates/floating-light/audio/beat-04.mp3",
+      "text": "在启动初期，由团队定向推进核心供应商入库；随着需求侧买方客户占比不断提升，供给势能将自然反转——供应商会为了触达精准买方需求，主动提交并更新最新产品资料。"
+    },
+    {
+      "id": "act10_b05",
+      "page": "M10-F",
+      "out": "acts/act-10-execution/candidates/floating-light/audio/beat-05.mp3",
+      "text": "综合整条路径来看：企业级 AI 落地最核心的难点在于数据治理与业务链条贯通，这正是我们持续推进的基础工作。治理后的数据沉淀为行业知识底座，底座支撑起 AI B2B 协同平台，而接入平台的企业又成为企业级 AI 部署的潜在客户，持续反哺更多数据与业务链条。这一闭环一旦运转成熟，将形成稳固壁垒，成为行业不可或缺的底层工具。"
+    },
+    {
+      "id": "act11_b00",
+      "page": "M11-A",
+      "out": "acts/act-11-finale/candidates/floating-light/audio/beat-00.mp3",
+      "text": "最后来看团队的现阶段落地基础。目前，我们已在电子烟研发一线落地 AI 应用调香系统，并自主研发了配套的自动化调香设备：软件生成配方，设备自动打样，实测数据再回流系统持续迭代。我们处理的并非单一分子层面的香气推演，而是多家香精、单体、设备、棉芯与陶瓷芯、功率及法规高度耦合的真实工程应用。"
+    },
+    {
+      "id": "act11_b01",
+      "page": "M11-B",
+      "out": "acts/act-11-finale/candidates/floating-light/audio/beat-01.mp3",
+      "text": "一线工程实践表明：通用模型与 Agent 框架本身正在快速普及，并非长期壁垒；真正的差异化核心在于数据治理与业务理解。我们依托对行业的深入积累，将 Agent 技术、数据治理与业务理解三者深度结合——应用调香，正是这一复合能力的首个落地体现。"
+    },
+    {
+      "id": "act11_b02",
+      "page": "M11-C",
+      "out": "acts/act-11-finale/candidates/floating-light/audio/beat-02.mp3",
+      "text": "因此，应用调香并非孤立的单点项目，而是企业走向流程化、全面 AI 化的启动入口：以研发为起点，逐步贯通采购、生产、品控与销售，延伸至完整的企业级 AI 部署；而每一家完成部署的企业，又自然接入同一个行业底座。"
+    },
+    {
+      "id": "act11_b03",
+      "page": "M11-D",
+      "out": "acts/act-11-finale/candidates/floating-light/audio/beat-03.mp3",
+      "text": "梳理整体发展路线：从一线落地的「AI 应用调香」与自动化设备起步，封装行业知识 MCP，深耕制造基础并建立统一评价标准，进而贯通全链、面向全球，成长为 AI 时代的商业协同平台与全球行业基础设施。依托这套持续优化数据精度的底座，我们将推动构建客观的 AI 评价与选择体系——引导行业从单纯的营销投入，更多转向务实的产品质量与性能比较。"
+    },
+    {
+      "id": "act11_b04",
+      "page": "M11-E",
+      "out": "acts/act-11-finale/candidates/floating-light/audio/beat-04.mp3",
+      "text": "立足今天扎实的制造与研发一线，面向明天，构建连接全球的行业底层 AI 知识库。我们的理念始终是：为企业降低对话成本，提高协同效率。感谢聆听，欢迎深入交流。"
+    }
+  ]
+}

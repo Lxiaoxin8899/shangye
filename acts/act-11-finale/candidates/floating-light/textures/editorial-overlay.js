@@ -15,7 +15,7 @@ const SLIDES = [
     footer: '11 · 一线软硬件落地'
   },
   {
-    eyebrow: '11 / 核心壁垒  ·  凭什么是我们',
+    eyebrow: '11 / 核心壁垒  ·  差异化支点',
     title: '技术不是壁垒，我们赢在数据治理 × 业务理解',
     subtitle: 'AI / Agent 技术人人可用；把 Agent、数据治理、业务理解三者深度结合，才是真正的承重结构',
     status: 'ACT 11  /  WHY US',
