@@ -30,7 +30,8 @@ async function boot() {
     ui,
     transitions,
     scenes,
-    headless
+    headless,
+    showControls: !headless
   });
 
   await deck.start();

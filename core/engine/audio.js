@@ -1,4 +1,26 @@
+const AUDIO_PREFS_KEY = 'webgl-deck-audio-prefs-v1';
+
+function loadAudioPrefs() {
+  try {
+    const raw = window.localStorage?.getItem(AUDIO_PREFS_KEY);
+    if (!raw) return { volume: 1.0, rate: 1.0 };
+    const p = JSON.parse(raw);
+    const volume = Number.isFinite(p?.volume) ? Math.max(0, Math.min(1, p.volume)) : 1.0;
+    const rate = Number.isFinite(p?.rate) ? Math.max(0.5, Math.min(2, p.rate)) : 1.0;
+    return { volume, rate };
+  } catch {
+    return { volume: 1.0, rate: 1.0 };
+  }
+}
+
+function saveAudioPrefs(prefs) {
+  try {
+    window.localStorage?.setItem(AUDIO_PREFS_KEY, JSON.stringify(prefs));
+  } catch {}
+}
+
 export function createAudioEngine() {
+  const initialPrefs = loadAudioPrefs();
   let ctx = null;
   let masterGain = null;
   let reverbNode = null;
@@ -11,14 +33,47 @@ export function createAudioEngine() {
   let voiceEnabled = true;
   let voiceEl = null;
   let currentVoiceUrl = '';
+  let lastVoiceUrl = '';
+  let lastVoiceOpts = null;
   let voiceToken = 0;
   let voiceTimer = null;
   let voicePlaying = false;
+  let voicePaused = false;
   let voiceEnded = false;
   let voiceEndedAt = 0;
+  let voiceVolume = initialPrefs.volume;
+  let voiceRate = initialPrefs.rate;
   let pendingVoice = null;
   const voiceStartListeners = new Set();
+  const voiceStateListeners = new Set();
   const buffers = new Map();
+
+  function getVoiceState() {
+    const duration = voiceEl && Number.isFinite(voiceEl.duration) ? voiceEl.duration : 0;
+    const currentTime = voiceEl && Number.isFinite(voiceEl.currentTime) ? voiceEl.currentTime : 0;
+    return {
+      hasVoice: Boolean(lastVoiceUrl),
+      enabled: voiceEnabled,
+      muted,
+      playing: voicePlaying,
+      paused: voicePaused,
+      ended: voiceEnded,
+      pending: Boolean(pendingVoice),
+      currentTime,
+      duration,
+      progress: duration > 0 ? Math.max(0, Math.min(1, currentTime / duration)) : 0,
+      volume: voiceVolume,
+      rate: voiceRate
+    };
+  }
+
+  function emitVoiceState() {
+    if (!voiceStateListeners.size) return;
+    const snap = getVoiceState();
+    for (const fn of voiceStateListeners) {
+      try { fn(snap); } catch {}
+    }
+  }
 
   function buildImpulseResponse(audioCtx, duration = 2.1, decay = 2.6) {
     const rate = audioCtx.sampleRate;
@@ -98,15 +153,23 @@ export function createAudioEngine() {
     voiceEl = new Audio();
     voiceEl.preload = 'auto';
     voiceEl.playsInline = true;
+    for (const evt of ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended', 'ratechange', 'volumechange']) {
+      voiceEl.addEventListener(evt, emitVoiceState);
+    }
     return voiceEl;
   }
 
-  function stopVoice() {
+  function stopVoice({ keepLast = false } = {}) {
     voiceToken++;
     clearTimeout(voiceTimer);
     voiceTimer = null;
     pendingVoice = null;
     voicePlaying = false;
+    voicePaused = false;
+    if (!keepLast) {
+      lastVoiceUrl = '';
+      lastVoiceOpts = null;
+    }
     if (voiceEl) {
       voiceEl.onended = null;
       voiceEl.onerror = null;
@@ -115,6 +178,7 @@ export function createAudioEngine() {
         voiceEl.currentTime = 0;
       } catch {}
     }
+    emitVoiceState();
   }
 
   function startVoiceNow(url, token, { volume = 1.0, onBlocked, onPlay, onEnd } = {}) {
@@ -124,20 +188,25 @@ export function createAudioEngine() {
     el.onended = () => {
       if (token !== voiceToken) return;
       voicePlaying = false;
+      voicePaused = false;
       voiceEnded = true;
       voiceEndedAt = performance.now();
       onEnd?.();
+      emitVoiceState();
     };
     el.onerror = () => {
       if (token !== voiceToken) return;
       voicePlaying = false;
+      voicePaused = false;
       voiceEnded = true;
       voiceEndedAt = performance.now();
+      emitVoiceState();
     };
     for (const fn of voiceStartListeners) {
       try { fn(url); } catch {}
     }
-    el.volume = Math.max(0, Math.min(1, volume));
+    el.volume = Math.max(0, Math.min(1, volume * voiceVolume));
+    el.playbackRate = voiceRate;
     el.muted = muted;
     if (currentVoiceUrl !== url) {
       el.src = url;
@@ -154,13 +223,16 @@ export function createAudioEngine() {
           return;
         }
         voicePlaying = true;
+        voicePaused = false;
         voiceEnded = false;
         pendingVoice = null;
         onPlay?.();
+        emitVoiceState();
       }).catch((err) => {
         if (token !== voiceToken) return;
         if (err?.name === 'AbortError') return;
         voicePlaying = false;
+        voicePaused = false;
         if (err?.name === 'NotAllowedError') {
           pendingVoice = { url, volume, onPlay, onEnd };
           onBlocked?.();
@@ -168,24 +240,31 @@ export function createAudioEngine() {
           voiceEnded = true;
           voiceEndedAt = performance.now();
         }
+        emitVoiceState();
       });
     } else {
       voicePlaying = true;
+      voicePaused = false;
       voiceEnded = false;
       pendingVoice = null;
       onPlay?.();
+      emitVoiceState();
     }
   }
 
   function playVoice(url, opts = {}) {
     stopVoice();
+    lastVoiceUrl = url || '';
+    lastVoiceOpts = url ? { ...opts } : null;
     if (!url || !voiceEnabled) {
       voiceEnded = true;
       voiceEndedAt = performance.now();
+      emitVoiceState();
       return;
     }
     const myToken = ++voiceToken;
     voiceEnded = false;
+    voicePaused = false;
     const delayMs = Math.max(0, opts.delayMs ?? 0);
     if (delayMs > 0) {
       voiceTimer = setTimeout(() => {
@@ -195,6 +274,135 @@ export function createAudioEngine() {
     } else {
       startVoiceNow(url, myToken, opts);
     }
+    emitVoiceState();
+  }
+
+  function pauseVoice() {
+    if (!lastVoiceUrl) return false;
+    if (voiceTimer) {
+      clearTimeout(voiceTimer);
+      voiceTimer = null;
+      voicePlaying = false;
+      voicePaused = true;
+      emitVoiceState();
+      return true;
+    }
+    if (!voiceEl || !voicePlaying) return false;
+    try {
+      voiceEl.pause();
+    } catch {}
+    voicePlaying = false;
+    voicePaused = true;
+    voiceEnded = false;
+    emitVoiceState();
+    return true;
+  }
+
+  function resumeVoice() {
+    if (!lastVoiceUrl) return false;
+    if (!voiceEnabled) {
+      voiceEnabled = true;
+    }
+    if (pendingVoice) {
+      return resumePendingVoice();
+    }
+    if (voicePaused && voiceEl && currentVoiceUrl === lastVoiceUrl && !voiceEl.ended) {
+      const myToken = ++voiceToken;
+      const opts = lastVoiceOpts || {};
+      voiceEl.volume = Math.max(0, Math.min(1, (opts.volume ?? 1.0) * voiceVolume));
+      voiceEl.playbackRate = voiceRate;
+      voiceEl.muted = muted;
+      voiceEl.onended = () => {
+        if (myToken !== voiceToken) return;
+        voicePlaying = false;
+        voicePaused = false;
+        voiceEnded = true;
+        voiceEndedAt = performance.now();
+        opts.onEnd?.();
+        emitVoiceState();
+      };
+      const p = voiceEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (myToken !== voiceToken) return;
+          voicePlaying = true;
+          voicePaused = false;
+          voiceEnded = false;
+          opts.onPlay?.();
+          emitVoiceState();
+        }).catch((err) => {
+          if (myToken !== voiceToken || err?.name === 'AbortError') return;
+          voicePlaying = false;
+          if (err?.name === 'NotAllowedError') {
+            pendingVoice = { url: lastVoiceUrl, volume: opts.volume ?? 1.0, onPlay: opts.onPlay, onEnd: opts.onEnd };
+            opts.onBlocked?.();
+          }
+          emitVoiceState();
+        });
+      } else {
+        voicePlaying = true;
+        voicePaused = false;
+        voiceEnded = false;
+        opts.onPlay?.();
+        emitVoiceState();
+      }
+      return true;
+    }
+    playVoice(lastVoiceUrl, { ...(lastVoiceOpts || {}), delayMs: 0 });
+    return true;
+  }
+
+  function toggleVoicePause() {
+    if (!lastVoiceUrl) return null;
+    if (voicePlaying || voiceTimer) {
+      pauseVoice();
+      return 'paused';
+    }
+    resumeVoice();
+    return 'playing';
+  }
+
+  function replayVoice(urlOverride = null, optsOverride = null) {
+    const url = urlOverride || lastVoiceUrl;
+    if (!url) return false;
+    if (!voiceEnabled) voiceEnabled = true;
+    playVoice(url, { ...(lastVoiceOpts || {}), ...(optsOverride || {}), delayMs: 0 });
+    return true;
+  }
+
+  function seekVoice(ratio) {
+    if (!voiceEl || !Number.isFinite(voiceEl.duration) || voiceEl.duration <= 0) return false;
+    const clamped = Math.max(0, Math.min(1, Number(ratio) || 0));
+    try {
+      voiceEl.currentTime = clamped * voiceEl.duration;
+    } catch {
+      return false;
+    }
+    if (clamped < 0.999) {
+      voiceEnded = false;
+    }
+    emitVoiceState();
+    return true;
+  }
+
+  function setVoiceVolume(v) {
+    voiceVolume = Math.max(0, Math.min(1, Number(v) || 0));
+    if (voiceEl) {
+      voiceEl.volume = voiceVolume;
+    }
+    saveAudioPrefs({ volume: voiceVolume, rate: voiceRate });
+    emitVoiceState();
+    return voiceVolume;
+  }
+
+  function setVoiceRate(rate) {
+    voiceRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
+    if (voiceEl) {
+      voiceEl.playbackRate = voiceRate;
+    }
+    saveAudioPrefs({ volume: voiceVolume, rate: voiceRate });
+    emitVoiceState();
+    return voiceRate;
   }
 
   function resumePendingVoice() {
@@ -203,13 +411,15 @@ export function createAudioEngine() {
     pendingVoice = null;
     const myToken = ++voiceToken;
     voiceEnded = false;
+    voicePaused = false;
     startVoiceNow(pv.url, myToken, pv);
     return true;
   }
 
   function setVoiceEnabled(v) {
     voiceEnabled = Boolean(v);
-    if (!voiceEnabled) stopVoice();
+    if (!voiceEnabled) stopVoice({ keepLast: true });
+    else emitVoiceState();
     return voiceEnabled;
   }
 
@@ -223,6 +433,12 @@ export function createAudioEngine() {
     return () => voiceStartListeners.delete(fn);
   }
 
+  function onVoiceStateChange(fn) {
+    if (typeof fn !== 'function') return () => {};
+    voiceStateListeners.add(fn);
+    return () => voiceStateListeners.delete(fn);
+  }
+
   function setMuted(v) {
     muted = Boolean(v);
     if (masterGain && ctx) {
@@ -231,6 +447,7 @@ export function createAudioEngine() {
     if (voiceEl) {
       voiceEl.muted = muted;
     }
+    emitVoiceState();
     return muted;
   }
 
@@ -333,9 +550,13 @@ export function createAudioEngine() {
     get unlocked() { return unlocked; },
     get voiceEnabled() { return voiceEnabled; },
     get isVoicePlaying() { return voicePlaying; },
+    get voicePaused() { return voicePaused; },
     get voiceEnded() { return voiceEnded; },
     get voiceEndedAt() { return voiceEndedAt; },
+    get voiceVolume() { return voiceVolume; },
+    get voiceRate() { return voiceRate; },
     get hasPendingVoice() { return Boolean(pendingVoice); },
+    getVoiceState,
     unlock,
     setMuted,
     toggleMute,
@@ -343,8 +564,16 @@ export function createAudioEngine() {
     toggleVoice,
     playVoice,
     stopVoice,
+    pauseVoice,
+    resumeVoice,
+    toggleVoicePause,
+    replayVoice,
+    seekVoice,
+    setVoiceVolume,
+    setVoiceRate,
     resumePendingVoice,
     onVoiceStart,
+    onVoiceStateChange,
     setBed,
     loadBuffer,
     play

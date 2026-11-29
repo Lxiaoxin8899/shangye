@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createShortcutManager } from './shortcuts.js';
 
 export const ease = {
   linear: (t) => t,
@@ -18,8 +19,9 @@ function clamp01(x) {
   return x < 0 ? 0 : x > 1 ? 1 : x;
 }
 
-export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless = false, postDefaults = {} }) {
+export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless = false, showControls = false, postDefaults = {} }) {
   const snapshots = {};
+  const shortcuts = createShortcutManager();
   const ctx = {
     gfx,
     text,
@@ -44,6 +46,43 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     inst: def.create(ctx),
     ready: false
   }));
+
+  const flatPages = [];
+  entries.forEach((entry, sceneIdx) => {
+    const beats = entry.def.beats || [{ dur: 1, hold: 4, page: '1' }];
+    beats.forEach((b, beatIdx) => {
+      flatPages.push({
+        globalIndex: flatPages.length,
+        pageNum: flatPages.length + 1,
+        sceneIdx,
+        beatIdx,
+        sceneId: entry.def.id,
+        sceneTitle: entry.def.title || entry.def.id,
+        sceneBeats: beats.length,
+        pageCode: b.page || '',
+        hasAudio: Boolean(b.audio),
+        note: (entry.def.notes && entry.def.notes[beatIdx]) || ''
+      });
+    });
+  });
+
+  function getCurrentPageInfo() {
+    return (
+      flatPages.find((p) => p.sceneIdx === curIdx && p.beatIdx === curBeat) ||
+      flatPages[0] || {
+        globalIndex: 0,
+        pageNum: 1,
+        sceneIdx: 0,
+        beatIdx: 0,
+        sceneId: '',
+        sceneTitle: '',
+        sceneBeats: 1,
+        pageCode: '',
+        hasAudio: false,
+        note: ''
+      }
+    );
+  }
 
   let curIdx = 0;
   let curBeat = 0;
@@ -122,6 +161,31 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     };
   }
 
+  function getPlaybackSnapshot() {
+    const pageInfo = getCurrentPageInfo();
+    return {
+      pageNum: pageInfo.pageNum,
+      totalPages: Math.max(1, flatPages.length),
+      sceneIdx: curIdx,
+      totalScenes: entries.length,
+      sceneId: entries[curIdx]?.def?.id || '',
+      sceneTitle: entries[curIdx]?.def?.title || entries[curIdx]?.def?.id || '',
+      beatIdx: curBeat,
+      sceneBeats: pageInfo.sceneBeats,
+      pageCode: pageInfo.pageCode,
+      autoplay,
+      fullscreen: Boolean(document.fullscreenElement),
+      notesOpen: Boolean(ui?.isNotesOpen?.()),
+      blackoutOpen: Boolean(ui?.isBlackoutOpen?.()),
+      voice: audio?.getVoiceState?.() || null
+    };
+  }
+
+  function syncUIState() {
+    if (headless || !ui) return;
+    ui.syncControls?.(getPlaybackSnapshot());
+  }
+
   function triggerBeatVoice(delayMs = 120) {
     if (headless || isWarming || !audio?.playVoice) return;
     ui?.hideVoiceUnlock?.();
@@ -129,14 +193,20 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     const url = beats[curBeat]?.audio || null;
     audio.playVoice(url, {
       delayMs,
-      onPlay: () => ui?.hideVoiceUnlock?.(),
+      onPlay: () => {
+        ui?.hideVoiceUnlock?.();
+        syncUIState();
+      },
       onBlocked: () => {
         ui?.showVoiceUnlock?.(() => {
           audio?.unlock?.();
           audio?.resumePendingVoice?.();
+          syncUIState();
         });
+        syncUIState();
       }
     });
+    syncUIState();
   }
 
   function captureSnapshot(idx) {
@@ -230,6 +300,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     if (ui) ui.syncNotes(getNotesPayload());
     updateHash();
     triggerBeatVoice(90);
+    syncUIState();
   }
 
   function transitionTo(targetIdx, dir = 1, targetBeat = 0) {
@@ -271,6 +342,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     if (ui) ui.syncNotes(getNotesPayload());
     updateHash();
     triggerBeatVoice(240);
+    syncUIState();
   }
 
   function next() {
@@ -284,6 +356,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
       if (ui) ui.syncNotes(getNotesPayload());
       updateHash();
       triggerBeatVoice(110);
+      syncUIState();
       return true;
     }
     if (curIdx + 1 < entries.length) {
@@ -305,6 +378,43 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
       return true;
     }
     return false;
+  }
+
+  function goToPage(pageNum, { transition = true } = {}) {
+    if (!flatPages.length) return false;
+    const clamped = Math.max(1, Math.min(flatPages.length, Math.round(Number(pageNum) || 1)));
+    const target = flatPages[clamped - 1];
+    if (!target) return false;
+    if (target.sceneIdx === curIdx && target.beatIdx === curBeat) {
+      return true;
+    }
+    if (transition && target.sceneIdx !== curIdx) {
+      transitionTo(target.sceneIdx, target.sceneIdx > curIdx ? 1 : -1, target.beatIdx);
+    } else {
+      setDeterministicState(target.sceneIdx, target.beatIdx, 0, { skipEnter: target.sceneIdx === curIdx });
+      audio?.play('click', { volume: 0.18 });
+    }
+    return true;
+  }
+
+  function replayVoice() {
+    const beats = entries[curIdx]?.def?.beats || [];
+    const url = beats[curBeat]?.audio || null;
+    if (!url) {
+      ui?.showToast('当前页无配音');
+      return false;
+    }
+    if (audio?.voiceEnabled === false) audio?.setVoiceEnabled?.(true);
+    triggerBeatVoice(40);
+    ui?.showToast(audio?.muted ? '重播当前页配音（当前已静音）' : '重播当前页配音');
+    return true;
+  }
+
+  function replayBeat() {
+    if (audio?.voiceEnabled === false) audio?.setVoiceEnabled?.(true);
+    setDeterministicState(curIdx, curBeat, 0, { skipEnter: true });
+    ui?.showToast('重播当前页（动效 + 配音）');
+    return true;
   }
 
   function parseHashAndJump(allowTransition = false) {
@@ -370,9 +480,10 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     } else if (autoplay) {
       const beats = entries[curIdx].def.beats || [{ dur: 1, hold: 4 }];
       const b = beats[curBeat];
-      const hasVoice = Boolean(b.audio && audio?.voiceEnabled && !audio?.muted && !audio?.hasPendingVoice);
+      const hasVoice = Boolean(b.audio && audio?.voiceEnabled && (audio?.voicePaused || (!audio?.muted && !audio?.hasPendingVoice)));
       const readyByTimer = state._since[curBeat] >= (b.dur ?? 1) + (b.hold ?? 3);
       const readyByVoice =
+        !audio?.voicePaused &&
         audio?.voiceEnded &&
         performance.now() - (audio.voiceEndedAt || 0) >= 750 &&
         state._since[curBeat] >= (b.dur ?? 1);
@@ -380,6 +491,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
         if (!next()) {
           autoplay = false;
           ui?.showToast('自动播放已结束');
+          syncUIState();
         }
       }
     }
@@ -522,113 +634,162 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
       prev();
     });
 
+    const actions = {
+      next: () => next(),
+      prev: () => prev(),
+      firstPage: () => goToPage(1),
+      lastPage: () => goToPage(flatPages.length),
+      goToPage: (pageNum) => goToPage(pageNum),
+      jumpPage: () => ui?.openJumpDialog?.(),
+      toggleAutoplay: () => {
+        autoplay = !autoplay;
+        ui?.showToast(autoplay ? '自动播放：开启' : '自动播放：关闭');
+        syncUIState();
+      },
+      toggleMute: () => {
+        const m = audio?.toggleMute();
+        ui?.showToast(m ? '已静音' : '声音已开启');
+        syncUIState();
+      },
+      toggleVoice: () => {
+        const on = audio?.toggleVoice?.();
+        if (on) triggerBeatVoice(40);
+        else ui?.hideVoiceUnlock?.();
+        ui?.showToast(on ? '配音旁白：开启' : '配音旁白：关闭');
+        syncUIState();
+      },
+      toggleVoicePause: () => {
+        audio?.unlock?.();
+        const res = audio?.toggleVoicePause?.();
+        if (res === 'paused') ui?.showToast('配音已暂停');
+        else if (res === 'playing') ui?.showToast('配音继续播放');
+        else ui?.showToast('当前页无配音');
+        syncUIState();
+      },
+      replayVoice: () => {
+        audio?.unlock?.();
+        replayVoice();
+      },
+      replayBeat: () => {
+        audio?.unlock?.();
+        replayBeat();
+      },
+      seekVoice: (ratio) => {
+        audio?.unlock?.();
+        audio?.seekVoice?.(ratio);
+        syncUIState();
+      },
+      setVoiceVolume: (v) => {
+        audio?.setVoiceVolume?.(v);
+        if (v > 0 && audio?.muted) audio?.setMuted?.(false);
+        syncUIState();
+      },
+      setVoiceRate: (rate) => {
+        audio?.setVoiceRate?.(rate);
+        ui?.showToast(`配音倍速：${rate}x`);
+        syncUIState();
+      },
+      toggleFullscreen: () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      },
+      toggleNotes: () => {
+        ui?.toggleNotes(getNotesPayload());
+        syncUIState();
+      },
+      openNotesPopup: () => {
+        ui?.openNotesPopup(getNotesPayload());
+      },
+      toggleOverview: () => {
+        ui?.toggleOverview(
+          entries.map((x) => x.def),
+          curIdx,
+          snapshots,
+          gfx,
+          (idx, beatIdx = 0) => {
+            if (idx === curIdx) setDeterministicState(idx, beatIdx, 0, { skipEnter: true });
+            else transitionTo(idx, idx >= curIdx ? 1 : -1, beatIdx);
+          },
+          curBeat
+        );
+      },
+      toggleBlackout: () => {
+        ui?.toggleBlackout();
+        syncUIState();
+      },
+      toggleControls: () => {
+        if (showControls) {
+          ui?.toggleControlsVisibility?.();
+        }
+      },
+      toggleShortcuts: () => {
+        ui?.toggleShortcutsDialog?.();
+      }
+    };
+
+    const uiDeckCtx = {
+      actions,
+      shortcuts,
+      getPages: () => flatPages,
+      getSnapshot: getPlaybackSnapshot
+    };
+    ui?.bindDeckContext?.(uiDeckCtx);
+    if (showControls) {
+      ui?.mountControls?.(uiDeckCtx);
+    }
+
+    audio?.onVoiceStateChange?.(() => syncUIState());
+
+    document.addEventListener('fullscreenchange', () => {
+      syncUIState();
+    });
+
+    function isEditableTarget(el) {
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+    }
+
     window.addEventListener('keydown', (e) => {
       if (isWarming) return;
+      if (ui?.isRecordingShortcut?.()) return;
       audio?.unlock();
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
       if (e.key === 'Escape') {
-        if (ui?.closeModals?.()) {
+        // 原生 <dialog> 自带 Esc 关闭能力，仅在总览/黑屏/非原生弹层打开时由脚本接管
+        const activeDialog = document.querySelector('#ui dialog[open]');
+        if (!activeDialog && ui?.closeModals?.()) {
           e.preventDefault();
+          syncUIState();
         }
         return;
       }
+
+      if (isEditableTarget(e.target)) return;
+
+      // 当用户通过 Tab 将键盘焦点停留在控制栏按钮内时，保留工具栏自身方向键与激活行为
+      if (
+        document.activeElement?.closest?.('[role="toolbar"]') &&
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End' || e.key === ' ' || e.key === 'Enter')
+      ) {
+        return;
+      }
+
+      const actionId = shortcuts.matchEvent(e);
+      if (!actionId) return;
+
       if (ui?.isModalOpen?.()) {
-        if (e.key === 'o' || e.key === 'O') {
+        if (actionId === 'toggleOverview' || actionId === 'toggleShortcuts' || actionId === 'jumpPage') {
           e.preventDefault();
-          ui.toggleOverview(
-            entries.map((x) => x.def),
-            curIdx,
-            snapshots,
-            gfx,
-            (idx) => transitionTo(idx, idx >= curIdx ? 1 : -1, 0)
-          );
-        } else if (e.key === '?' || e.key === 'h' || e.key === 'H') {
-          e.preventDefault();
-          ui.toggleHelp();
+          actions[actionId]?.();
         }
         return;
       }
-      switch (e.key) {
-        case 'ArrowRight':
-        case 'ArrowDown':
-        case ' ':
-        case 'Enter':
-          e.preventDefault();
-          next();
-          break;
-        case 'ArrowLeft':
-        case 'ArrowUp':
-        case 'Backspace':
-          e.preventDefault();
-          prev();
-          break;
-        case 'Home':
-          e.preventDefault();
-          transitionTo(0, -1, 0);
-          break;
-        case 'End':
-          e.preventDefault();
-          transitionTo(entries.length - 1, 1, 0);
-          break;
-        case 'a':
-        case 'A':
-          autoplay = !autoplay;
-          ui?.showToast(autoplay ? '自动播放：开启' : '自动播放：关闭');
-          break;
-        case 'm':
-        case 'M': {
-          const m = audio?.toggleMute();
-          ui?.showToast(m ? '已静音' : '声音已开启');
-          break;
-        }
-        case 'v':
-        case 'V': {
-          const on = audio?.toggleVoice?.();
-          if (on) triggerBeatVoice(40);
-          else ui?.hideVoiceUnlock?.();
-          ui?.showToast(on ? '配音旁白：开启' : '配音旁白：关闭');
-          break;
-        }
-        case 'r':
-        case 'R': {
-          if (audio?.voiceEnabled === false) audio?.setVoiceEnabled?.(true);
-          triggerBeatVoice(40);
-          ui?.showToast('重播当前页配音');
-          break;
-        }
-        case 'f':
-        case 'F':
-          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-          else document.exitFullscreen?.();
-          break;
-        case 'n':
-        case 'N':
-          ui?.toggleNotes(getNotesPayload());
-          break;
-        case 'p':
-        case 'P':
-          ui?.openNotesPopup(getNotesPayload());
-          break;
-        case 'o':
-        case 'O':
-          ui?.toggleOverview(
-            entries.map((x) => x.def),
-            curIdx,
-            snapshots,
-            gfx,
-            (idx) => transitionTo(idx, idx >= curIdx ? 1 : -1, 0)
-          );
-          break;
-        case '.':
-        case 'b':
-        case 'B':
-          ui?.toggleBlackout();
-          break;
-        case '?':
-        case 'h':
-        case 'H':
-          ui?.toggleHelp();
-          break;
+
+      const fn = actions[actionId];
+      if (fn) {
+        e.preventDefault();
+        fn();
       }
     });
 
@@ -643,11 +804,13 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
   async function start() {
     if (!headless) bindEvents();
     await warmAll();
+    syncUIState();
     if (headless) {
       window.__deck = api;
       renderNow();
       window.ready = true;
     } else {
+      if (showControls) ui?.revealControls?.({ temporary: true });
       lastNow = performance.now();
       rafId = requestAnimationFrame(loop);
     }
@@ -657,6 +820,11 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     start,
     next,
     prev,
+    goToPage,
+    replayVoice,
+    replayBeat,
+    shortcuts,
+    getPlaybackSnapshot,
     go(sceneOrIdx, beatIdx = 0, beatSeconds = 0) {
       const idx =
         typeof sceneOrIdx === 'number'
