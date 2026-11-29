@@ -18,9 +18,9 @@ const SLIDES = [
   {
     eyebrow: '07 / 第一步  ·  拆解寻源',
     title: '不给名单，直接找到对的企业',
-    subtitle: 'MCP 把一款产品拆成壳料 · 电池 · 烟油 · 代工厂四条线，每条线从大量候选中精准收敛至 3 家',
+    subtitle: 'MCP 将整机需求自动拆解为烟油、雾化芯、方案板、电池、壳料、包材与代工等多条寻源线，逐线收敛至优选企业',
     status: 'ACT 07  /  DECOMPOSE · SOURCE',
-    footer: '07 · 拆解寻源',
+    footer: '07 · 多路拆解寻源',
     demoNote: true
   },
   {
@@ -34,7 +34,7 @@ const SLIDES = [
   {
     eyebrow: '07 / 第三步  ·  直接下单',
     title: '一次对接，多方拉通',
-    subtitle: '客户 Agent → MCP → 四家工厂 Agent 同时协商需求 · 交付 · 条款；MCP 负责查询 · 确认 · 传递任务',
+    subtitle: '客户 Agent → MCP → 上下游多家供应方 Agent 并行协商需求 · 交付 · 条款；MCP 负责查询 · 确认 · 传递任务',
     status: 'ACT 07  /  AGENT ↔ MCP ↔ AGENTS',
     footer: '07 · 多方并行协商',
     demoNote: true
@@ -42,7 +42,7 @@ const SLIDES = [
   {
     eyebrow: '07 / 协同细节  ·  一笔订单的自动协商',
     title: '客户 Agent ↔ MCP ↔ 工厂 Agent',
-    subtitle: '以代工厂为例：MCP 在中间查询资质、传递任务、校验条款；其余三家同步并行协商',
+    subtitle: '以总装代工厂为例：MCP 居中查询资质、传递任务、校验条款；其余各路物料供应方同步并行协商',
     status: 'ACT 07  /  DIALOGUE',
     footer: '07 · 自动协商过程',
     demoNote: true
@@ -61,7 +61,9 @@ const W = 1920;
 const H = 1080;
 
 // 确认单布局（像素）
-const SHEET = { x: 410, y: 256, w: 1100, h: 726 };
+const SHEET = { x: 410, y: 244, w: 1100, h: 752 };
+const PENDING_OFFSET_Y = 486;
+const PENDING_STEP_Y = 80;
 const PILL = { w: 300, h: 40, gap: 16, y: H - 128 };
 
 function toNorm(x, y, w, h) {
@@ -94,11 +96,11 @@ export function createAct7EditorialOverlay() {
   CONFIRM.pending.forEach((p, r) => {
     p.options.forEach((_, k) => {
       const ox = SHEET.x + SHEET.w - 48 - (p.options.length - k) * 172 + 12;
-      const oy = SHEET.y + 470 + r * 86 - 26;
+      const oy = SHEET.y + PENDING_OFFSET_Y + r * PENDING_STEP_Y - 26;
       optionBounds.push({ row: r, opt: k, px: ox, py: oy, pw: 160, ph: 52, ...toNorm(ox, oy, 160, 52) });
     });
   });
-  const btn = { w: 380, h: 64, x: (W - 380) / 2, y: SHEET.y + SHEET.h - 96 };
+  const btn = { w: 380, h: 62, x: (W - 380) / 2, y: SHEET.y + SHEET.h - 90 };
   const confirmBounds = toNorm(btn.x, btn.y, btn.w, btn.h);
 
   let lastKey = '';
@@ -261,8 +263,30 @@ export function createAct7EditorialOverlay() {
     g.restore();
   }
 
+  function drawAuxScopeBar(alpha) {
+    const text = '同步拆解硅胶密封 · 防伪标贴 · 合规检测 · 专线物流等全套辅料配套（图中展示 6 大核心寻源线示例）';
+    g.save();
+    g.globalAlpha = alpha;
+    g.font = `700 17px ${FONT_SANS}`;
+    const bw = g.measureText(text).width + 64;
+    const bh = 40;
+    const bx = (W - bw) / 2;
+    const by = H - 110;
+    drawRoundedRect(g, bx, by, bw, bh, 20);
+    g.fillStyle = 'rgba(255, 255, 255, 0.94)';
+    g.fill();
+    g.strokeStyle = 'rgba(213, 154, 63, 0.65)';
+    g.lineWidth = 1.6;
+    g.stroke();
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillStyle = '#6e4511';
+    g.fillText(text, W / 2, by + bh / 2 + 1);
+    g.restore();
+  }
+
   function drawPhaseCapsule(alpha, after) {
-    const cw = after ? 560 : 600;
+    const cw = after ? 620 : 640;
     const ch = 50;
     const cx = (W - cw) / 2;
     const cy = 244;
@@ -278,7 +302,7 @@ export function createAct7EditorialOverlay() {
     g.textBaseline = 'middle';
     g.fillStyle = after ? '#f8d28c' : '#5b6472';
     g.font = `700 21px ${FONT_SANS}`;
-    g.fillText(after ? '现在：对接一次 · 四家同时谈' : '过去：逐家对接 × 4 · 反复沟通', W / 2, cy + ch / 2 + 1);
+    g.fillText(after ? '现在：对接一次 · 多路供应链同步并行协商' : '过去：逐家对接十余家供应商 · 反复沟通', W / 2, cy + ch / 2 + 1);
     g.restore();
   }
 
@@ -352,8 +376,8 @@ export function createAct7EditorialOverlay() {
       { n: String(pendingLeft), label: pendingLeft ? '项待您判断' : '项待判断 · 已全部判断', bg: pendingLeft ? '#fdf3e2' : '#f2f0eb', fg: pendingLeft ? '#a8650f' : '#8a929d', bd: pendingLeft ? 'rgba(213, 154, 63, 0.75)' : 'rgba(20, 24, 31, 0.12)' }
     ].forEach((b, i) => {
       const bx = x + 48 + i * (boxW + 24);
-      const by = y + 114;
-      drawRoundedRect(g, bx, by, boxW, 116, 20);
+      const by = y + 106;
+      drawRoundedRect(g, bx, by, boxW, 106, 18);
       g.fillStyle = b.bg;
       g.fill();
       g.strokeStyle = b.bd;
@@ -361,30 +385,31 @@ export function createAct7EditorialOverlay() {
       g.stroke();
       g.textAlign = 'left';
       g.fillStyle = b.fg;
-      g.font = `800 76px ${FONT_MONO}`;
-      g.fillText(b.n, bx + 36, by + 60);
+      g.font = `800 70px ${FONT_MONO}`;
+      g.fillText(b.n, bx + 34, by + 55);
       const nW = g.measureText(b.n).width;
-      g.font = `800 30px ${FONT_SANS}`;
-      g.fillText(b.label, bx + 36 + nW + 18, by + 64);
+      g.font = `800 28px ${FONT_SANS}`;
+      g.fillText(b.label, bx + 34 + nW + 18, by + 59);
     });
 
-    // 四条线已确认条目（随待判断项勾选动态同步，保证分项之和恒等于顶部总已确认数！）
-    let gx = x + 48;
+    // 六大核心模块已确认条目（3 列 × 2 行网格，随待判断项勾选动态同步，分项之和恒等于顶部总已确认数！）
+    const grpGapX = 14;
+    const grpColW = (w - 96 - grpGapX * 2) / 3;
     CONFIRM.groups.forEach(([name, baseN], gi) => {
       const bonus = CONFIRM.pending.reduce((acc, p, pi) => acc + (p.groupIdx === gi && choices[pi] >= 0 ? 1 : 0), 0);
       const label = `✓ ${name} · ${baseN + bonus} 项`;
-      g.font = `700 20px ${FONT_SANS}`;
-      const tw = g.measureText(label).width + 40;
-      drawRoundedRect(g, gx, y + 250, tw, 40, 20);
+      const gx = x + 48 + (gi % 3) * (grpColW + grpGapX);
+      const gy = y + 228 + Math.floor(gi / 3) * 44;
+      drawRoundedRect(g, gx, gy, grpColW, 36, 18);
       g.fillStyle = '#f4f7f5';
       g.fill();
       g.strokeStyle = 'rgba(45, 138, 94, 0.45)';
       g.lineWidth = 1.5;
       g.stroke();
-      g.textAlign = 'left';
+      g.textAlign = 'center';
+      g.font = `700 18px ${FONT_SANS}`;
       g.fillStyle = '#1f744e';
-      g.fillText(label, gx + 20, y + 271);
-      gx += tw + 14;
+      g.fillText(label, gx + grpColW / 2, gy + 19);
     });
 
     // 方案摘要四栏（加宽交付时间列，确保方案 2 也不重叠）
@@ -401,28 +426,28 @@ export function createAct7EditorialOverlay() {
       const maxColW = (nextFrac - colFrac[i]) * (w - 96) - 16;
       g.textAlign = 'left';
       g.fillStyle = '#6b7380';
-      g.font = `600 18px ${FONT_SANS}`;
-      g.fillText(k, cx, y + 330);
+      g.font = `600 17px ${FONT_SANS}`;
+      g.fillText(k, cx, y + 346);
       g.fillStyle = '#12161d';
-      g.font = `800 22px ${FONT_SANS}`;
-      g.fillText(v, cx, y + 366, maxColW);
+      g.font = `800 21px ${FONT_SANS}`;
+      g.fillText(v, cx, y + 380, maxColW);
     });
     g.strokeStyle = 'rgba(20, 24, 31, 0.1)';
     g.beginPath();
-    g.moveTo(x + 48, y + 410);
-    g.lineTo(x + w - 48, y + 410);
+    g.moveTo(x + 48, y + 422);
+    g.lineTo(x + w - 48, y + 422);
     g.stroke();
 
     // 待判断项
     CONFIRM.pending.forEach((p, r) => {
-      const ry = y + 470 + r * 86;
+      const ry = y + PENDING_OFFSET_Y + r * PENDING_STEP_Y;
       const done = choices[r] >= 0;
       g.textAlign = 'left';
       g.fillStyle = done ? '#1f744e' : '#a8650f';
       g.font = `800 24px ${FONT_SANS}`;
       g.fillText(done ? '✓' : r === 0 ? '①' : '②', x + 48, ry);
       g.fillStyle = '#12161d';
-      g.font = `700 23px ${FONT_SANS}`;
+      g.font = `700 22px ${FONT_SANS}`;
       g.fillText(p.q, x + 86, ry);
     });
     optionBounds.forEach((o) => {
@@ -441,7 +466,7 @@ export function createAct7EditorialOverlay() {
 
     // 确认下单（需先完成两项待判断条款后才可正式提交）
     if (confirmed && pendingLeft === 0) {
-      const cw2 = 560;
+      const cw2 = 580;
       const cx2 = (W - cw2) / 2;
       drawRoundedRect(g, cx2, btn.y, cw2, btn.h, btn.h / 2);
       g.fillStyle = '#1f744e';
@@ -449,7 +474,7 @@ export function createAct7EditorialOverlay() {
       g.textAlign = 'center';
       g.fillStyle = '#ffffff';
       g.font = `800 26px ${FONT_SANS}`;
-      g.fillText('✓ 已下单 · 四家工厂同步执行', W / 2, btn.y + btn.h / 2 + 1);
+      g.fillText('✓ 已下单 · 全链多家供应方同步执行', W / 2, btn.y + btn.h / 2 + 1);
     } else if (pendingLeft > 0) {
       const cw2 = 440;
       const cx2 = (W - cw2) / 2;
@@ -522,6 +547,7 @@ export function createAct7EditorialOverlay() {
     });
 
     if (alpha > 0.01) drawHeader(slide, alpha);
+    if (idx === 1 && alpha > 0.01) drawAuxScopeBar(alpha);
     if (idx === 2) drawSchemePills(alpha, pillIdx);
     if (idx === 3 && phaseAlpha > 0.01) drawPhaseCapsule(phaseAlpha, phaseAfter);
     if (idx === 3 && deployAlpha > 0.01) drawDeployTag(deployAlpha);

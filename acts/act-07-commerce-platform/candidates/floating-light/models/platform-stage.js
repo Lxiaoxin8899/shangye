@@ -12,13 +12,13 @@ export const CLIENT_POS = new THREE.Vector3(-0.6, -0.03, 0.02);
 export const HUB_POS = new THREE.Vector3(0, 0, 0);
 // 第 4、5 拍客户 Agent 靠近中枢，让协商画面更紧凑
 const CLIENT_POS_DEAL = new THREE.Vector3(-0.42, -0.03, 0.02);
-const LANE_Y = [0.15, 0.05, -0.05, -0.15];
-const LANE_Z = [-0.02, 0.02, -0.02, 0.02];
-const ANCHOR_X = 0.2; // 第 2 拍：零件位置
+const LANE_Y = [0.126, 0.066, 0.006, -0.054, -0.114, -0.174];
+const LANE_Z = [-0.015, 0.015, -0.015, 0.015, -0.015, 0.015];
+const ANCHOR_X = 0.195; // 第 2 拍：零件位置
 const LABEL_X = 0.345; // 第 2 拍：线标签
-const NODE_X = [0.5, 0.58, 0.66]; // 第 2 拍：收敛出的 3 家
-const FACTORY_X = 0.52; // 第 4 拍：选中的工厂（四家对齐成一列）
-const TERM_X = 0.71; // 第 4 拍：条款卡
+const NODE_X = [0.50, 0.585, 0.67]; // 第 2 拍：收敛出的 3 家
+const FACTORY_X = 0.51; // 第 4 拍：选中的工厂（六家对齐成一列）
+const TERM_X = 0.695; // 第 4 拍：条款卡
 
 export const DEMAND_POS = new THREE.Vector3(-0.47, 0.06, 0.04);
 export const PRODUCT_POS = new THREE.Vector3(-0.27, -0.065, 0.03);
@@ -112,8 +112,8 @@ function fadePlane(p, opacity, pos, camera, scale = 1) {
 
 function buildFactory(mats) {
   const g = new THREE.Group();
-  const fac = buildSourceFactoryMiniature(mats, 0.46);
-  fac.position.y = -0.012;
+  const fac = buildSourceFactoryMiniature(mats, 0.36);
+  fac.position.y = -0.01;
   g.add(fac);
   const ringMat = new THREE.MeshStandardMaterial({
     color: 0x2d8a5e,
@@ -124,9 +124,9 @@ function buildFactory(mats) {
     transparent: true,
     opacity: 0
   });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.033, 0.0018, 10, 64), ringMat);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0015, 10, 64), ringMat);
   ring.rotation.x = Math.PI / 2;
-  ring.position.y = -0.012;
+  ring.position.y = -0.01;
   g.add(ring);
   return { group: g, ring, ringMat };
 }
@@ -163,17 +163,17 @@ export function buildPlatformStage(mats, cards) {
   const productTag = uiPlane(cards.productTag, 0.1, 0.0194, 1.18, 0, 22);
   root.add(productTag.mesh);
 
-  // ---------------- 第 2 拍：四条寻源线 ----------------
+  // ---------------- 第 2 拍：六大代表性寻源线 ----------------
   const railMat = lineMat(0xd59a3f, 0.7);
-  const boxGeo = new RoundedBoxGeometry(0.012, 0.01, 0.01, 2, 0.0015);
+  const boxGeo = new RoundedBoxGeometry(0.010, 0.008, 0.008, 2, 0.0012);
   const lanes = LANES.map((lane, i) => {
     const anchor = laneAnchor(i);
     const part = buildLanePart(mats, i);
     part.visible = false;
     root.add(part);
 
-    const labelA = uiPlane(cards.laneLabels[i][0], 0.13, 0.0305, 1.2, 0, 23);
-    const labelB = uiPlane(cards.laneLabels[i][1], 0.13, 0.0305, 1.2, 0, 23);
+    const labelA = uiPlane(cards.laneLabels[i][0], 0.128, 0.0256, 1.2, 0, 23);
+    const labelB = uiPlane(cards.laneLabels[i][1], 0.128, 0.0256, 1.2, 0, 23);
     root.add(labelA.mesh, labelB.mesh);
 
     const rail = makeTube(
@@ -183,15 +183,15 @@ export function buildPlatformStage(mats, cards) {
         anchor.clone().add(new THREE.Vector3(-0.03, 0, 0)),
         new THREE.Vector3(NODE_X[0] - 0.045, anchor.y, anchor.z + 0.01)
       ]),
-      0.0011,
+      0.001,
       railMat,
       48,
       6
     );
     root.add(rail);
 
-    // 候选群：更小、更淡、收在画面内
-    const count = 24;
+    // 候选群：更小、更淡、收在各自轨道带内
+    const count = 20;
     const boxMat = new THREE.MeshStandardMaterial({ color: 0xa9a59d, roughness: 0.55, metalness: 0.2, transparent: true, opacity: 0.55 });
     const inst = new THREE.InstancedMesh(boxGeo, boxMat, count);
     inst.frustumCulled = false;
@@ -199,22 +199,22 @@ export function buildPlatformStage(mats, cards) {
     const cloud = [];
     for (let k = 0; k < count; k++) {
       cloud.push({
-        pos: new THREE.Vector3(0.47 + rand() * 0.28, anchor.y + (rand() - 0.5) * 0.06, anchor.z + (rand() - 0.5) * 0.12 - 0.03),
+        pos: new THREE.Vector3(0.47 + rand() * 0.27, anchor.y + (rand() - 0.5) * 0.038, anchor.z + (rand() - 0.5) * 0.09 - 0.025),
         rot: new THREE.Euler(rand() * 0.6, rand() * Math.PI, rand() * 0.4),
         phase: rand() * Math.PI * 2,
-        scale: 0.75 + rand() * 0.5
+        scale: 0.72 + rand() * 0.45
       });
     }
     root.add(inst);
 
-    const sweep = new THREE.Mesh(new THREE.BoxGeometry(0.0016, 0.07, 0.0016), lineMat(0xf2bc5a, 0));
+    const sweep = new THREE.Mesh(new THREE.BoxGeometry(0.0015, 0.052, 0.0015), lineMat(0xf2bc5a, 0));
     sweep.visible = false;
     root.add(sweep);
 
     const nodes = [0, 1, 2].map((j) => {
       const g = new THREE.Group();
-      const fac = buildSourceFactoryMiniature(mats, 0.4);
-      fac.position.y = -0.01;
+      const fac = buildSourceFactoryMiniature(mats, 0.32);
+      fac.position.y = -0.008;
       g.add(fac);
       g.position.copy(nodePos(i, j));
       g.visible = false;
@@ -233,7 +233,7 @@ export function buildPlatformStage(mats, cards) {
     return p;
   });
 
-  // ---------------- 第 4 拍：四家工厂 + 协商连线 + 条款卡 ----------------
+  // ---------------- 第 4 拍：多家工厂 + 协商连线 + 条款卡 ----------------
   const factories = LANES.map((_, i) => {
     const f = buildFactory(mats);
     f.group.position.copy(factoryPos(i));
@@ -244,7 +244,7 @@ export function buildPlatformStage(mats, cards) {
 
   const termPlanes = LANES.map((_, i) =>
     cards.termCards[i].map((tex) => {
-      const p = uiPlane(tex, 0.19, 0.0792, 1.16, 0, 24);
+      const p = uiPlane(tex, 0.152, 0.051, 1.16, 0, 24);
       p.mesh.visible = false;
       root.add(p.mesh);
       return p;
@@ -318,7 +318,7 @@ export function buildPlatformStage(mats, cards) {
     grey: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.58, 0.64), toneMapped: false })
   };
   const pulses = [];
-  for (let k = 0; k < 24; k++) {
+  for (let k = 0; k < 40; k++) {
     const m = new THREE.Mesh(pulseGeo, pulseMats.gold);
     m.visible = false;
     root.add(m);
@@ -484,13 +484,13 @@ export function buildPlatformStage(mats, cards) {
       setTubeGrow(L.rail, railU);
 
       const narrowedU = beat === 1 ? clamp01((s1 - 6.6) / 0.4) : 0;
-      const labelVis = beat === 1 ? clamp01((s1 - (partStart + 0.6)) / 0.5) : 0;
-      const labelPos = new THREE.Vector3(LABEL_X, L.anchor.y, L.anchor.z + 0.03).addScaledVector(camUp, 0.027);
+      const labelVis = beat === 1 ? clamp01((s1 - (partStart + 0.5)) / 0.5) : 0;
+      const labelPos = new THREE.Vector3(LABEL_X, L.anchor.y, L.anchor.z + 0.03).addScaledVector(camUp, 0.019);
       fadePlane(L.labelA, labelVis * (1 - narrowedU), labelPos, camera);
       fadePlane(L.labelB, labelVis * narrowedU, labelPos, camera);
 
-      const cloudIn = beat === 1 ? easeOutCubic(clamp01((s1 - (partStart + 0.7)) / 0.8)) : 0;
-      const sweepU = beat === 1 ? clamp01((s1 - (4.0 + i * 0.2)) / 2.2) : beat > 1 ? 1 : 0;
+      const cloudIn = beat === 1 ? easeOutCubic(clamp01((s1 - (partStart + 0.6)) / 0.8)) : 0;
+      const sweepU = beat === 1 ? clamp01((s1 - (3.9 + i * 0.14)) / 2.2) : beat > 1 ? 1 : 0;
       const sweepX = THREE.MathUtils.lerp(0.44, 0.8, sweepU);
       L.inst.visible = cloudIn > 0.001 && sweepU < 1;
       if (L.inst.visible) {
@@ -550,21 +550,22 @@ export function buildPlatformStage(mats, cards) {
     });
 
     // ---------- 第 4 拍：一次对接，多方拉通 ----------
+    const oemIdx = LANES.length - 1;
     const facIn = beat === 3 ? easeOutBack(clamp01((s3 - 0.3) / 0.8)) : beat >= 4 ? 1 : 0;
     const agentU = beat === 3 ? clamp01((s3 - 3.8) / 0.6) : beat >= 4 ? 1 : 0;
     factories.forEach((f, i) => {
-      // 代工厂（第 4 条线）在对话演示里移到右侧并放大；另外三家退场
-      let sc = facIn * (i < 3 ? 1 - dealOut : THREE.MathUtils.lerp(1, DIALOG_FACTORY_SCALE, dialogIn));
-      if (i === 3 && speaker === 'factory') sc *= 1.08;
+      // 代工厂（最后一条线）在对话演示里移到右侧并放大；其余各路供应方退场
+      let sc = facIn * (i < oemIdx ? 1 - dealOut : THREE.MathUtils.lerp(1, DIALOG_FACTORY_SCALE * 1.22, dialogIn));
+      if (i === oemIdx && speaker === 'factory') sc *= 1.08;
       f.group.visible = sc > 0.002;
       if (!f.group.visible) return;
       f.group.scale.setScalar(sc);
       f.group.position.copy(factoryPos(i));
-      if (i === 3) f.group.position.lerp(DIALOG_FACTORY, dialogIn);
-      f.group.position.y += Math.sin(t * 1.1 + i * 0.7) * 0.0025;
+      if (i === oemIdx) f.group.position.lerp(DIALOG_FACTORY, dialogIn);
+      f.group.position.y += Math.sin(t * 1.1 + i * 0.7) * 0.002;
       f.group.rotation.y = 0.35 + Math.sin(t * 0.3 + i) * 0.12;
       f.ringMat.opacity = agentU;
-      f.ringMat.emissiveIntensity = 0.7 + 0.4 * Math.sin(t * 2.6 + i) + (i === 3 && speaker === 'factory' ? 1.2 : 0);
+      f.ringMat.emissiveIntensity = 0.7 + 0.4 * Math.sin(t * 2.6 + i) + (i === oemIdx && speaker === 'factory' ? 1.2 : 0);
     });
 
     // 旧方式：灰色乱线 + 来回反复的光点
@@ -603,9 +604,9 @@ export function buildPlatformStage(mats, cards) {
 
     // 条款卡逐条打勾
     LANES.forEach((_, i) => {
-      const cardVis = (beat === 3 ? easeOutCubic(clamp01((s3 - 4.0 - i * 0.12) / 0.6)) : beat === 4 ? 1 : 0) * (1 - dealOut);
+      const cardVis = (beat === 3 ? easeOutCubic(clamp01((s3 - 3.9 - i * 0.08) / 0.55)) : beat === 4 ? 1 : 0) * (1 - dealOut);
       let n = beat >= 4 ? 3 : 0;
-      if (beat === 3) for (let r = 0; r < 3; r++) if (s3 > 4.7 + r * 1.05 + i * 0.22) n = r + 1;
+      if (beat === 3) for (let r = 0; r < 3; r++) if (s3 > 4.6 + r * 0.95 + i * 0.14) n = r + 1;
       termPlanes[i].forEach((p, k) => fadePlane(p, k === n ? cardVis : 0, termPos(i), camera));
     });
 

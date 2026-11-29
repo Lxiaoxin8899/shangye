@@ -274,61 +274,110 @@ export function buildChatEntry(mats, colorHex, colorCss) {
 }
 
 // ============================================================================
-// 3. 四条线的零件实物（壳料 · 电池 · 烟油 · 代工组装）
+// 3. 六大代表性寻源线的零件实物（烟油配方 · 雾化芯 · 方案板 · 电芯电池 · 壳料结构 · 包材与代工）
 // ============================================================================
 function buildShellPart(mats) {
   const g = new THREE.Group();
-  const geo = new THREE.ExtrudeGeometry(createPillShape(0.025, 0.0124, 0.0057), {
-    depth: 0.05,
+  const geo = new THREE.ExtrudeGeometry(createPillShape(0.022, 0.011, 0.005), {
+    depth: 0.042,
     bevelEnabled: true,
-    bevelThickness: 0.0012,
-    bevelSize: 0.001,
+    bevelThickness: 0.001,
+    bevelSize: 0.0008,
     bevelSegments: 3,
     curveSegments: 18
   });
   geo.rotateX(-Math.PI / 2);
-  geo.translate(0, -0.025, 0);
+  geo.translate(0, -0.021, 0);
   g.add(new THREE.Mesh(geo, mats.titaniumMatte));
   const band = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(createPillShape(0.0265, 0.0139, 0.0062), { depth: 0.004, bevelEnabled: false, curveSegments: 18 }),
+    new THREE.ExtrudeGeometry(createPillShape(0.0234, 0.0124, 0.0055), { depth: 0.0034, bevelEnabled: false, curveSegments: 18 }),
     mats.champagneBright
   );
   band.geometry.rotateX(-Math.PI / 2);
-  band.position.y = 0.012;
+  band.position.y = 0.010;
   g.add(band);
   return g;
 }
 
 function buildBatteryPart(mats) {
   const g = new THREE.Group();
-  const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.0095, 0.05, 36), mats.aluminum);
+  const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.0082, 0.0082, 0.042, 32), mats.aluminum);
   g.add(cell);
-  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.0098, 0.0098, 0.03, 36), mats.slateMetal);
-  wrap.position.y = -0.004;
+  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.025, 32), mats.slateMetal);
+  wrap.position.y = -0.003;
   g.add(wrap);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0099, 0.0099, 0.0035, 36), mats.champagneBright);
-  band.position.y = 0.014;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0086, 0.0086, 0.003, 32), mats.champagneBright);
+  band.position.y = 0.012;
   g.add(band);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.003, 20), mats.polishedSteel);
-  cap.position.y = 0.0262;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0038, 0.0026, 20), mats.polishedSteel);
+  cap.position.y = 0.022;
   g.add(cap);
   return g;
 }
 
+function buildCeramicCoilPart(mats) {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.0105, 0.010, 24), mats.polishedSteel);
+  base.position.y = -0.015;
+  g.add(base);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0092, 0.0014, 10, 28), mats.champagneBright);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = -0.009;
+  g.add(ring);
+  const ceramicCore = new THREE.Mesh(new THREE.CylinderGeometry(0.0076, 0.0076, 0.024, 24), mats.ceramic);
+  ceramicCore.position.y = 0.004;
+  g.add(ceramicCore);
+  const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0036, 0.010, 18), mats.aluminum);
+  chimney.position.y = 0.019;
+  g.add(chimney);
+  return g;
+}
+
+function buildPcbBoardPart(mats) {
+  const g = new THREE.Group();
+  const board = new THREE.Mesh(new RoundedBoxGeometry(0.022, 0.040, 0.0042, 2, 0.0012), mats.titanium);
+  g.add(board);
+  const ic = new THREE.Mesh(new RoundedBoxGeometry(0.011, 0.011, 0.0062, 1, 0.0008), mats.champagneBright);
+  ic.position.set(0, 0.005, 0.0008);
+  g.add(ic);
+  const sensor = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.0058, 18), mats.polishedSteel);
+  sensor.rotation.x = Math.PI / 2;
+  sensor.position.set(0, -0.010, 0.0008);
+  g.add(sensor);
+  for (let k = -1; k <= 1; k++) {
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.0028, 0.0055, 0.0052), mats.champagne);
+    pad.position.set(k * 0.0058, 0.017, 0);
+    g.add(pad);
+  }
+  return g;
+}
+
+function buildOemPackPart(mats) {
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new RoundedBoxGeometry(0.019, 0.042, 0.012, 2, 0.0015), mats.marble);
+  box.position.set(-0.008, 0, -0.002);
+  g.add(box);
+  const boxBand = new THREE.Mesh(new RoundedBoxGeometry(0.0198, 0.0045, 0.0128, 1, 0.0008), mats.champagneBright);
+  boxBand.position.set(-0.008, 0.008, -0.002);
+  g.add(boxBand);
+  const v = buildIndustrialVape(mats, 0.42);
+  v.position.set(0.010, -0.022, 0.003);
+  g.add(v);
+  return g;
+}
+
 export function buildLanePart(mats, i) {
-  if (i === 0) return buildShellPart(mats);
-  if (i === 1) return buildBatteryPart(mats);
-  if (i === 2) {
-    const b = buildWatermelonDropperBottle(mats, 0.56);
-    b.position.y = -0.03;
+  if (i === 0) {
+    const b = buildWatermelonDropperBottle(mats, 0.44);
+    b.position.y = -0.023;
     const g = new THREE.Group();
     g.add(b);
     return g;
   }
-  const v = buildIndustrialVape(mats, 0.52);
-  v.position.y = -0.03;
-  const g = new THREE.Group();
-  g.add(v);
-  return g;
+  if (i === 1) return buildCeramicCoilPart(mats);
+  if (i === 2) return buildPcbBoardPart(mats);
+  if (i === 3) return buildBatteryPart(mats);
+  if (i === 4) return buildShellPart(mats);
+  return buildOemPackPart(mats);
 }
 

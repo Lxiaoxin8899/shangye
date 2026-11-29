@@ -115,12 +115,12 @@ function createTag(text, { dark = true, accent = COLOR_GOLD, W = 560, H = 140, s
   return makeTex(c);
 }
 
-// 3. 第 2 拍：寻源线标签「壳料 · 128 家 → 3 家」两态
+// 3. 第 2 拍：寻源线标签「烟油配方 · 60 → 3 家」两态
 function createLaneLabel(lane, narrowed) {
-  const W = 640;
-  const H = 150;
+  const W = 680;
+  const H = 136;
   const { c, g } = makeCanvas(W, H);
-  drawRoundedRect(g, 10, 10, W - 20, H - 20, 26);
+  drawRoundedRect(g, 8, 8, W - 16, H - 16, 24);
   g.fillStyle = '#181e28';
   g.fill();
   g.strokeStyle = narrowed ? '#e8b354' : 'rgba(232, 179, 84, 0.55)';
@@ -129,24 +129,24 @@ function createLaneLabel(lane, narrowed) {
   g.textAlign = 'left';
   g.textBaseline = 'middle';
   g.fillStyle = '#ffffff';
-  g.font = `800 56px ${FONT_SANS}`;
-  g.fillText(lane.name, 44, H / 2 + 2);
+  g.font = `800 48px ${FONT_SANS}`;
+  g.fillText(lane.name, 38, H / 2 + 2);
   g.textAlign = 'right';
-  g.font = `700 40px ${FONT_MONO}`;
+  g.font = `700 36px ${FONT_MONO}`;
   if (narrowed) {
     g.fillStyle = 'rgba(200, 210, 224, 0.55)';
-    g.fillText(`${lane.pool} →`, W - 150, H / 2 + 2);
+    g.fillText(`${lane.pool} →`, W - 142, H / 2 + 2);
     g.fillStyle = '#74d3a4';
-    g.font = `800 46px ${FONT_SANS}`;
-    g.fillText('3 家', W - 44, H / 2 + 2);
+    g.font = `800 42px ${FONT_SANS}`;
+    g.fillText('3 家', W - 38, H / 2 + 2);
   } else {
     g.fillStyle = '#c8d2e0';
-    g.fillText(`${lane.pool} 家候选`, W - 44, H / 2 + 2);
+    g.fillText(`${lane.pool} 家候选`, W - 38, H / 2 + 2);
   }
   return makeTex(c);
 }
 
-// 5. 第 3 拍：组合方案卡（白卡，示例数据）
+// 5. 第 3 拍：组合方案卡（白卡，6 大核心环节 + 配套齐套，示例数据）
 function createSchemeCard(scheme, idx) {
   const W = 1000;
   const H = 1140;
@@ -156,41 +156,47 @@ function createSchemeCard(scheme, idx) {
   softShadowCard(g, pad, pad, cw, H - pad * 2, 36, '#ffffff', COLOR_GOLD, 5);
 
   // 头部
-  drawRoundedRect(g, pad, pad, cw, 210, 36);
+  drawRoundedRect(g, pad, pad, cw, 196, 36);
   g.save();
   g.clip();
   g.fillStyle = '#181e28';
-  g.fillRect(pad, pad, cw, 210);
+  g.fillRect(pad, pad, cw, 196);
   g.restore();
   g.textAlign = 'left';
   g.textBaseline = 'middle';
   g.fillStyle = '#f0b854';
-  g.font = `800 76px ${FONT_SANS}`;
-  g.fillText(scheme.code, pad + 54, pad + 92);
+  g.font = `800 72px ${FONT_SANS}`;
+  g.fillText(scheme.code, pad + 54, pad + 86);
   g.fillStyle = '#ffffff';
-  g.font = `800 48px ${FONT_SANS}`;
-  g.fillText(scheme.focus, pad + 330, pad + 92);
-  g.fillStyle = 'rgba(200, 210, 224, 0.75)';
-  g.font = `600 28px ${FONT_SANS}`;
-  g.fillText(`组合 ${idx + 1} / 3`, pad + 54, pad + 162);
+  g.font = `800 46px ${FONT_SANS}`;
+  g.fillText(scheme.focus, pad + 324, pad + 86);
+  g.fillStyle = 'rgba(200, 210, 224, 0.78)';
+  g.font = `600 26px ${FONT_SANS}`;
+  g.fillText(`组合 ${idx + 1} / 3  ·  全链多路物料齐套`, pad + 54, pad + 154);
 
-  // 组合：四条线各选一家
-  const comboY = pad + 270;
+  // 组合：6 大代表性路线各选一家（3 行 × 2 列）+ 辅料配套说明
+  const comboY = pad + 240;
   g.fillStyle = '#8b5614';
-  g.font = `700 30px ${FONT_SANS}`;
-  g.fillText('组合', pad + 54, comboY);
+  g.font = `700 28px ${FONT_SANS}`;
+  g.fillText('核心供应组合（示例）', pad + 54, comboY);
+  g.textAlign = 'right';
+  g.fillStyle = '#6b7380';
+  g.font = `600 23px ${FONT_SANS}`;
+  g.fillText('含硅胶 · 标贴 · 检测等配套', W - pad - 54, comboY);
+  g.textAlign = 'left';
+
   LANES.forEach((lane, i) => {
-    const bx = pad + 54 + (i % 2) * 440;
-    const by = comboY + 44 + Math.floor(i / 2) * 82;
-    drawRoundedRect(g, bx, by, 410, 66, 16);
+    const bx = pad + 54 + (i % 2) * 432;
+    const by = comboY + 32 + Math.floor(i / 2) * 68;
+    drawRoundedRect(g, bx, by, 404, 56, 14);
     g.fillStyle = '#f4f7f5';
     g.fill();
     g.strokeStyle = 'rgba(45, 138, 94, 0.55)';
-    g.lineWidth = 2.5;
+    g.lineWidth = 2.2;
     g.stroke();
     g.fillStyle = '#124a30';
-    g.font = `800 34px ${FONT_SANS}`;
-    g.fillText(lane.suppliers[scheme.pick[i]], bx + 26, by + 34);
+    g.font = `800 30px ${FONT_SANS}`;
+    g.fillText(lane.suppliers[scheme.pick[i]], bx + 24, by + 29);
   });
 
   // 四项条件
@@ -200,21 +206,21 @@ function createSchemeCard(scheme, idx) {
     ['交付时间', scheme.delivery],
     ['最小起订量', scheme.moq]
   ];
-  const rowY0 = comboY + 252;
+  const rowY0 = comboY + 318;
   rows.forEach(([k, v], i) => {
-    const y = rowY0 + i * 112;
+    const y = rowY0 + i * 102;
     g.strokeStyle = 'rgba(20, 24, 31, 0.10)';
     g.lineWidth = 2;
     g.beginPath();
-    g.moveTo(pad + 54, y - 46);
-    g.lineTo(W - pad - 54, y - 46);
+    g.moveTo(pad + 54, y - 42);
+    g.lineTo(W - pad - 54, y - 42);
     g.stroke();
     g.fillStyle = '#5b6472';
-    g.font = `700 32px ${FONT_SANS}`;
+    g.font = `700 31px ${FONT_SANS}`;
     g.fillText(k, pad + 54, y + 4);
     g.textAlign = 'right';
     g.fillStyle = '#12161d';
-    g.font = `800 44px ${FONT_SANS}`;
+    g.font = `800 42px ${FONT_SANS}`;
     g.fillText(v, W - pad - 54, y + 4);
     g.textAlign = 'left';
   });
