@@ -34,10 +34,10 @@ const SLIDES = [
   },
   {
     eyebrow: '06 / 底层构建方法  ·  长期数据护城河',
-    title: '接口开放标准，核心壁垒在于「标尺 × 实测 × 封装」',
-    subtitle: '统一评价标尺、自动化一线实测校准与合规结构化封装，构成核心护城河',
-    status: 'ACT 06  /  CORE ARCHITECTURE',
-    footer: '06 · 底座构建方法'
+    title: '接口开放标准，真正的壁垒在「全链深水区数据治理」',
+    subtitle: '公开网络数据日趋枯竭  ·  跨环节统一标尺、实测核验与合规封装无法速成',
+    status: 'ACT 06  /  DATA MOAT',
+    footer: '06 · 全链数据壁垒'
   }
 ];
 
@@ -267,6 +267,149 @@ export function createAct6EditorialOverlay() {
       g.fillStyle = '#8b5614';
       g.font = `700 16px ${FONT_SANS}`;
       g.fillText('06 · 全球合规（外环）', compX + compW * 0.5, py + 19);
+      g.restore();
+    }
+
+    // Beat 3: Three-Stage Cross-Chain Data Governance Cards + Bottom Takeaway Banner
+    if (idx === 3) {
+      g.save();
+      g.globalAlpha = alpha;
+
+      // Subtle context strip below header: Industry Data Bottleneck
+      const ctxW = 860;
+      const ctxH = 36;
+      const ctxX = (w - ctxW) * 0.5;
+      const ctxY = 242;
+      drawRoundedRect(g, ctxX, ctxY, ctxW, ctxH, 18);
+      g.fillStyle = 'rgba(24, 30, 40, 0.06)';
+      g.fill();
+      g.strokeStyle = 'rgba(139, 86, 20, 0.30)';
+      g.lineWidth = 1.4;
+      g.stroke();
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = '#6e4511';
+      g.font = `700 16px ${FONT_SANS}`;
+      g.fillText('时代背景：通用 AI 遭遇公开数据瓶颈  ·  垂直行业真实数据无法靠公开网页抓取获得', w * 0.5, ctxY + ctxH * 0.5 + 1);
+
+      // 3 Crisp Stage Cards aligned directly beneath Left / Center / Right 3D stations (centers at x = 420, 960, 1500)
+      const stages = [
+        {
+          code: '01',
+          title: '统一全链标尺',
+          lead: '跨环节拉齐评价口径',
+          detail: '材料 · 器件 · 工艺 · 物流 · 法规同维可比',
+          hero: false,
+          accent: '#c88d3a'
+        },
+        {
+          code: '02',
+          title: '规格与产线核验',
+          lead: '穿透纸面宣传验真伪',
+          detail: '工况实测 × 真实产线产能 × 多国准入核验',
+          hero: true,
+          accent: '#e8b354'
+        },
+        {
+          code: '03',
+          title: '合规结构化封装',
+          lead: '脱敏隔离 · 即插即调',
+          detail: '严守商业机密红线 · 输出 AI 标准知识底座',
+          hero: false,
+          accent: '#1f744e'
+        }
+      ];
+
+      const cardW = 484;
+      const cardH = 154;
+      const gap = 56;
+      const startX = (w - (cardW * 3 + gap * 2)) * 0.5; // 178 -> centers 420, 960, 1500
+      const cardY = 690;
+
+      stages.forEach((st, i) => {
+        const cx = startX + i * (cardW + gap);
+
+        // Card shadow + body
+        g.save();
+        g.shadowColor = 'rgba(14, 18, 26, 0.10)';
+        g.shadowBlur = 20;
+        g.shadowOffsetY = 8;
+        drawRoundedRect(g, cx, cardY, cardW, cardH, 18);
+        g.fillStyle = st.hero ? '#181e28' : 'rgba(255, 255, 255, 0.96)';
+        g.fill();
+        g.restore();
+
+        drawRoundedRect(g, cx, cardY, cardW, cardH, 18);
+        g.strokeStyle = st.hero ? '#e8b354' : 'rgba(20, 24, 31, 0.16)';
+        g.lineWidth = st.hero ? 2.4 : 1.5;
+        g.stroke();
+
+        // Number badge + Title
+        drawRoundedRect(g, cx + 24, cardY + 20, 44, 30, 8);
+        g.fillStyle = st.hero ? 'rgba(232, 179, 84, 0.20)' : 'rgba(200, 141, 58, 0.14)';
+        g.fill();
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillStyle = st.hero ? '#f8d28c' : '#8b5614';
+        g.font = `800 16px ${FONT_SANS}`;
+        g.fillText(st.code, cx + 46, cardY + 36);
+
+        g.textAlign = 'left';
+        g.fillStyle = st.hero ? '#ffffff' : '#12161d';
+        g.font = `800 25px ${FONT_SANS}`;
+        g.fillText(st.title, cx + 80, cardY + 35);
+
+        // Right-aligned concise purpose pill
+        g.textAlign = 'right';
+        g.fillStyle = st.hero ? '#f2bc5a' : st.accent;
+        g.font = `700 16px ${FONT_SANS}`;
+        g.fillText(st.lead, cx + cardW - 24, cardY + 36);
+
+        // Divider hairline
+        g.strokeStyle = st.hero ? 'rgba(255, 255, 255, 0.12)' : 'rgba(20, 24, 31, 0.09)';
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.moveTo(cx + 24, cardY + 68);
+        g.lineTo(cx + cardW - 24, cardY + 68);
+        g.stroke();
+
+        // Bottom crisp concrete scope strip
+        drawRoundedRect(g, cx + 22, cardY + 86, cardW - 44, 46, 11);
+        g.fillStyle = st.hero ? 'rgba(255, 255, 255, 0.07)' : i === 2 ? '#eef7f2' : '#f6f4ee';
+        g.fill();
+        g.textAlign = 'center';
+        g.fillStyle = st.hero ? '#eef3fa' : i === 2 ? '#154d33' : '#242b36';
+        g.font = `700 18px ${FONT_SANS}`;
+        g.fillText(st.detail, cx + cardW * 0.5, cardY + 110);
+
+        // Step progression arrow between cards
+        if (i < 2) {
+          const ax = cx + cardW + gap * 0.5;
+          const ay = cardY + cardH * 0.5;
+          g.fillStyle = '#c88d3a';
+          g.font = `800 26px ${FONT_SANS}`;
+          g.textAlign = 'center';
+          g.fillText('→', ax, ay);
+        }
+      });
+
+      // Bottom Takeaway Capsule
+      const barW = 920;
+      const barH = 48;
+      const barX = (w - barW) * 0.5;
+      const barY = 868;
+      drawRoundedRect(g, barX, barY, barW, barH, 24);
+      g.fillStyle = '#181e28';
+      g.fill();
+      g.strokeStyle = '#d59a3f';
+      g.lineWidth = 1.8;
+      g.stroke();
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = '#f8d28c';
+      g.font = `700 20px ${FONT_SANS}`;
+      g.fillText('不论上层 AI 工具如何迭代，最终都绕不开这套垂直行业知识体系', w * 0.5, barY + barH * 0.5 + 1);
+
       g.restore();
     }
 

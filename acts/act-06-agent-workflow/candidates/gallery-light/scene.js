@@ -12,7 +12,8 @@ import { buildHeroMcpCore } from './models/hero-mcp-core.js';
 import {
   buildFloatingCables,
   buildVolumetricFilterStage,
-  buildGalaxyRingStage
+  buildGalaxyRingStage,
+  buildMoatPipelineStage
 } from './models/cables-and-stages.js';
 import { createMinimalCards } from './textures/minimal-cards.js';
 import { createAct6EditorialOverlay } from './textures/editorial-overlay.js';
@@ -50,13 +51,13 @@ export default {
     { dur: 2.2, hold: 4.5, page: 'M06-A', audio: vo00 },
     { dur: 1.0, hold: 7.5, page: 'M06-B', audio: vo01 },
     { dur: 1.2, hold: 7.5, page: 'M06-C', audio: vo02 },
-    { dur: 1.2, hold: 8.5, page: 'M06-D', audio: vo03 }
+    { dur: 1.2, hold: 9.5, page: 'M06-D', audio: vo03 }
   ],
   notes: [
     '在接入方式上，企业不需要更换日常习惯的工具——无论是企业定制工作站，还是 ChatGPT、Claude、WorkBuddy、QoderWork、豆包工作等主流通用 Agent，只需接入同一个行业知识 MCP 中枢，即可按需调用垂直行业的底层专业能力。',
     '提问进入 MCP 后，会被拆解为多项可校验的硬约束：无甜瓜醛、适配 1.2Ω陶瓷芯、符合欧盟 TPD 合规标准，以及具备实测产线的源头制造资质。系统逐层过滤不满足条件的选项，最终锁定可打样、有实测交期的推荐方案并回传给 AI。',
     '这套中枢覆盖材料与包材、制造与组装、品牌建设、运输与货代、销售与渠道五大业务环节，并由第 6 环「全球合规标准」贯穿全链，使全链路六大环节的专业问询都能依托同一个中枢完成。',
-    'MCP 协议接口本身是开放标准，真正构成长期护城河的，是数据底座自身的三层壁垒：底层统一评价标尺、中层自动化调香设备与 GC-MS 一线实测校准，以及顶层的合规结构化封装输出。'
+    'MCP 协议本身是开放标准，但通用 AI 普遍面临公开数据枯竭、缺少垂直行业真实数据的瓶颈。真正构成长期护城河的，是对全产业链深水区信息的系统治理：统一跨环节评价标尺、核验真实产线与实测规格，再脱敏封装为标准知识底座——不论上层 AI 工具如何迭代，最终都绕不开这套垂直知识体系。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();
@@ -70,6 +71,7 @@ export default {
     let cablesRig = null;
     let filterStage = null;
     let galaxyStage = null;
+    let moatStage = null;
 
     let selectedAgentIdx = 1; // Default Claude (index 1 in universal agents, socket 2)
     let manualRingIdx = null;
@@ -141,6 +143,9 @@ export default {
 
         galaxyStage = buildGalaxyRingStage(mats, cards);
         scene.add(galaxyStage.root);
+
+        moatStage = buildMoatPipelineStage(mats);
+        scene.add(moatStage.root);
 
         dofRig = createCinematicDofPass(ctx, 'act-06-agent-workflow');
         overlay = createAct6EditorialOverlay();
@@ -266,19 +271,13 @@ export default {
               : 0.45;
         heroCore.waistMat.emissiveIntensity = breath;
 
-        // Beat 3 Backlight Halo intensity (brief 0..1.1s backlit intro, then stays cleanly exploded open — NO auto-collapse!)
-        const backGlow =
-          beat === 3 ? easeOutCubic(clamp01(since3 / 0.5)) * (1 - clamp01((since3 - 1.0) / 0.8)) : 0;
-        backdrop.haloMat.opacity = backGlow * 0.95;
+        // Beat 3 gentle ambient halo (no legacy vertical perfume rig explosion!)
+        const backGlow = beat === 3 ? easeOutCubic(clamp01(since3 / 0.8)) * 0.24 : 0;
+        backdrop.haloMat.opacity = backGlow;
         backdrop.domeMat.uniforms.uBacklight.value = backGlow;
 
-        // Beat 3 Exploded View: opens promptly 0.8..1.95s and STAYS OPEN while presenter speaks!
-        let explodeAmt = 0;
-        let activeTierIdx = -1;
-        if (p3 > 0.001) {
-          explodeAmt = easeInOutCubic(clamp01((since3 - 0.80) / 1.15));
-          activeTierIdx = -1; // Keep all 3 tier labels ①②③ crisp & visible simultaneously!
-        }
+        const explodeAmt = 0;
+        const activeTierIdx = -1;
 
         // =====================================================================
         // 2. CINEMATIC CAMERA DIRECTOR (Balanced framing, crisp focus & fast presenter pacing!)
@@ -366,36 +365,19 @@ export default {
         const b2Look = new THREE.Vector3(0, 0.015, -0.02);
         const b2Fov = 32.0;
 
-        // --- BEAT 3 CAMERA: Brief Backlit Intro (0..0.9s) -> Full 3-Tier Panoramic Hold (ALL ①②③ visible, NO auto-close!) ---
-        const b3Pos = new THREE.Vector3();
-        const b3Look = new THREE.Vector3();
-        let b3Fov = 29;
-        let b3Focus = new THREE.Vector3(0, 0.01, 0);
-        let b3Range = 0.52;
-        let b3Blur = 0.9;
-
-        if (since3 < 0.90) {
-          const u = easeOutCubic(clamp01(since3 / 0.85));
-          b3Pos.lerpVectors(new THREE.Vector3(0.04, -0.22, 0.68), new THREE.Vector3(0.02, -0.26, 0.64), u);
-          b3Look.set(0, 0.01, 0);
-          b3Fov = 30;
-          b3Focus.set(0, 0, 0);
-          b3Range = 0.30;
-          b3Blur = 1.6;
-        } else {
-          const u = easeInOutCubic(clamp01((since3 - 0.90) / 1.15));
-          const orbitAz = THREE.MathUtils.lerp(0.03, -0.22, u) + curYaw;
-          const dist = THREE.MathUtils.lerp(0.64, 1.28, u);
-          const camY = THREE.MathUtils.lerp(-0.26, 0.07, u) + curPitch * 0.35;
-          const lookY = THREE.MathUtils.lerp(0.01, 0.005, u);
-
-          b3Pos.set(Math.sin(orbitAz) * dist, camY, Math.cos(orbitAz) * dist);
-          b3Look.set(0.045, lookY, 0.0);
-          b3Fov = THREE.MathUtils.lerp(30, 29.5, u);
-          b3Focus.set(0, lookY, 0);
-          b3Range = 0.56;
-          b3Blur = 0.8;
-        }
+        // --- BEAT 3 CAMERA: Clean Balanced 16:9 Gallery Framing over Three-Stage Data Moat Pipeline ---
+        const b3OrbitAz = curYaw * 0.22;
+        const b3Dist = 1.38;
+        const b3Pos = new THREE.Vector3(
+          Math.sin(b3OrbitAz) * b3Dist,
+          0.165 + curPitch * 0.14,
+          Math.cos(b3OrbitAz) * b3Dist
+        );
+        const b3Look = new THREE.Vector3(0.0, -0.022, 0.0);
+        const b3Fov = 26.0;
+        const b3Focus = new THREE.Vector3(0, 0.02, 0);
+        const b3Range = 0.88;
+        const b3Blur = 0.35;
 
         // Blend across active beats smoothly
         camPos.copy(b0Pos);
@@ -446,8 +428,10 @@ export default {
         // =====================================================================
         const topY = heroCore.setExploded(explodeAmt, t, camera, activeTierIdx);
 
-        // Hide central hero chip cleanly while deep inside Beat 1's cloud corridor (> 1.85s) so nothing blocks rear shots
-        heroCore.root.visible = !(beat === 1 && since1 > 1.85);
+        // Hide central hero chip cleanly inside Beat 1's cloud corridor (> 1.85s) AND during Beat 3's 3-Stage Pipeline!
+        const heroFadeOut = clamp01(1 - easeInOutCubic(p3) * 2.2);
+        heroCore.root.visible = !(beat === 1 && since1 > 1.85) && heroFadeOut > 0.02;
+        heroCore.root.scale.setScalar(Math.max(0.01, heroFadeOut));
 
         const b1Vis = clamp01(easeOutCubic(p1) * (1 - easeInOutCubic(p2)));
         const { returnPulseU } = filterStage.updateVolumetricStage(since1, b1Vis, selectedAgentIdx, heroCore, camera, t);
@@ -458,8 +442,11 @@ export default {
           focusPoint.lerp(activePlanetPos, clamp01(b2Vis) * 0.35);
         }
 
+        const b3Vis = easeInOutCubic(p3);
+        moatStage.updateMoatStage(b3Vis, t);
+
         const cablesVis = clamp01(
-          (beat === 1 && since1 > 1.85 ? 0 : 1) * (1 - easeInOutCubic(p2) + easeInOutCubic(p3))
+          (beat === 1 && since1 > 1.85 ? 0 : 1) * (1 - easeInOutCubic(p2)) * (1 - easeInOutCubic(p3))
         );
         const showFgCable = beat === 0 && since0 < 0.95;
         cablesRig.updateCables(plugAmounts, topY, selectedAgentIdx, returnPulseU, cablesVis, t, beat, showFgCable);

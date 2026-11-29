@@ -3,8 +3,11 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import {
   AGENT_CABLES,
   RING_LINKS,
+  FONT_SANS,
+  FONT_MONO,
   makeHdrPlane,
   buildWatermelonDropperBottle,
+  buildIndustrialVape,
   buildSourceFactoryMiniature,
   buildRingSculpture
 } from './materials-and-miniatures.js';
@@ -821,5 +824,486 @@ export function buildGalaxyRingStage(mats, cards) {
     root,
     planetItems,
     updateGalaxyStage
+  };
+}
+
+// =========================================================================
+// 4. BEAT 3: 16:9 THREE-STAGE INDUSTRY DATA GOVERNANCE PIPELINE (Zero Perfume Rig / Zero Loose Cables!)
+// =========================================================================
+function createFieldVerifyScreenRenderer() {
+  const w = 640;
+  const h = 420;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+
+  let lastQ = -1;
+  function redraw(time) {
+    const q = Math.floor(time * 14);
+    if (q === lastQ) return;
+    lastQ = q;
+
+    g.fillStyle = '#04070d';
+    g.fillRect(0, 0, w, h);
+
+    g.strokeStyle = 'rgba(240, 190, 103, 0.55)';
+    g.lineWidth = 4;
+    g.strokeRect(10, 10, w - 20, h - 20);
+
+    // Header bar
+    g.fillStyle = '#0d1420';
+    g.fillRect(12, 12, w - 24, 58);
+    g.fillStyle = '#ffd175';
+    g.font = `800 23px ${FONT_MONO}`;
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.fillText('FIELD VERIFICATION · 全链实测核验', 28, 42);
+
+    const pulse = 0.55 + 0.45 * Math.sin(time * 4.0);
+    g.fillStyle = `rgba(78, 232, 160, ${pulse.toFixed(2)})`;
+    g.beginPath();
+    g.arc(w - 38, 41, 8, 0, Math.PI * 2);
+    g.fill();
+
+    const rows = [
+      ['器件与整机工况实测', 'VERIFIED'],
+      ['源头产线产能与交期', 'AUDITED'],
+      ['多国市场法规准入', 'COMPLIANT']
+    ];
+    rows.forEach(([label, tag], idx) => {
+      const ry = 92 + idx * 82;
+      g.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      g.fillRect(26, ry, w - 52, 66);
+      g.strokeStyle = 'rgba(78, 232, 160, 0.32)';
+      g.lineWidth = 1.5;
+      g.strokeRect(26, ry, w - 52, 66);
+
+      g.fillStyle = '#4ee8a0';
+      g.font = `800 26px ${FONT_SANS}`;
+      g.textAlign = 'left';
+      g.fillText(`✓  ${label}`, 44, ry + 34);
+
+      g.fillStyle = '#f2bc5a';
+      g.font = `700 19px ${FONT_MONO}`;
+      g.textAlign = 'right';
+      g.fillText(tag, w - 44, ry + 35);
+    });
+
+    // Bottom real-time stability waveform (non-chemical, pure engineering telemetry)
+    const waveTop = 344;
+    const waveBot = 394;
+    g.strokeStyle = 'rgba(255,255,255,0.10)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(26, (waveTop + waveBot) * 0.5);
+    g.lineTo(w - 26, (waveTop + waveBot) * 0.5);
+    g.stroke();
+
+    g.strokeStyle = '#4ee8a0';
+    g.lineWidth = 3.2;
+    g.beginPath();
+    for (let x = 26; x <= w - 26; x += 6) {
+      const u = (x - 26) / (w - 52);
+      const y =
+        (waveTop + waveBot) * 0.5 +
+        Math.sin(u * 14 - time * 4.2) * 9 +
+        Math.cos(u * 7 + time * 2.4) * 5;
+      if (x === 26) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.stroke();
+
+    const scanX = 26 + ((time * 140) % (w - 52));
+    g.strokeStyle = 'rgba(242, 188, 90, 0.85)';
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.moveTo(scanX, 88);
+    g.lineTo(scanX, waveBot);
+    g.stroke();
+
+    tex.needsUpdate = true;
+  }
+
+  redraw(0);
+  return { tex, redraw };
+}
+
+function createMcpModuleCapTex() {
+  const s = 512;
+  const c = document.createElement('canvas');
+  c.width = s;
+  c.height = s;
+  const g = c.getContext('2d');
+
+  g.fillStyle = '#171c25';
+  g.fillRect(0, 0, s, s);
+  g.strokeStyle = 'rgba(235, 178, 82, 0.78)';
+  g.lineWidth = 5;
+  g.strokeRect(24, 24, s - 48, s - 48);
+
+  g.strokeStyle = 'rgba(235, 178, 82, 0.85)';
+  g.lineWidth = 4;
+  g.beginPath();
+  g.arc(s * 0.5, s * 0.44, 114, 0, Math.PI * 2);
+  g.stroke();
+
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff';
+  g.font = `800 84px ${FONT_MONO}`;
+  g.fillText('MCP', s * 0.5, s * 0.44);
+
+  g.fillStyle = '#f2bc5a';
+  g.font = `700 32px ${FONT_SANS}`;
+  g.fillText('标准知识底座', s * 0.5, s * 0.77);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+export function buildMoatPipelineStage(mats) {
+  const root = new THREE.Group();
+  root.visible = false;
+
+  const STAGE_Y = -0.044;
+  const LEFT_X = -0.325;
+  const MID_X = 0.0;
+  const RIGHT_X = 0.325;
+
+  function makePlinth(w, d, darkTop = false) {
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(new RoundedBoxGeometry(w, 0.011, d, 3, 0.003), mats.titanium);
+    g.add(base);
+    const inlay = new THREE.Mesh(
+      new RoundedBoxGeometry(w - 0.014, 0.0024, d - 0.014, 2, 0.001),
+      darkTop ? mats.titaniumMatte : mats.marble
+    );
+    inlay.position.y = 0.0058;
+    g.add(inlay);
+    const rim = new THREE.Mesh(new RoundedBoxGeometry(w + 0.003, 0.0022, d + 0.003, 2, 0.001), mats.champagneBright);
+    rim.position.y = 0.001;
+    g.add(rim);
+    return g;
+  }
+
+  // =========================================================================
+  // STAGE 1 (LEFT): ① 统一全链标尺 (Cross-Chain Multi-Category Items + Golden Calibration Datum Gate)
+  // =========================================================================
+  const stage1 = new THREE.Group();
+  stage1.position.set(LEFT_X, STAGE_Y, 0);
+  root.add(stage1);
+  stage1.add(makePlinth(0.215, 0.152, false));
+
+  // Back row: 4 representative cross-chain hardware/supply items (Battery, PCB, Ceramic Core, Freight Box)
+  // 1) Cylindrical Lithium Cell
+  const cellGrp = new THREE.Group();
+  cellGrp.position.set(-0.068, 0.007, -0.026);
+  const cellBody = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.048, 24), mats.aluminum);
+  cellBody.position.y = 0.024;
+  cellGrp.add(cellBody);
+  const cellBand = new THREE.Mesh(new THREE.CylinderGeometry(0.0114, 0.0114, 0.010, 24), mats.champagne);
+  cellBand.position.y = 0.038;
+  cellGrp.add(cellBand);
+  const cellCap = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 18), mats.champagneBright);
+  cellCap.position.y = 0.050;
+  cellGrp.add(cellCap);
+  stage1.add(cellGrp);
+
+  // 2) Precision Control PCB Board
+  const pcbGrp = new THREE.Group();
+  pcbGrp.position.set(-0.022, 0.007, -0.026);
+  const pcbBoard = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.046, 0.005, 2, 0.001), mats.titanium);
+  pcbBoard.position.y = 0.023;
+  pcbGrp.add(pcbBoard);
+  const pcbIc = new THREE.Mesh(new RoundedBoxGeometry(0.013, 0.013, 0.007, 1, 0.0008), mats.champagneBright);
+  pcbIc.position.set(0, 0.028, 0.001);
+  pcbGrp.add(pcbIc);
+  for (let i = -1; i <= 1; i++) {
+    const pin = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.009, 0.006), mats.polishedSteel);
+    pin.position.set(i * 0.0065, 0.009, 0.0008);
+    pcbGrp.add(pin);
+  }
+  stage1.add(pcbGrp);
+
+  // 3) Porous Ceramic Atomizer Core
+  const coreGrp = new THREE.Group();
+  coreGrp.position.set(0.024, 0.007, -0.026);
+  const coreBase = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.013, 0.012, 22), mats.polishedSteel);
+  coreBase.position.y = 0.006;
+  coreGrp.add(coreBase);
+  const coreCer = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.030, 22), mats.ceramic);
+  coreCer.position.y = 0.027;
+  coreGrp.add(coreCer);
+  const coreGold = new THREE.Mesh(new THREE.TorusGeometry(0.0105, 0.0014, 10, 28), mats.champagneBright);
+  coreGold.rotation.x = Math.PI / 2;
+  coreGold.position.y = 0.014;
+  coreGrp.add(coreGold);
+  stage1.add(coreGrp);
+
+  // 4) Mini Logistics Container
+  const miniCargo = buildRingSculpture(mats, 3);
+  miniCargo.scale.setScalar(0.52);
+  miniCargo.position.set(0.068, 0.007, -0.026);
+  stage1.add(miniCargo);
+
+  // Front row: 5 Standardized Metric Bars aligned to a Golden Datum Ruler + Scanning Calibration Gate
+  const rulerBeam = new THREE.Mesh(new RoundedBoxGeometry(0.176, 0.007, 0.012, 2, 0.0015), mats.titanium);
+  rulerBeam.position.set(0, 0.012, 0.038);
+  stage1.add(rulerBeam);
+  for (let i = -8; i <= 8; i++) {
+    const tick = new THREE.Mesh(
+      new THREE.BoxGeometry(0.0013, i % 2 === 0 ? 0.0052 : 0.003, 0.002),
+      mats.champagneBright
+    );
+    tick.position.set(i * 0.0095, 0.0135, 0.0445);
+    stage1.add(tick);
+  }
+
+  const datumLine = new THREE.Mesh(new THREE.BoxGeometry(0.172, 0.0018, 0.002), mats.champagneBright);
+  datumLine.position.set(0, 0.056, 0.022);
+  stage1.add(datumLine);
+
+  const metricBars = [];
+  for (let i = 0; i < 5; i++) {
+    const bx = -0.064 + i * 0.032;
+    const bar = new THREE.Mesh(new RoundedBoxGeometry(0.014, 0.040, 0.014, 2, 0.002), mats.slateMetal);
+    bar.position.set(bx, 0.028, 0.018);
+    stage1.add(bar);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.0032, 0.015), mats.champagneBright);
+    cap.position.set(bx, 0.050, 0.018);
+    stage1.add(cap);
+    metricBars.push({ bar, cap, phase: i * 0.65 });
+  }
+
+  // Sliding Golden Calibration Gate
+  const calGate = new THREE.Group();
+  calGate.position.set(0, 0.048, 0.002);
+  const gateArch = new THREE.Mesh(new RoundedBoxGeometry(0.006, 0.092, 0.124, 2, 0.0015), mats.champagneBright);
+  calGate.add(gateArch);
+  const gateLaser = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.118, 0.086),
+    new THREE.MeshBasicMaterial({
+      color: 0xf2bc5a,
+      transparent: true,
+      opacity: 0.18,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      toneMapped: false
+    })
+  );
+  gateLaser.rotation.y = Math.PI / 2;
+  calGate.add(gateLaser);
+  stage1.add(calGate);
+
+  // =========================================================================
+  // STAGE 2 (CENTER HERO): ② 规格与产线核验 (Factory + Device Test Fixture on Left, Unobstructed Telemetry Screen on Right!)
+  // =========================================================================
+  const stage2 = new THREE.Group();
+  stage2.position.set(MID_X, STAGE_Y + 0.008, 0.015);
+  root.add(stage2);
+  stage2.add(makePlinth(0.252, 0.162, true));
+
+  // Left side of Stage 2: Source Factory + Industrial Device on Test Pad (completely clear of screen!)
+  const factoryMini = buildSourceFactoryMiniature(mats, 0.82);
+  factoryMini.position.set(-0.072, 0.007, 0.010);
+  stage2.add(factoryMini);
+
+  const testVape = buildIndustrialVape(mats, 0.68);
+  testVape.position.set(-0.018, 0.009, 0.026);
+  stage2.add(testVape);
+
+  const scanHalo = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.0015, 12, 48), mats.emeraldLed);
+  scanHalo.rotation.x = Math.PI / 2;
+  scanHalo.position.set(-0.052, 0.032, 0.014);
+  stage2.add(scanHalo);
+
+  // Right side of Stage 2: Crisp, Unobstructed Field Verification Screen
+  const verifyScreen = createFieldVerifyScreenRenderer();
+  const scrGroup = new THREE.Group();
+  scrGroup.position.set(0.056, 0.058, -0.008);
+  scrGroup.rotation.y = -0.10;
+  const scrChassis = new THREE.Mesh(new RoundedBoxGeometry(0.122, 0.082, 0.006, 2, 0.002), mats.titanium);
+  scrGroup.add(scrChassis);
+  const scrGoldRim = new THREE.Mesh(new RoundedBoxGeometry(0.125, 0.085, 0.003, 2, 0.0015), mats.champagne);
+  scrGoldRim.position.z = -0.001;
+  scrGroup.add(scrGoldRim);
+  const scrFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.114, 0.075),
+    new THREE.MeshBasicMaterial({
+      map: verifyScreen.tex,
+      color: new THREE.Color(1.42, 1.42, 1.42),
+      toneMapped: false
+    })
+  );
+  scrFace.position.z = 0.0036;
+  scrGroup.add(scrFace);
+  const scrStand = new THREE.Mesh(new RoundedBoxGeometry(0.018, 0.024, 0.012, 2, 0.0015), mats.aluminum);
+  scrStand.position.set(0, -0.046, -0.002);
+  scrGroup.add(scrStand);
+  stage2.add(scrGroup);
+
+  // =========================================================================
+  // STAGE 3 (RIGHT): ③ 合规结构化封装 (Desensitization Shield + Sculpted MCP Knowledge Core + Rising Schema Wafers)
+  // =========================================================================
+  const stage3 = new THREE.Group();
+  stage3.position.set(RIGHT_X, STAGE_Y, 0);
+  root.add(stage3);
+  stage3.add(makePlinth(0.215, 0.152, false));
+
+  // Left Entrance: Desensitization Security Filter Shield
+  const shieldGrp = new THREE.Group();
+  shieldGrp.position.set(-0.078, 0.050, 0.0);
+  const shieldFrame = new THREE.Mesh(new RoundedBoxGeometry(0.006, 0.082, 0.104, 2, 0.0015), mats.champagne);
+  shieldGrp.add(shieldFrame);
+  const shieldPane = new THREE.Mesh(
+    new THREE.BoxGeometry(0.003, 0.074, 0.096),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x38b884,
+      emissive: 0x165e40,
+      emissiveIntensity: 0.35,
+      roughness: 0.08,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.34
+    })
+  );
+  shieldGrp.add(shieldPane);
+  stage3.add(shieldGrp);
+
+  // Right-Center: Clean Standalone MCP Knowledge Base Core (NO loose cables!)
+  const mcpCoreGrp = new THREE.Group();
+  mcpCoreGrp.position.set(0.016, 0.030, 0);
+  const coreBody = new THREE.Mesh(new RoundedBoxGeometry(0.118, 0.024, 0.118, 4, 0.0035), mats.titanium);
+  mcpCoreGrp.add(coreBody);
+  const coreWaist = new THREE.Mesh(new RoundedBoxGeometry(0.121, 0.0036, 0.121, 2, 0.001), mats.champagneBright);
+  mcpCoreGrp.add(coreWaist);
+  const coreCap = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.106, 0.106),
+    new THREE.MeshBasicMaterial({
+      map: createMcpModuleCapTex(),
+      color: new THREE.Color(1.18, 1.18, 1.18),
+      toneMapped: false
+    })
+  );
+  coreCap.rotation.x = -Math.PI / 2;
+  coreCap.position.y = 0.0124;
+  mcpCoreGrp.add(coreCap);
+
+  const coreOrbitRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.0015, 12, 64), mats.champagneBright);
+  coreOrbitRing.rotation.x = Math.PI / 2;
+  coreOrbitRing.position.y = 0.024;
+  mcpCoreGrp.add(coreOrbitRing);
+  stage3.add(mcpCoreGrp);
+
+  // 3 Standardized Golden Data Wafers rising cleanly above MCP Core
+  const schemaWafers = [];
+  for (let i = 0; i < 3; i++) {
+    const wGrp = new THREE.Group();
+    const plate = new THREE.Mesh(new RoundedBoxGeometry(0.068, 0.0036, 0.044, 2, 0.001), mats.titaniumMatte);
+    const rim = new THREE.Mesh(new RoundedBoxGeometry(0.070, 0.0018, 0.046, 2, 0.0008), mats.champagneBright);
+    wGrp.add(plate, rim);
+    wGrp.position.set(0.016, 0.068 + i * 0.018, 0);
+    stage3.add(wGrp);
+    schemaWafers.push(wGrp);
+  }
+
+  // =========================================================================
+  // INTER-STAGE LUMINOUS GOLDEN CONDUITS + FLOWING DATA PHOTONS (Left -> Mid -> Right)
+  // =========================================================================
+  const bridgeCurves = [
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(LEFT_X + 0.108, STAGE_Y + 0.024, 0.0),
+      new THREE.Vector3((LEFT_X + MID_X) * 0.5, STAGE_Y + 0.036, 0.008),
+      new THREE.Vector3(MID_X - 0.126, STAGE_Y + 0.028, 0.015)
+    ]),
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(MID_X + 0.126, STAGE_Y + 0.028, 0.015),
+      new THREE.Vector3((MID_X + RIGHT_X) * 0.5, STAGE_Y + 0.036, 0.008),
+      new THREE.Vector3(RIGHT_X - 0.108, STAGE_Y + 0.024, 0.0)
+    ])
+  ];
+
+  const bridgeMat = new THREE.MeshBasicMaterial({
+    color: 0xe8b354,
+    transparent: true,
+    opacity: 0.72,
+    toneMapped: false
+  });
+  bridgeCurves.forEach((curve) => {
+    root.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.0020, 10, false), bridgeMat));
+  });
+
+  const bridgePhotons = [];
+  for (let bIdx = 0; bIdx < 2; bIdx++) {
+    for (let k = 0; k < 3; k++) {
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.0046, 12, 12),
+        bIdx === 0 ? mats.warmLed : mats.emeraldLed
+      );
+      root.add(dot);
+      bridgePhotons.push({ mesh: dot, curve: bridgeCurves[bIdx], phase: k / 3 });
+    }
+  }
+
+  function updateMoatStage(vis, t) {
+    root.visible = vis > 0.01;
+    if (!root.visible) return;
+
+    const enterEase = easeOutCubic(vis);
+    stage1.position.y = STAGE_Y - (1 - enterEase) * 0.045 + Math.sin(t * 1.1) * 0.003;
+    stage2.position.y = STAGE_Y + 0.008 - (1 - enterEase) * 0.035 + Math.sin(t * 1.1 + 1.1) * 0.003;
+    stage3.position.y = STAGE_Y - (1 - enterEase) * 0.045 + Math.sin(t * 1.1 + 2.2) * 0.003;
+
+    const sc = 0.88 + 0.12 * enterEase;
+    stage1.scale.setScalar(sc);
+    stage2.scale.setScalar(sc);
+    stage3.scale.setScalar(sc);
+
+    // Stage 1: Smooth calibration scan & aligned datum bars
+    const sweepX = Math.sin(t * 1.15) * 0.068;
+    calGate.position.x = sweepX;
+    metricBars.forEach((mb, idx) => {
+      const bx = -0.064 + idx * 0.032;
+      const dist = Math.abs(sweepX - bx);
+      const lock = clamp01(1 - dist / 0.045);
+      const targetH = THREE.MathUtils.lerp(0.88 + 0.12 * Math.sin(t * 1.8 + mb.phase), 1.0, lock);
+      mb.bar.scale.y = targetH;
+      mb.bar.position.y = 0.008 + 0.020 * targetH;
+      mb.cap.position.y = 0.008 + 0.040 * targetH + 0.002;
+    });
+
+    // Stage 2: Live verification scan halo + crisp telemetry screen
+    scanHalo.position.y = 0.022 + (0.5 + 0.5 * Math.sin(t * 2.1)) * 0.036;
+    testVape.rotation.y = Math.sin(t * 0.8) * 0.25;
+    verifyScreen.redraw(t);
+
+    // Stage 3: Spinning calibration ring + floating structured schema wafers
+    coreOrbitRing.rotation.z = t * 0.55;
+    schemaWafers.forEach((w, idx) => {
+      const lift = ((t * 0.38 + idx / 3) % 1);
+      w.position.y = 0.056 + lift * 0.048;
+      const fade = Math.sin(lift * Math.PI);
+      w.scale.setScalar(0.82 + 0.18 * fade);
+      w.rotation.y = Math.sin(t * 0.6 + idx) * 0.12;
+    });
+
+    // Bridge flowing photons Left -> Mid -> Right
+    bridgeMat.opacity = 0.72 * enterEase;
+    bridgePhotons.forEach((bp) => {
+      const u = (t * 0.58 + bp.phase) % 1;
+      bp.curve.getPointAt(u, bp.mesh.position);
+      bp.mesh.scale.setScalar(enterEase);
+    });
+  }
+
+  return {
+    root,
+    updateMoatStage
   };
 }
