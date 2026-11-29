@@ -20,7 +20,7 @@ export const STD_CARDS = [
 ];
 export const STD_ROWS = ['来源可查', '单位统一', '实测补齐'];
 export const GOVERN_STEPS = ['校对来源', '统一单位', '实测补齐'];
-export const STEP1_CHIPS = ['自用刚需', '市场空白', '苦活累活本身就是壁垒'];
+export const STEP1_CHIPS = ['自用刚需', '市场空白', '高门槛数据治理本身就是壁垒'];
 
 // 第 2 拍：一库两用
 export const ENTERPRISE_AGENTS = [

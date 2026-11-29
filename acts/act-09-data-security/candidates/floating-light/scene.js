@@ -5,6 +5,10 @@ import { buildAct9Stage } from './models/act9-stage.js';
 import { createAct9Cards } from './textures/act9-cards.js';
 import { createAct9EditorialOverlay } from './textures/editorial-overlay.js';
 import { GALLERY_POST, GALLERY_COLORS } from '../../../../core/style/gallery-theme.js';
+import vo00 from './audio/beat-00.mp3';
+import vo01 from './audio/beat-01.mp3';
+import vo02 from './audio/beat-02.mp3';
+import vo03 from './audio/beat-03.mp3';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -36,16 +40,16 @@ export default {
   transitionDur: 0.85,
   post: GALLERY_POST,
   beats: [
-    { dur: 2.0, hold: 8.0, page: 'M09-A' },
-    { dur: 1.4, hold: 8.5, page: 'M09-B' },
-    { dur: 1.4, hold: 10.0, page: 'M09-C' },
-    { dur: 1.6, hold: 9.0, page: 'M09-D' }
+    { dur: 2.0, hold: 8.0, page: 'M09-A', audio: vo00 },
+    { dur: 1.4, hold: 8.5, page: 'M09-B', audio: vo01 },
+    { dur: 1.4, hold: 10.0, page: 'M09-C', audio: vo02 },
+    { dur: 1.6, hold: 9.0, page: 'M09-D', audio: vo03 }
   ],
   notes: [
-    '要让全行业放心接入，有一条底线必须从第一天就写死：数据安全，是全行业放心接入的根本前提。一家企业有很多资料——产品规格、资质、检测报告，也有配方、工艺、客户名单和成本底价。我们用一条红线把它们分开：红线外的可以用，红线内的永不触碰。',
-    '红线外，我们只用明确开放、法律允许的信息：企业主动登记的、依据公开法规与标准的、公开的检测报告。每一份都有来源可查，才会变成标准数据卡。来源不明的、未经授权抓取的，一律不收——这正是第二幕那些平台关门要挡的东西，我们从一开始就不碰。',
-    '红线内，是企业的商业机密和研发技术：配方、工艺、客户名单、成本底价，我们绝不涉及。那第七幕里工厂 Agent 读取 MES 怎么办？企业的 Agent 部署在企业内部，在里面读自己的系统；越过红线的，只有一句答案——「可以 · 第 42 天交付」。数据留在企业里，平台只把答案带出来。',
-    '每一家企业都守着自己的红线，同时接入同一个平台。三条红线从第一天写死：只用明确开放、法律允许的信息；绝不涉及商业机密与研发技术；我们的价值，来自把最难整理的公开标准信息整理好。边界清晰，全行业才敢放心接入。'
+    '数据安全，是全行业放心接入的根本前提。一家企业的数据通常包含两类：一类是产品规格、合规资质与检测报告；另一类是配方、工艺、客户名单与成本底价。我们在架构设计之初就确立一条清晰红线：红线之外合规使用，红线之内严格隔离。',
+    '红线之外，平台仅使用明确开放、法律允许的信息：包括企业主动登记的资料、公开法规与行业标准，以及公开的第三方检测报告。每一份资料均经过来源核验后才整理为标准数据；来源不明或未经授权的数据不予收录，从源头规避非授权抓取的合规风险。',
+    '红线之内，涉及企业商业机密与研发技术的配方、工艺、客户名单和成本底价，平台严格不作采集。在工厂 Agent 读取 MES 排期的协同场景中，企业 Agent 部署于企业内部网络，仅在本地读取内部系统；跨过红线输出的只有一句确认结论——「可以，第 42 天交付」。数据始终留在企业本地，平台只传递业务答案。',
+    '每一家企业都在守住自身红线的前提下，接入同一个协同平台。三条核心准则从架构层面严格确立：只使用明确开放、法律允许的信息；不涉及任何商业机密与研发技术；专注于高难度的公开标准信息治理。边界清晰，全行业才能放心接入。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();

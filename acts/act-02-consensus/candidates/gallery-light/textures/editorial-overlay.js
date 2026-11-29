@@ -16,16 +16,16 @@ const SLIDES = [
     footer: '02 · 1995 信息起点'
   },
   {
-    eyebrow: '02 / 现实反转  ·  2026 全球封堵潮',
+    eyebrow: '02 / 现实演进  ·  2026 平台权限收紧',
     title: '互联开放的高速公路，向 AI 筑起了围墙',
-    subtitle: '中国 155 款 App 集体拒绝豆包手机助手  ·  Amazon / eBay / 达美 / 摩根士丹利 / LinkedIn / Reddit 封堵，Yelp 仅开放付费授权',
+    subtitle: '国内 155 款 App 限制豆包手机助手访问  ·  Amazon / eBay / LinkedIn / Reddit 等收紧未授权接入，Yelp 开放付费授权',
     status: 'ACT 02  /  WALLED GARDENS',
     footer: '02 · 入口筑墙'
   },
   {
     eyebrow: '02 / 穿透表象  ·  孤岛与破局',
-    title: '封闭是暂时的，30 年「展示经济」正被推翻',
-    subtitle: '豆包正在自建体系 · Meta 计划自建商城 · 旧展示围墙正沦为孤岛，AI Bot 成为消费者的第二大脑',
+    title: '入口正在演进，30 年「展示经济」面临重构',
+    subtitle: '豆包正在构建自有生态 · Meta 规划自有商业体系 · 单一应用边界正被跨越，AI Bot 成为消费者的第二大脑',
     status: 'ACT 02  /  AI SECOND BRAIN',
     footer: '02 · 展示经济重构'
   }

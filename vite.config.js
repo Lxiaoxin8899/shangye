@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
       '@master': resolve(ROOT, 'master')
     }
   },
-  assetsInclude: ['**/*.glb', '**/*.gltf', '**/*.hdr', '**/*.exr', '**/*.ktx2', '**/*.woff2'],
+  assetsInclude: ['**/*.glb', '**/*.gltf', '**/*.hdr', '**/*.exr', '**/*.ktx2', '**/*.woff2', '**/*.mp3', '**/*.ogg', '**/*.m4a', '**/*.wav'],
   plugins: isSingleFile ? [viteSingleFile()] : [],
   server: {
     host: '127.0.0.1',

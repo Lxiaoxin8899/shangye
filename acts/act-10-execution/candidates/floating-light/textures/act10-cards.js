@@ -450,7 +450,7 @@ export function createAct10Cards() {
     evalTags: MAKE_EVALS.map((t) => createTag(t, { accent: COLOR_FACTORY, color: '#9fe0bc', W: 440, H: 110, size: 42 })),
     rulerFace: createRulerFace(),
     magazine: createMagazinePage(),
-    pastTag: createTag('过去：预算烧在期刊与商业媒体版面上', { dark: false, accent: 'rgba(217, 125, 24, 0.7)', W: 1000, H: 120, size: 46 }),
+    pastTag: createTag('过去：主要依赖期刊与商业媒体版面', { dark: false, accent: 'rgba(217, 125, 24, 0.7)', W: 1000, H: 120, size: 46 }),
     nowTag: createTag('现在：凭真实性能进入 AI 曝光渠道', { accent: COLOR_FACTORY, color: '#9fe0bc', W: 1000, H: 120, size: 46 }),
     evalCard: createEvalCard(),
     askScreens: [createAskScreen(false), createAskScreen(true)],

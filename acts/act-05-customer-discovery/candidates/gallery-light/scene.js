@@ -15,6 +15,10 @@ import {
 import { createExpoBoothTextures } from './textures/expo-booth-canvas.js';
 import { createAct5EditorialOverlay } from './textures/editorial-overlay.js';
 import { GALLERY_POST, GALLERY_COLORS, buildSeamlessGalleryDome } from '../../../../core/style/gallery-theme.js';
+import vo00 from './audio/beat-00.mp3';
+import vo01 from './audio/beat-01.mp3';
+import vo02 from './audio/beat-02.mp3';
+import vo03 from './audio/beat-03.mp3';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -37,16 +41,16 @@ export default {
   transitionDur: 0.85,
   post: GALLERY_POST,
   beats: [
-    { dur: 1.35, hold: 5.5, page: 'A05-A' },
-    { dur: 1.40, hold: 6.0, page: 'A05-B' },
-    { dur: 1.65, hold: 11.5, page: 'A05-C' },
-    { dur: 1.60, hold: 10.0, page: 'A05-D' }
+    { dur: 1.35, hold: 5.5, page: 'A05-A', audio: vo00 },
+    { dur: 1.40, hold: 6.0, page: 'A05-B', audio: vo01 },
+    { dur: 1.65, hold: 11.5, page: 'A05-C', audio: vo02 },
+    { dur: 1.60, hold: 10.0, page: 'A05-D', audio: vo03 }
   ],
   notes: [
-    '所有商家每天都在问同一个问题：怎么找到客户？但在 AI 时代，我们应该把视角彻底反过来——不是你去茫茫人海找客户，而是海外客户如何穿过重重迷雾找到你。',
-    '站在欧美、中东、东南亚买家的视角回望深圳供应地：品牌多、工厂多、材料多、真真假假。传统搜索与黄页只会丢出一份 3,842 家企业名单——全都在喊自己是源头工厂，没有实测参数、无法评估、无法对比，海外买家根本无从下手。',
-    '这就是行业数据库 MCP 的核心价值：它给客户的从来不是几千家企业的名单，而是可以直接做决策的精准回答——瞬间收敛出 TOP 3 真实认证工厂同维对比，精准到具体产品型号、核心参数与实测规格、合规资质，以及商家的真实产线、产能、MOQ、交期与阶梯档位。',
-    '电子烟行业每年有大量全球展会，我们直接把这套逻辑做成一座极具国际辨识度的双面旗舰展台：A 面面向供应商——「扫码加入行业知识 MCP，马上连接全球客户」；B 面面向海外买家——「扫码加入行业知识 MCP，马上连接真实工厂」。一个入口，双向精准直连。'
+    '长期以来，供应端最关注的是如何主动寻找客户。但在 AI 辅助采购的趋势下，更值得审视的是反向视角：海外买方如何穿透海量供应信息，高效识别并找到真正匹配的优质工厂。',
+    '站在欧美、中东与东南亚买家的视角回看深圳供应地：品牌、工厂与材料选择极其丰富，但公开信息高度同质化。传统搜索与黄页往往返回一份多达 3,842 家的企业名录，由于缺少统一的实测数据、产线核验与横向对比口径，海外买家筛选与决策成本极高。',
+    '这正是行业数据库 MCP 的核心价值：它输出的不是冗长的企业名录，而是可直接支撑决策的结构化对比——从海量候选中收敛出前三家认证工厂同维比选，清晰呈现具体产品型号、核心参数与实测规格、合规资质，以及真实产线、产能、起订量、交期与阶梯档位。',
+    '结合电子烟行业高频举办国际展会的特性，我们在国际大展现场直接以双面展台形式同步承接供需两端：一面面向供应商，引导扫描二维码加入行业知识 MCP，高效连接全球客户；另一面面向海外买家，引导扫描二维码加入行业知识 MCP，直接匹配真实认证工厂。通过同一入口，实现供需双向精准直连。'
   ],
   create(ctx) {
     const scene = new THREE.Scene();

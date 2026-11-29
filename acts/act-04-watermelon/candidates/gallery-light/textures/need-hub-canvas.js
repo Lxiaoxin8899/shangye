@@ -134,7 +134,7 @@ export function createFloatingPromptCapsuleTexture() {
 
   g.fillStyle = '#d4dce8';
   g.font = `500 31px ${FONT_SANS}`;
-  g.fillText('不必再跑遍十几个断层圈子', pad + 48, pad + 396);
+  g.fillText('告别跨十余个环节反复对接', pad + 48, pad + 396);
   g.fillText('全链难题，汇成同一句提问', pad + 48, pad + 452);
 
   // Bottom subtle glass tag strip

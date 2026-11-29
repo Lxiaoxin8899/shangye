@@ -21,6 +21,8 @@ export function createUI(rootEl) {
       #ui .ui-help-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 13px; }
       #ui .ui-help-row kbd { background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px; font-family: monospace; color: #c5d1dc; }
       #ui .ui-toast { position: fixed; top: 20px; right: 24px; background: rgba(10,15,24,0.88); border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 8px 14px; font-size: 12px; letter-spacing: 0.06em; pointer-events: none; }
+      #ui .ui-voice-unlock { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(24,30,40,0.92); color: #f6d494; border: 1px solid rgba(224,173,84,0.65); border-radius: 999px; padding: 8px 18px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; pointer-events: auto; box-shadow: 0 8px 24px rgba(10,14,22,0.22); transition: transform 0.16s ease, opacity 0.2s ease; }
+      #ui .ui-voice-unlock:hover { transform: translateX(-50%) scale(1.03); }
       #ui .ui-blackout { position: fixed; inset: 0; background: #000; pointer-events: none; }
     `;
     document.head.appendChild(style);
@@ -32,6 +34,7 @@ export function createUI(rootEl) {
   let helpEl = null;
   let toastEl = null;
   let toastTimer = null;
+  let voiceUnlockEl = null;
   let blackoutEl = null;
   let popupWin = null;
   const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(`webgl-deck-notes/${location.pathname}`) : null;
@@ -58,6 +61,26 @@ export function createUI(rootEl) {
     loaderEl = null;
     el.style.opacity = '0';
     setTimeout(() => el.remove(), 360);
+  }
+
+  function showVoiceUnlock(onClick) {
+    if (voiceUnlockEl) return;
+    voiceUnlockEl = document.createElement('button');
+    voiceUnlockEl.type = 'button';
+    voiceUnlockEl.className = 'ui-voice-unlock';
+    voiceUnlockEl.textContent = '点击开启全程自动配音';
+    voiceUnlockEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideVoiceUnlock();
+      onClick?.();
+    });
+    rootEl.appendChild(voiceUnlockEl);
+  }
+
+  function hideVoiceUnlock() {
+    if (!voiceUnlockEl) return;
+    voiceUnlockEl.remove();
+    voiceUnlockEl = null;
   }
 
   function showToast(msg, ms = 1800) {
@@ -195,8 +218,10 @@ export function createUI(rootEl) {
       ['→ / ↓ / Space / Enter / 左键点击', '下一拍 / 下一幕'],
       ['← / ↑ / Backspace / 右键', '上一拍 / 上一幕'],
       ['Home / End', '跳至首幕 / 末幕'],
-      ['A', '开关自动播放'],
-      ['M', '开关静音'],
+      ['A', '开关自动播放（配音播完自动翻页）'],
+      ['V', '开关配音旁白'],
+      ['R', '重播当前页配音'],
+      ['M', '开关全局静音'],
       ['F', '切换全屏'],
       ['N / P', '演讲者备注栏 / 独立副屏窗口'],
       ['O', '全片缩略图总览'],
@@ -256,6 +281,8 @@ export function createUI(rootEl) {
     updateLoader,
     hideLoader,
     showToast,
+    showVoiceUnlock,
+    hideVoiceUnlock,
     syncNotes,
     toggleNotes,
     openNotesPopup,

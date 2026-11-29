@@ -122,6 +122,23 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     };
   }
 
+  function triggerBeatVoice(delayMs = 120) {
+    if (headless || isWarming || !audio?.playVoice) return;
+    ui?.hideVoiceUnlock?.();
+    const beats = entries[curIdx]?.def?.beats || [];
+    const url = beats[curBeat]?.audio || null;
+    audio.playVoice(url, {
+      delayMs,
+      onPlay: () => ui?.hideVoiceUnlock?.(),
+      onBlocked: () => {
+        ui?.showVoiceUnlock?.(() => {
+          audio?.unlock?.();
+          audio?.resumePendingVoice?.();
+        });
+      }
+    });
+  }
+
   function captureSnapshot(idx) {
     const entry = entries[idx];
     const id = entry.def.id;
@@ -212,6 +229,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     }
     if (ui) ui.syncNotes(getNotesPayload());
     updateHash();
+    triggerBeatVoice(90);
   }
 
   function transitionTo(targetIdx, dir = 1, targetBeat = 0) {
@@ -228,6 +246,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
         ? entries[nextIdx].def.enterWith || 'fade'
         : entries[fromIdx].def.enterWith || 'fade';
 
+    audio?.stopVoice?.();
     entries[fromIdx].inst.leave?.();
     curIdx = nextIdx;
     state = stateAt(nextIdx, targetBeat);
@@ -248,9 +267,10 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
       fromState
     };
 
-    audio?.play(trName === 'tear' ? 'tear' : 'whoosh', { volume: 0.32 });
+    audio?.play(trName === 'tear' ? 'tear' : 'whoosh', { volume: 0.24 });
     if (ui) ui.syncNotes(getNotesPayload());
     updateHash();
+    triggerBeatVoice(240);
   }
 
   function next() {
@@ -260,9 +280,10 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
       state.beat = curBeat;
       state._since[curBeat] = 0;
       state.p[curBeat] = 0;
-      audio?.play('click', { volume: 0.22 });
+      audio?.play('click', { volume: 0.18 });
       if (ui) ui.syncNotes(getNotesPayload());
       updateHash();
+      triggerBeatVoice(110);
       return true;
     }
     if (curIdx + 1 < entries.length) {
@@ -349,7 +370,13 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
     } else if (autoplay) {
       const beats = entries[curIdx].def.beats || [{ dur: 1, hold: 4 }];
       const b = beats[curBeat];
-      if (state._since[curBeat] >= (b.dur ?? 1) + (b.hold ?? 3)) {
+      const hasVoice = Boolean(b.audio && audio?.voiceEnabled && !audio?.muted && !audio?.hasPendingVoice);
+      const readyByTimer = state._since[curBeat] >= (b.dur ?? 1) + (b.hold ?? 3);
+      const readyByVoice =
+        audio?.voiceEnded &&
+        performance.now() - (audio.voiceEndedAt || 0) >= 750 &&
+        state._since[curBeat] >= (b.dur ?? 1);
+      if (hasVoice ? readyByVoice : readyByTimer) {
         if (!next()) {
           autoplay = false;
           ui?.showToast('自动播放已结束');
@@ -554,6 +581,21 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
           ui?.showToast(m ? '已静音' : '声音已开启');
           break;
         }
+        case 'v':
+        case 'V': {
+          const on = audio?.toggleVoice?.();
+          if (on) triggerBeatVoice(40);
+          else ui?.hideVoiceUnlock?.();
+          ui?.showToast(on ? '配音旁白：开启' : '配音旁白：关闭');
+          break;
+        }
+        case 'r':
+        case 'R': {
+          if (audio?.voiceEnabled === false) audio?.setVoiceEnabled?.(true);
+          triggerBeatVoice(40);
+          ui?.showToast('重播当前页配音');
+          break;
+        }
         case 'f':
         case 'F':
           if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
@@ -652,6 +694,7 @@ export function createDeck({ gfx, text, audio, ui, transitions, scenes, headless
       };
     },
     destroy() {
+      audio?.stopVoice?.();
       cancelAnimationFrame(rafId);
     }
   };

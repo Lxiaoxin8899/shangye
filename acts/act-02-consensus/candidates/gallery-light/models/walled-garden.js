@@ -69,7 +69,7 @@ export const APP_NODES = [
     smile: '#F0A12E',
     region: '美国 · 电商巨头',
     time: '2026',
-    detail: '亚马逊封锁 Meta Muse 等外部第三方 AI 代理接入平台'
+    detail: '亚马逊限制 Meta Muse 等未授权第三方 AI 代理接入平台'
   },
   {
     id: 'ebay',
@@ -107,7 +107,7 @@ export const APP_NODES = [
     glyphSize: 185,
     region: 'Reuters / Ars Technica',
     time: '2024–2026',
-    detail: 'LinkedIn、Reddit、达美航空、摩根士丹利、嘉信理财同步全面封堵未授权 Agent'
+    detail: 'LinkedIn、Reddit、达美航空、摩根士丹利、嘉信理财同步收紧未授权 Agent 访问权限'
   }
 ];
 

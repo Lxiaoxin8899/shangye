@@ -19,8 +19,8 @@ const SLIDES = [
   },
   {
     eyebrow: '06 / 实时工作逻辑  ·  多维硬约束筛选',
-    title: '跟着问题穿越筛选，只留真材实料唯一解',
-    subtitle: '复杂需求拆解为多层硬约束，逐级筛除不合标样品与中间壳厂，直出可验证的唯一方案',
+    title: '依据硬约束逐级筛选，锁定可验证的匹配方案',
+    subtitle: '复杂需求拆解为多层硬约束，逐级筛除不满足规格与实测产线要求的选项，直出可验证方案',
     status: 'ACT 06  /  PRECISION FILTER',
     footer: '06 · 多维筛选逻辑',
     demoNote: true
@@ -33,8 +33,8 @@ const SLIDES = [
     footer: '06 · 全链六环覆盖'
   },
   {
-    eyebrow: '06 / 底层构建方法  ·  不可复制的数据壁垒',
-    title: '接口谁都能接，抄不走的是「标尺 × 实测 × 封装」',
+    eyebrow: '06 / 底层构建方法  ·  长期数据护城河',
+    title: '接口开放标准，核心壁垒在于「标尺 × 实测 × 封装」',
     subtitle: '统一评价标尺、自动化一线实测校准与合规结构化封装，构成核心护城河',
     status: 'ACT 06  /  CORE ARCHITECTURE',
     footer: '06 · 底座构建方法'

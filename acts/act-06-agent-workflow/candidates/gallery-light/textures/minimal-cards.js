@@ -145,7 +145,7 @@ export function createMinimalCards() {
     '第 1 筛 · 排除甜瓜醛（残余样品退场）',
     '第 2 筛 · 锁定 1.2Ω 陶瓷芯适配',
     '第 3 筛 · 校验 EU TPD 合规准入',
-    '第 4 筛 · 识破空心广告壳厂 → 锁定源头 B 厂'
+    '第 4 筛 · 核验真实产线资质 → 锁定源头 B 厂'
   ];
   const sweepLabelTextures = sweepLabels.map((txt) => {
     const W = 1120;

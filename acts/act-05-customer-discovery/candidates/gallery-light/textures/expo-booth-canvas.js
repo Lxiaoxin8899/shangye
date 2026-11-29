@@ -440,7 +440,7 @@ export function createExpoBoothTextures() {
     headline1: '扫码接入行业 MCP',
     headline2: '马上连接真实工厂',
     bullet1: ['拒绝几千家名单', '直出单品参数与实测规格'],
-    bullet2: ['穿透中间贸易商', '直连实勘源头厂与真实档位'],
+    bullet2: ['省去多层信息周转', '直连实勘源头厂与真实档位'],
     qrCaption: '海外买家扫码直连',
     accent: '#1b7a4a',
     emblemHex: '#1b7a4a',
