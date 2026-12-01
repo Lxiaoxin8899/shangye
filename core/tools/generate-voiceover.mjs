@@ -115,7 +115,7 @@ async function synthesizeClip(clip) {
 
       ffArgs.push(
         '-af',
-        'silenceremove=start_periods=1:start_silence=0.04:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_silence=0.12:start_threshold=-50dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11',
+        'silenceremove=start_periods=1:start_silence=0.04:start_threshold=-55dB,areverse,silenceremove=start_periods=1:start_silence=0.22:start_threshold=-60dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11',
         '-ar', String(sampleRate),
         '-ac', '1',
         '-b:a', bitrate,
